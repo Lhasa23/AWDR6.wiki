@@ -1,3 +1,3 @@
 Welcome to the AWDR6 wiki!
 
-Let's start to use Rails 6 to develop website!
+Let's use Rails 6 to develop website!
