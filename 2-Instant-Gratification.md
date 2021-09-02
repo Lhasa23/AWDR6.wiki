@@ -9,8 +9,8 @@
 要创建你的 Rails 应用首先打开一个 Terminal，然后进入到想要初始化 Rails 项目的目标文件夹。在本书的例子中，把创建 Rails 项目的目标文件夹命名为 *work*；在 *work* 中使用 `rails` 命令创建的应用，我们把它命名为 *demo*。请注意，如果 *work* 文件夹中已经含有一个名叫 *demo* 的文件或文件夹，`rails` 命令初始化的 *demo* 项目将会覆盖你原先的文件。(注意：如果你想使用指定版本的 rails，如书中 *Choosing a Rails Version, on Page 14* 所写的那样，那现在就是更改的机会。)
 
 ```shell
-rubys>cd work
-work>rails new demo
+rubys> cd work
+work> rails new demo
 
 ...
 
@@ -20,8 +20,8 @@ work>
 以上命令会生成一个 *demo* 文件，进入该文件并且使用命令展示全部内容试试。
 
 ```shell
-work>cd demo
-demo>ls -p
+work> cd demo
+demo> ls -p
 app/ db/ node_modules/ README.md yarn.lock
 babel.config.js Gemfile package.json storage/
 bin/ Gemfile.lock postcss.config.js test/
@@ -35,10 +35,10 @@ config.ru log/ Rakefile vendor/
 
 ```shell
 # Unix
-demo>bin/rails about
+demo> bin/rails about
 
 # Window
-demo>ruby bin\rails about
+demo> ruby bin\rails about
 ```
 
 如果你获取到的 Rails 版本不是 6.0.1，可以重读 *Choosing a Rails Version, on Page 14*。
@@ -46,3 +46,34 @@ demo>ruby bin\rails about
 这个命令也可以检测通用安装错误。例如：如果安装完成后没发现 JavaScript 运行时，这个命令将提供你一个可用的运行时链接。
 
 从 `bin/` 这个前缀就能看出来，以这个前缀开始的命令都是运行 *bin* 目录下的 `rails` 命令。这个命令是 Rails 可执行文件的封装。这么做有两个目的：确保你运行的所有依赖都是正确的版本；通过预载应用加速你 Rails 命令的初启动时间。
+
+如果你看到了一大堆关于已经初始化的常量的信息，或者可能是一个拓展插件的冲突，可以考虑删掉 *demo* 目录，使用 `RVM gemsets` 创建一个分离的 `rails` 版本环境，然后从头开始重做一遍。
+
+如果 `bin/rails about` 运行出错，那就试试用 `bundle exec` 运行 `rails` 命令：
+
+```shell
+demo> bundle exec rails about
+```
+
+等到 `bin/rails about` 运行成功，你就有开始一个独立运行的网页服务器需要的一切，然后就可以运行新建的 Rails 应用。好了，不扯远了，直接开始运行 demo 应用。
+
+```shell
+demo> bin/rails server 
+=> Booting Puma
+=> Rails 6.0.1 application starting in development
+=> Run `rails server --help` for more start up options
+Puma starting in single mode ...
+* Version 3.12.1 (ruby 2.6.2 - p47), code name:Llamas in Pajamas
+* Min threads: 5, max threads: 5
+* Environment: development
+* Listeningon tcp://localhost:3000
+Use Ctrl-C to stop
+```
+
+如果你在虚拟机上运行项目，你就需要以下命令：
+
+```shell
+demo> bin/rails server -b 0.0.0.0
+```
+
+正如运行后的第二行（从下向上）跟踪信息，
