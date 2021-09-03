@@ -97,3 +97,7 @@ demo> bin/rails server -b 0.0.0.0
 在本节中，我们成功运行起来了一个新应用，但是我们还没有编写自己的代码，别急，我们接下来就进行码写！
 
 ## Hello Rails!
+
+国际惯例——学习一个新系统新语言时的第一行代码必须输出一句 `Hello World!`。接下来我们就来创造 Rails 中这令人愉悦的欢迎仪式。做完这件事，再继续润色刚刚创建的新系统。
+
+在后面的章节 (*Chapter 3, The Architecture of Rails Applications, on Page 37*) 你能学到，Rails 是一个 MVC 框架。Rails 接受浏览器端发送的请求，对请求进行解码分析并找到对应的 Controller，然后在这个 Controller 中调用对应的 Action。接下来这个 Controller 会激活一个特定的 View 给用户展示最终结果。
