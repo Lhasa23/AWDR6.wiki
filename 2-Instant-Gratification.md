@@ -100,4 +100,32 @@ demo> bin/rails server -b 0.0.0.0
 
 国际惯例——学习一个新系统新语言时的第一行代码必须输出一句 `Hello World!`。接下来我们就来创造 Rails 中这令人愉悦的欢迎仪式。做完这件事，再继续润色刚刚创建的新系统。
 
-在后面的章节 (*Chapter 3, The Architecture of Rails Applications, on Page 37*) 你能学到，Rails 是一个 MVC 框架。Rails 接受浏览器端发送的请求，对请求进行解码分析并找到对应的 Controller，然后在这个 Controller 中调用对应的 Action。接下来这个 Controller 会激活一个特定的 View 给用户展示最终结果。
+在后面的章节 (*Chapter 3, The Architecture of Rails Applications, on Page 37*) 你能学到，Rails 是一个 MVC 框架。Rails 接受浏览器端发送的请求，对请求进行解码分析并找到对应的 Controller，然后在这个 Controller 中调用对应的 Action。接下来这个 Controller 会激活一个特定的 View 给用户展示最终结果。好消息是 Rails 封装好了绝大部分链接到 Action 的内部通路。我们的 Hello World! 应用需要编写一个 Controller 和一个 View，然后需要一个路由来接通这两部分。这时候还不需要 Model，因为截至目前还没有需要处理的数据。那接下来先开始写 Controller 的部分。
+
+就和我们开始用 `rails` 命令创建一个新的 Rails 应用一样的方式，用 `rails generate` 命令的生成脚本可以为我们的项目创建一个新的 Controller。现在，来创建一个名叫 `say` 的 Controller：首先确保目前路径在 *demo/* 目录下然后运行命令；`rails generate` 命令（第一个参数为 `controller`）第二个参数传入 Controller 的名字；后面的参数传入你想让这个 Controller 支持的 Action：
+
+```bash
+demo> bin/rails generate controller Say hello goodbye
+Running via Spring preloader in process 2503
+  create app/controllers/say_controller.rb
+   route get 'say/hello'
+  get 'say/goodbye'
+    invoke erb
+    create app/views/say
+    create app/views/say/hello.html.erb
+    create app/views/say/goodbye.html.erb
+    invoke test_unitcreatetest/controllers/say_controller_test.rb
+    invoke helpercreateapp/helpers/say_helper.rb
+    invoke test_unit
+    invoke assets
+    invoke scss
+    create app/assets/stylesheets/say.scss
+```
+
+`rails generate` 命令执行中会打印出来创建过程中生成的文件和目录，需要注意一下这些文件和目录添加到我们项目中的时间点。我们暂时只需要关注这些文件中的一个脚本和 `.html.erb` 文件。
+
+我们要查看的第一个源文件就是 Controller。你可以在 *app/controllers/say_controller.rb* 文件中找到这个 Controller。让我们简单看一下：
+
+```ruby
+TODO
+```
