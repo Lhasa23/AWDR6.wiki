@@ -25,3 +25,13 @@ Ruby on Rails 也是一个 MVC 框架。它规定你的应用将 model、view �
 Rails 处理请求的过程如下图所示。在下图的例子中，应用预先展示了一类商品的界面，然后用户将商品添加至购物车中。添加商品的操作会发起请求 [http://localhost:3000/line_items?product_id=2](http://localhost:3000/line_items?product_id=2)，请求中的 `line_items` 表示应用中的一种资源，而 `2` 是商品的 ID。
 
 ![](./images/3/3-2.png)
+
+路由组件用于接收外部的请求，并即时将请求拆解。请求中一般包含地址（`/line_items?product_id=2`），以及请求方式（上图的操作为 `Post` 请求，除此之外还有 GET、PUT、PATCH 及 DELETE）。在这个例子中，Rails 会将路径中的第一部分 `line_items` 解析为控制器的名称，将 `product_id` 解析为商品的 ID。按照 Rails 的习惯，`POST` 请求与 `create()` action 关联。所以经过分析，此请求指向 `LineItemsController` 中的 `create()` 方法（我们将在 **Name Conventions** 章节讨论 Rails 的命名规范）。
+
+`create()` 方法会继续处理用户的请求，在当前例子中，它将查找用户当前的购物车（购物车的对象将由 model 管理）。同时，它也会通过 model 查找 ID 为 2 的商品的信息。最后将商品加入购物车。（想了解 model 是如果处理业务数据的吗？controller 将决定做什么，而 model 将决定如何做。）
+
+现在购物车已经加入了新商品，我们可以向用户展示相关信息。controller 在最后会调用 view 的代码，不过在运行 view 的代码之前，controller 还需要分配一些对象，使 view 可以通过 model 访问购物车。在 Rails 中，这些过程通常是隐性的，约定俗成的习惯会帮助我们通过 action 找到相应的 view。
+
+上面就是关于 MVC web 应用的全部内容了。通过一些约定和对方法进行适当的隔离，你会发现代码变得更容易编写，同时应用也更加容易扩展和维护，这将给我们带来愉悦的编程体验。
+
+如果 MVC 是简化代码分隔问题的一种方式，此时你可能会思考，为什么我们还需要 Ruby on Rails 这样的框架。答案非常直截了当，Rails 会帮你处理所有低级别的工作，如果这些工作由你亲自处理，你将被繁杂的细节打扰，而这些工作由 Rails 处理后，你将专注于应用的核心业务。接下来让我们看看 Rails 是如何做到的。
