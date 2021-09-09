@@ -129,3 +129,19 @@ Running via Spring preloader in process 2503
 ```ruby
 TODO
 ```
+
+很便捷是吧？`SayController` 是一个继承自 `ApplicationController` 的类，它因此天然具备 controller 的所有默认行为。那这段代码有什么用？现在它还起不到任何作用——我们只是简单的创建了两个名字分别是 `hello()` 和 `goodbye()` 的空 action 方法。想要理解为什么方法名要遵守这样的命名规范，就需要进一步了解 Rails 如何处理请求。
+
+### Rails and Request URLs
+
+像其他所有 web 应用一样，Rails 应用提供给用户的操作也是与 URL 相关的。当你在浏览器中输入 URL，你就是在跟应用代码进行沟通，然后应用代码会对你的请求生成一个响应。
+
+现在让我们试试。在浏览器中导航到网址 [http://localhost:3000/say/hello](http://localhost:3000/say/hello) 你能看到以下截图。
+
+![](images/2/2-2.png)
+
+### Our First Action
+
+到现在为止，我们不仅已经能把 URL 与 controller 联通，而且 Rails 已经指明了接下来要做什么——即告诉 Rails 要展示什么。这是 views 的入口。还记得之前用命令生成新 controller 的时候，命令自动在我们的应用里新增了几个文件和一个目录么？这个目录里面包含了 controller 的 views 的模板文件。在示例中，我们给 controller 命名为 `say`，因此 views 会在 *app/views/say* 目录下。
+
+
