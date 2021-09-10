@@ -43,3 +43,57 @@ Rails 处理请求的过程如下图所示。在下图的例子中，应用预�
 尽管你无法立即看到数据库背后的理论，但它确实是围绕数学集合论设计的。这对数据查看来说是个优点，但却使通过面向对象语言与关系型数据的结合变得困难。因为对象总是既包含数据也包含行为，而数据库只是一堆数据。有时要在面向对象体系中使用代码表述关联事物的操作是个困难的事情，当然有时反过来的情况也存在。
 
 经过一段时间，人们已经找到了处理数据关系和通过面向对象方式查看数据的方法。接下来，我们将了解 Rails 是将关系型数据与对象映射的方法。
+
+### Object-Relational Mapping
+
+Object-relational mapping（ORM）库用于映射匹配数据库表与类。如果数据库有张叫做`orders` 的表，我们的程序中也应该有个叫做 `Order` 的类与之对应。表中的第一行数据都对应类的一个对象，也就是说一条 order 数据表示 `Order` 类的一个对象。在对象中，属性对应具体的列。`Order` 会存在一些方法，用于获取和设置总量、营业税等等。
+
+而且 Rails 用于封闭数据库表的类会提供一组类级别的方法，可以通过这些方法进行表级别的操作。例如，我们需要按指定的 ID 查找订单，此时通过其中一个类级别的方法即可返回相应的 `Order` 对象。相应的 Ruby 代码如下所示：
+
+```ruby
+order = Order.find(1)
+puts "Customer #{order.customer_id}, amount=$#{order.amount}"
+```
+
+有时，这些类级别的方法也会返回一组对象：
+
+```ruby
+Order.where(name: 'dave').each do |order|
+  puts order.amount
+end
+```
+
+当然，对应表中每一行数据的对象肯定会有一些相关的操作方法。 `save()` 就是常用方法之一，它向数据库存储一条数据：
+
+```ruby
+Order.where(name: 'dave').each do |order|
+  order.pay_type = "Purchase order"
+  order.save
+end
+```
+
+所以，ORM 层会将表映射为类，而每条数据映射为对象，列则映射为对象中的属性。进行表级别的操作时使用类方法，操作具体的某条数据时使用对象方法。
+
+在典型的 ORM 库中，你需要配置程序中实体与数据库的映射关系。使用这种的 ORM 工具的程序员通常会创建大量的 XML 文件，并且需要时常维护它们。
+
+### Active Record
+
+*Active Record* 是由 Rails 提供的 ORM 层。它完全符合标准的 ORM 模型：表映射类，每条数据映射对象，列映射对象的属性。但它的配置方式又与大多数 ORM 库有所不同。依托约定俗成的习惯和最佳默认配置，Active Record 将程序员需要亲自处理的配置压缩至最少。
+
+我们通过使用 Active Record 封装 `orders` 表向你展示它的上述优点：
+
+```ruby
+require 'active_record'
+class Order < ApplicationRecord
+end
+
+order = Order.find(1)
+order.pay_type = "Purchase order"
+order.save
+```
+
+前面的代码通过 `Order` 类查找 `id` 为 `1` 的 order 对象，并修改它的 `pay_type` 属性值。（直到目前为止，我们省略了创建数据库连接相关的代码）Active Record 极大的减少了我们亲自操作数据库的繁琐工作，使我们可以专注于业务逻辑。
+
+但 Active Record 的功能不仅如此。当我们后面开发购物商城项目时，你将看到 Active Record 是如何与 Rails 的其他部分无缝衔接的。如果向应用发送一个包含业务数据的表单，Active Record 也能将其中的数据提取到 model 中。同时 Active Record 还支持复杂的数据验证，而且当表单数据验证失败时，Rails 的 view 也会提取并显示相应的错误信息。
+
+所以 Active Record 是 Rails MVC 架构的坚实基础。
