@@ -97,3 +97,15 @@ order.save
 但 Active Record 的功能不仅如此。当我们后面开发购物商城项目时，你将看到 Active Record 是如何与 Rails 的其他部分无缝衔接的。如果向应用发送一个包含业务数据的表单，Active Record 也能将其中的数据提取到 model 中。同时 Active Record 还支持复杂的数据验证，而且当表单数据验证失败时，Rails 的 view 也会提取并显示相应的错误信息。
 
 所以 Active Record 是 Rails MVC 架构的坚实基础。
+
+## Action Pack: View 和 Controller
+
+通常 view 和 controller 都是 MVC 的一部分同时出现。controller 向 view 提供数据，也接收由 view 产生的请求。因为它们的紧密互动，Rails 便将它们封装为一个组件 *Action Pack*。
+
+由于 Action Pack 是一个组件，所以不需要担心应用中的 controller 和 view 的代码会错乱。相反，Rails 在应用中将 controller 与 view 分开编写的目的只是为了控制逻辑与显示逻辑的代码更加清晰。
+
+### 对 View 的支持
+
+在 Rails 中，view 负责在浏览器表现应用的反馈，有时也展示被发送的邮件。简单来说，一个 view 就是一组 HTML 代码，用来展示被修饰过的文本。通常用于展示由 controller 中 action 创建的动态内容。
+
+在 Rails 中，动态内容有三种方式由模板生成。最常用的模板方案是将 Ruby 代码片段嵌入 view 文件中，这种方式叫做 Embedded Ruby（ERB），在许多 web 框架中都使用类似的嵌入方式，比如 PHP 或 JavaServer Pages（JSP）。尽管这种方式十分灵活，但却与 MVC 的思想背道而驰。在 view 中嵌入代码的能力会提升将许多逻辑代码写入 view 的风险。所以这种方式要适度使用，如果过度使用将变成灾难。毕竟维护将关注点清晰分离的代码也是开发者的工作。
