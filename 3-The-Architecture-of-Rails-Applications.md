@@ -109,3 +109,22 @@ order.save
 在 Rails 中，view 负责在浏览器表现应用的反馈，有时也展示被发送的邮件。简单来说，一个 view 就是一组 HTML 代码，用来展示被修饰过的文本。通常用于展示由 controller 中 action 创建的动态内容。
 
 在 Rails 中，动态内容有三种方式由模板生成。最常用的模板方案是将 Ruby 代码片段嵌入 view 文件中，这种方式叫做 Embedded Ruby（ERB），在许多 web 框架中都使用类似的嵌入方式，比如 PHP 或 JavaServer Pages（JSP）。尽管这种方式十分灵活，但却与 MVC 的思想背道而驰。在 view 中嵌入代码的能力会提升将许多逻辑代码写入 view 的风险。所以这种方式要适度使用，如果过度使用将变成灾难。毕竟维护将关注点清晰分离的代码也是开发者的工作。
+
+你也可以使用 ERB 构建 JavaScript 代码片段，它将在服务器端完成构建，并在浏览器中运行。这对于创建动态的 Ajax 接口是个优势。我们会在 `Iteration F2: Creating an Ajax Based Card` 章节中讨论相关知识。
+
+Rails 也提供了构建 XML 或 JSON 的库，它们都可以在 ERB 中使用 ruby 代码生成。生成的 XML 或 JSON 的结构将与代码的结构保持一致。
+
+### 以及 Controller
+
+Rails 中的 controller 是应用的逻辑中心。它负责协调用户、view 和 model 之间的交互。不过因为 Rails 处理了大量的幕后工作，我们只需要编写与应用业务相关的代码即可，这使得 controller 中代码极易编写并易于维护。
+
+除此之外，controller 还拥有几项重要的功能：
+
+- 它负责将外部的请求路由至内部的 action，也能极好地处理对人友好的 URL。
+- 它还能管理缓存，这个能力可以极大地提高应用的执行效率。
+- 它还管理 helper 模块，helper 模块拥有 view 模板的能力，通过它可以降低 view 模板中堆集的代码块。
+- 最后，它还负责 session 的管理，这个能力可以让用户产生与我们的应用持续交互的感觉。
+
+我们已经在 `Hello, Rails!` 章节了解和修改过 controller 的代码，在后面应用的开发中我们也会接触不少的 controller，比如 `Iteration C1: Creating the Catalog Listing` 中的 products controller。
+
+这章我们已经学习了很多关于 Rails 的知识。但是在继续后面的学习之前，还有一些关于 Ruby 语言的知识需要简单了解。
