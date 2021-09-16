@@ -127,7 +127,13 @@ Running via Spring preloader in process 2503
 我们要查看的第一个源文件就是 controller。你可以在 *app/controllers/say_controller.rb* 文件中找到这个 controller。让我们简单看一下：
 
 ```ruby
-TODO
+class SayController < ApplicationController
+  def hello
+  end
+
+  def goodbye
+  end
+end
 ```
 
 很便捷是吧？`SayController` 是一个继承自 `ApplicationController` 的类，它因此天然具备 controller 的所有默认行为。那这段代码有什么用？现在它还起不到任何作用——我们只是简单的创建了两个名字分别是 `hello()` 和 `goodbye()` 的空 action 方法。想要理解为什么方法名要遵守这样的命名规范，就需要进一步了解 Rails 如何处理请求。
