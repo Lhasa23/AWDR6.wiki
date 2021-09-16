@@ -98,11 +98,11 @@ demo> bin/rails server -b 0.0.0.0
 
 ## Hello Rails!
 
-国际惯例——学习一个新系统新语言时的第一行代码必须输出一句 `Hello World!`。接下来我们就来创造 Rails 中这令人愉悦的欢迎仪式。做完这件事，再继续润色刚刚创建的新系统。
+按照惯例——学习一个新系统或新语言时的第一行代码都是输出一句 `Hello World!`。接下来我们将要创造 Rails 中这令人愉悦的欢迎仪式。做完这件事，再继续润色刚刚创建的新系统。
 
-在后面的章节 (*Chapter 3, The Architecture of Rails Applications, on Page 37*) 你能学到，Rails 是一个 MVC 框架。Rails 接受浏览器端发送的请求，对请求进行解码分析并找到对应的 Controller，然后在这个 Controller 中调用对应的 Action。接下来这个 Controller 会激活一个特定的 View 给用户展示最终结果。好消息是 Rails 封装好了绝大部分链接到 Action 的内部通路。我们的 Hello World! 应用需要编写一个 Controller 和一个 View，然后需要一个路由来接通这两部分。这时候还不需要 Model，因为截至目前还没有需要处理的数据。那接下来先开始写 Controller 的部分。
+在后面的章节 (*Chapter 3, The Architecture of Rails Applications, on Page 37*) 你将了解到 Rails 是一个 MVC 框架。Rails 接受浏览器端发送的请求，对请求进行解析并找到对应的 controller，然后在这个 controller 中调用对应的 action。接下来这个 controller 会激活一个特定的 view 给用户展示最终结果。好消息是 Rails 封装好了绝大部分链接到 action 的通信机制。我们的 Hello World! 应用需要编写一个 controller 和一个 view，然后需要一个路由来接通这两部分。这时候还不需要 Model，因为截至目前还没有需要处理的数据。接下来先开始写 controller 的部分。
 
-就和我们开始用 `rails` 命令创建一个新的 Rails 应用一样的方式，用 `rails generate` 命令的生成脚本可以为我们的项目创建一个新的 Controller。现在，来创建一个名叫 `say` 的 Controller：首先确保目前路径在 *demo/* 目录下然后运行命令；`rails generate` 命令（第一个参数为 `controller`）第二个参数传入 Controller 的名字；后面的参数传入你想让这个 Controller 支持的 Action：
+就和我们开始用 `rails` 命令创建一个新的 Rails 应用一样的方式，用 `rails generate` 命令为我们的项目创建一个新的 controller。现在，来创建一个名叫 `say` 的 controller：首先确保目前路径在 *demo/* 目录下然后运行命令；`rails generate` 命令（第一个参数为 `controller`）第二个参数传入 controller 的名字；后面的参数传入你想让这个 controller 支持的 action：
 
 ```bash
 demo> bin/rails generate controller Say hello goodbye
@@ -122,9 +122,9 @@ Running via Spring preloader in process 2503
     create app/assets/stylesheets/say.scss
 ```
 
-`rails generate` 命令执行中会打印出来创建过程中生成的文件和目录，需要注意一下这些文件和目录添加到我们项目中的时间点。我们暂时只需要关注这些文件中的一个脚本和 `.html.erb` 文件。
+`rails generate` 命令执行中会打印出创建过程中生成的文件和目录，需要注意一下这些文件和目录添加到我们项目中的时间点。我们暂时只需要关注这些文件中的一个脚本和 `.html.erb` 文件。
 
-我们要查看的第一个源文件就是 Controller。你可以在 *app/controllers/say_controller.rb* 文件中找到这个 Controller。让我们简单看一下：
+我们要查看的第一个源文件就是 controller。你可以在 *app/controllers/say_controller.rb* 文件中找到这个 controller。让我们简单看一下：
 
 ```ruby
 TODO
@@ -142,7 +142,7 @@ TODO
 
 ### Our First Action
 
-到现在为止，我们不仅已经能把 URL 与 controller 联通，而且 Rails 已经指明了接下来要做什么——即告诉 Rails 要展示什么。这是 views 的入口。还记得之前用命令生成新 controller 的时候，命令自动在我们的应用里新增了几个文件和一个目录么？这个目录里面包含了 controller 的 views 的模板文件。在示例中，我们给 controller 命名为 `say`，因此 views 会在 *app/views/say* 目录下。
+到现在为止，我们不仅已经能把 URL 与 controller 联通，而且 Rails 已经指明了接下来要做什么——即告诉 Rails 要展示什么。这是 views 的入口。还记得之前用命令生成新 controller 的时候，命令自动在我们的应用里新增了几个文件和一个目录么？这个目录里面包含了 controller 中 views 的模板文件。在示例中，我们给 controller 命名为 `say`，因此 views 会在 *app/views/say* 目录下。
 
 在默认情况下，Rails 会自动在文件中寻找与它处理的 action 同名的模板。在我们的例子中，这意味着 Rails 会自动找到 *app/views/say* 路径下文件名为 *hello.html.erb* 的文件（为什么是 `html.erb`？稍后就给你解释。）。现在，我们在这个文件中编写一点基本的 HTML 代码。
 
@@ -154,9 +154,9 @@ TODO
 
 ![](./images/2/2-3.png)
 
-到现在，我们一共关注了 Rails 应用的文件树中的两个文件：看了看 controller 的实现；修改了浏览器展示页面的一个模板文件。
+到现在为止，我们研究了 Rails 应用中的两个文件：看了看 controller 的实现；修改了浏览器展示页面的一个模板文件。
 
-这些文件都在 Rails 文件结构的基础位置：controller 放在 *app/controllers* 目录下，views 放在 *app/views* 目录下。如下结构图：
+这些文件都按 Rails 规则放置：controller 放在 *app/controllers* 目录下，views 放在 *app/views* 目录下。如下结构图：
 
 ![](./images/2/2-4.png)
 
@@ -164,7 +164,7 @@ TODO
 
 到目前为止，我们的 Rails 应用程序还很无聊——它只展示一个静态页面。接下来加入动态数据，让它每次展示页面时显示当前时间。
 
-首先我们要修改 view 模板文件——现在它需要一个 string 型的时间数。不过这带来了两个问题：一：我们如何把动态内容加到模板里？二：从哪里获取当前时间？
+首先我们要修改 view 模板文件——现在它需要一个时间作为字符串展示。不过这带来了两个问题，一：我们如何把动态内容加到模板里？二：从哪里获取当前时间？
 
 #### 动态内容
 
@@ -187,17 +187,17 @@ ERB 是一个过滤器，可以处理 *.erb* 文件并且输出一个转译后�
 
 > 让开发更简单
 > 
-> 你可能会注意到我们到目前为止所做的所有开发。当我们在项目中编写代码之后，不需要手动重启应用。应用一直在终端里面不断更新。而我们的每次代码更新都能在运行应用的浏览器中看到。这是怎么做到的？
+> 你可能会注意到我们到目前为止的所有开发中，当编写代码之后，不需要手动重启应用。应用一直在终端里面不断更新。而我们的每次代码更新都能在运行应用的浏览器中看到。这是怎么做到的？
 > 
-> 因为 Rails 分发器十分智能。在开发模式 development 下（与测试模式 testting 和产品模式 production 相对），浏览器产生新请求的时候 Rails 会自动重载源文件。这就是说，在我们编辑了我们的 Rails 应用之后，分发器会确保运行的是最新的改动。这对开发非常友好。
+> 因为 Rails 分发器十分智能。在开发环境 development 下（与测试环境 testting 和生产环境 production 相对），浏览器产生新请求的时候 Rails 会自动重载源文件。这就是说，在我们编辑了 Rails 应用代码之后，分发器会确保运行的是最新的代码。这对开发非常友好。
 > 
-> 然而，这种灵活性是有代价的：输入 URL 之后会有一个短暂的停顿，直到应用响应。这是因为分发器在重载内容。在开发模式下这是一个值得付出的代价，但在生产模式中是难以接受的。因此，在生产部署中会禁用热更新。
+> 然而，这种灵活性是有代价的：输入 URL 之后会有一个短暂的停顿，直到应用响应。这是因为分发器在重载内容。在开发环境下这是一个值得付出的代价，但在生产环境中是难以接受的。因此，在生产部署中会禁用热更新。
 
 #### 添加一个时间
 
-最初的问题是向我们的应用的展示时间。现在我们知道了如何使应用展示动态数据。接下来的第二个问题是从哪里获取时间。
+最初的问题是在我们的应用中展示时间。现在我们知道了如何使应用展示动态数据。接下来的第二个问题是从哪里获取时间。
 
-我们已经做到了在 *hello.html.erb* 模板文件中嵌入一条 Ruby 的 `Time.now()` 调用。每一次访问页面，用户都能在页面中看到当前时间。这对一个小应用来说可能已经足够。但是通常来说，我们都想要做一点与众不同的东西。现在，我们把展示时间的逻辑的定义放到 controller 里面，然后让 view 只用于显示。改变一下 controller 里面的 action 方法里，向一个可变的名为 `@time` 的实例中设置时间值：
+我们已经做到了在 *hello.html.erb* 模板文件中嵌入一条 Ruby 的 `Time.now()` 调用。每一次访问页面，用户都能在页面中看到当前时间。这对一个小应用来说可能已经足够。但是通常来说，我们都想要做一点与众不同的东西。现在，我们把展示时间的逻辑的定义放到 controller 里面，然后让 view 只用于显示。改变一下 controller 里面的 action 方法，向一个名为 `@time` 的实例变量中设置时间值：
 
 ```ruby
 class SayController < ApplicationController
@@ -209,7 +209,7 @@ class SayController < ApplicationController
 end
 ```
 
-在 *.html.erb* 模版中，我们使用这个可变实例，把时间值发布到输出中：
+在 *.html.erb* 模版中，我们使用这个实例变量，把时间值发布到输出中：
 
 ```erb
 <h1>Hello from Rails!</h1>
@@ -227,10 +227,10 @@ end
 让我们简单回顾一下我们的应用现在是如何工作的。
 
 1. 使用者可以通过浏览器访问应用。在我们的例子中，使用本地 URL [http://localhost:3000/say/hello](http://localhost:3000/say/hello) 访问应用。
-2. 然后 Rails 会去匹配路由信息，在上面的 URL 中会把后面的路径分成两部分并解析。`say` 的部分被解析成一个 controller，因此 Rails 会据此创建一个 Ruby `SayController` 类的新实例（文件路径： *app/controllers/say_controller.rb*）。
+2. 然后 Rails 会去匹配路由信息，在上面的 URL 中会把后面的路径分成两部分并解析。`say` 的部分被解析成一个 controller，因此 Rails 会据此创建一个 `SayController` 类的新实例（文件路径： *app/controllers/say_controller.rb*）。
 3. 下一部分 `hello` 作为一个 action。是 Rails 将在对应 controller 中触发的一个方法。这个 action 方法创建了一个 `Time` 对象来维护当前时间，并且把它放入 `@time` 实例变量中。
 4. Rails 会寻找一个模板来展示结果。它会寻找 *app/views* 目录下的与 controller 同名（`say`）的子目录，然后在这个子目录里寻找与 action 同名的 erb 文件（ *hello.html.erb*）。
 5. Rails 通过 ERB 模板系统处理这个文件，执行所有嵌入式 Ruby 代码，或者分发 controller 里设置的值。
 6. 结果返回给浏览器，接下来 Rails 结束这一个请求进程的处理。
 
-这不是故事的全部。 Rails 提供了很多用来覆盖这个基本的工作流程的机会（我们很快就会利用它们）。就目前而言，我们的故事说明了约定优于配置，这是 Rails 哲学的基本部分之一。 Rails 应用程序是一门典型的很少或不使用外部配置的语言框架。这是因为 Rails 提供了方便的默认值，并且因为你将某些约定应用于 URL 是如何构建、controller 定义在哪个文件中，或者使用哪个类名和方法名。所有层级以一种自然的方式结合在一起。
+这不是故事的全部。 Rails 提供了很多机会来覆盖这个基本的工作流程（我们很快就会利用它们）。就目前而言，我们的故事说明了约定大于配置，这是 Rails 哲学的基本部分之一。 Rails 应用程序是一门典型的很少或不使用外部配置的语言框架。这是因为 Rails 提供了方便的默认值，并且因为你将某些约定应用于 URL 是如何构建、controller 定义在哪个文件中，或者使用哪个类名和方法名，所以所有层级以一种自然的方式结合在一起。
