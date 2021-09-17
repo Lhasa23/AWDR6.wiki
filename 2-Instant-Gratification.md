@@ -240,3 +240,57 @@ end
 6. 结果返回给浏览器，接下来 Rails 结束这一个请求进程的处理。
 
 这不是故事的全部。 Rails 提供了很多机会来覆盖这个基本的工作流程（我们很快就会利用它们）。就目前而言，我们的故事说明了约定大于配置，这是 Rails 哲学的基本部分之一。 Rails 应用程序是一门典型的很少或不使用外部配置的语言框架。这是因为 Rails 提供了方便的默认值，并且因为你将某些约定应用于 URL 是如何构建、controller 定义在哪个文件中，或者使用哪个类名和方法名，所以所有层级以一种自然的方式结合在一起。
+
+## 将页面连接到一起
+
+现在是很罕见的只有一个页面的 web 应用。所以让我们再为 Hello World! 应用添加一些炫酷的功能。
+
+一般来说，我们的应用中每一个页面都有与之对应的独立的 view。虽然我们还需要一个新的 action 方法来处理这个新页面，但目前还是把这个新 action 写在之前的 controller 中。这并不是常见的做法，但现在还没有特别的功能需要我们新建一个 controller。
+
+我们已经在这个 controller 里定义了一个 `goodbye` 方法，所以剩下的工作是去更新已经在 *app/views/say* 目录下生成的 goodbye scaffolding。这一次要更新的文件是 *goodbye.html.erb*，因为默认下模板都是由操作它的 action 来命名。
+
+```erb
+<h1>Goodbye!</h1>
+<p>It was nicehavingyou here.</p>
+```
+
+再次打开浏览器，不过这次我们使用新 URL [http://localhost:3000/say/goodbye](http://localhost:3000/say/goodbye) 来访问新的页面。你就会看到像下图一样的页面。
+
+![](images/2/2-6.png)
+
+现在我们要连接两个页面。在 hello 页面放置一个可以带我们跳转到 goodbye 页面的链接，反之在 goodbye 页面也同样放置一个。在真实的应用中，我们可能会用一些合适的按钮来实现，但目前先用超链接来代替。
+
+我们已经知道 Rails 使用约定组合 URL 来达到访问指定 controller 中指定 action 的目的。因此，一种简单的方法是在我们的链接上采用这种 URL 约定。
+
+分别改写两个 erb 文件。
+
+```erb
+<!-- hello.html.erb -->
+<p>
+  Say <a href="/say/goodbye">Goodbye</a>!
+</p>
+```
+
+```erb
+<!-- goodbye.html.erb -->
+<p>
+  Say <a href="/say/hello">Hello</a>!
+</p>
+```
+
+这种方式肯定有用，但多少有点脆弱。如果我们把应用部署到服务器之后，静态的 URL 可能会失效。这也是将一种假定的 Rails URL 编码规范写到我们的代码里；而 Rails 有可能在未来的版本中改变这种规范。
+
+好消息是，我们并不需要冒这样的风险。Rails 有一堆可以被用在 view 模版中的 helper 方法。在这里，我们会用到 `link_to()` 这个 helper 方法，这个方法会创建一个指向某个 action 的超链接。（`link_to()` 还能做到更多，但现在让我们慢慢来。）使用 `lint_to()` 来改写我们的代码，*hello.html.erb* 就变成了下面这样：
+
+```erb
+<h1>Hello from Rails!</h1>
+<p>
+  It is now <%= @time %>
+</p>
+<p>
+  Time to say
+  <%= link_to "Goodbye", say_goodbye_path %>!
+</p>
+```
+
+上面的 ERB 文件的 `<%=  %>` 代码中对 `link_to()` 进行了调用。这创建了一个会触发 `goodbye()` acion 的 URL。`link_to()` 的第一个参数是展示在超链接中的文本，第二个参数告知 Rails 生成一个指向 `goodbye()` action 的链接。
