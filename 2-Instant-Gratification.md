@@ -399,6 +399,6 @@ config.web_console.whitelisted_ips=%w( 0.0.0.0/0::/0)
 
 ### 善后工作
 
-如果你已经跟着本章的内容编写了一些代码，那现在本意的示例应用已经可以在你的电脑中运行。我们会从 **Chapter 6, Task A: Creating the Application** 开始继续编码工作，不过当我们再次运行应用时可能会发生冲突，因为 3000 端口已经被占用。所以我们应用先在终端按下 `Ctr-C` 将应用停下。如果是 Windows 系统的用户需要按下 `Ctrl-Pause/Break`。
+如果你已经跟着本章的内容编写了一些代码，那现在本章的示例应用已经可以在你的电脑中运行。我们会从 **Chapter 6, Task A: Creating the Application** 开始继续编码工作，不过当我们再次运行应用时可能会发生冲突，因为 3000 端口已经被占用。所以我们应用先在终端按下 `Ctr-C` 将应用停下。如果是 Windows 系统的用户需要按下 `Ctrl-Pause/Break`。
 
 下章，我们将纵览 Rails 相关的知识点。
