@@ -58,7 +58,7 @@ demo> bundle exec rails about
 等到 `bin/rails about` 运行成功，你就有开始一个独立运行的网页服务器需要的一切，然后就可以运行新建的 Rails 应用。好了，不扯远了，直接开始运行 demo 应用。
 
 ```bash
-demo> bin/rails server 
+demo> bin/rails server
 => Booting Puma
 => Rails 6.0.1 application starting in development
 => Run `rails server --help` for more start up options
@@ -85,7 +85,7 @@ demo> bin/rails server -b 0.0.0.0
 如果你想要这个服务被和你处于同一局域网内的其他电脑访问，可通过以下两种方式实现：
   1. 分别列出其他机器允许访问的服务列表
   2. 允许每一个人都可以访问你的开发环境服务器，只需要在 *config/environments/development.rb* 文件中添加如下代码
-   
+
       `config.hosts.clear`
 
 同时你也要指定 `0.0.0.0` 作为主机，通过以下代码实现：
@@ -192,11 +192,11 @@ ERB 是一个过滤器，可以处理 *.erb* 文件并且输出一个转译后�
 你会注意到每次刷新页面的时候时间也会相应的改变，就像我们真的生成了一个动态内容一样。
 
 > 让开发更简单
-> 
+>
 > 你可能会注意到我们到目前为止的所有开发中，当编写代码之后，不需要手动重启应用。应用一直在终端里面不断更新。而我们的每次代码更新都能在运行应用的浏览器中看到。这是怎么做到的？
-> 
+>
 > 因为 Rails 分发器十分智能。在开发环境 development 下（与测试环境 testting 和生产环境 production 相对），浏览器产生新请求的时候 Rails 会自动重载源文件。这就是说，在我们编辑了 Rails 应用代码之后，分发器会确保运行的是最新的代码。这对开发非常友好。
-> 
+>
 > 然而，这种灵活性是有代价的：输入 URL 之后会有一个短暂的停顿，直到应用响应。这是因为分发器在重载内容。在开发环境下这是一个值得付出的代价，但在生产环境中是难以接受的。因此，在生产部署中会禁用热更新。
 
 #### 添加一个时间
@@ -320,3 +320,84 @@ link_to "Goodbye", say_goodbye_path
 ```
 
 到目前为止，我们做完了一些应该能发挥一些作用的事情，并且——毫不意外——它们确实起作用了。但是，真正考验一个框架对开发者友好程度的标准是出错状态下的响应。在我们还没有投入太多精力在代码的现在，正是学习调试错误的最好时机。
+
+## 当应用出错时
+
+本节的开始，我们先看看一个由于编辑器提示导致的拼写错误，如下：
+
+```ruby
+class SayController < ApplicationController
+  def hello
+    @time = Time.know
+  end
+
+  def goodbye
+  end
+end
+```
+
+此时你再在浏览器中刷新 [http://localhost:3000/say/hello](http://localhost:3000/say/hello) 页面，应该会出现如下内容。
+
+[TODO]
+
+出于对安全的考虑，当在 web server 运行的机器中访问 web console 时，它被配置为只能用于展示内容。如果你通过另一台机器访问 web console，你需要调整配置才能看到相应内容。如果想所有人都可以查看 web console，只需要将下面的代码加入 `config/environments/development.rb` 中，再重启服务器即可。
+
+```ruby
+config.web_console.whitelisted_ips=%w( 0.0.0.0/0::/0)
+```
+接着，我们仔细研究一下之前提示的错误信息（"undefined method know"），而且 Rails 还会提供一些其他信息，比如出错代码的具体位置，堆栈信息，以及请求参数等（刚才的错误中没有请求参数）。它还提供了触发展示 session 和环境相关信息的功能。
+
+如果你运行 Ruby 2.3.0 或更高版本，甚至可以看到来自 Ruby 的建议：“Did you mean? now.” 这是种十分优质的错误提示。
+
+在窗口的底部你会看见一个由黑色背景和白色文字组成的区域，看起来与命令行窗口十分相似。这是 Rails 的 *web console*。你可以在其中尝试来自 Ruby 的修改建议，也可以运行一些表达式。让我们亲自试试，效果如下图。
+
+[TODO]
+
+总而言之，这都是一些辅助方法。
+
+我们已经见识过代码错误产生的效果。现在，让我们看看 URL 错误时会发生什么。访问 [http://localhost:3000/say/hullo](http://localhost:3000/say/hullo)，将出现如下图一样的界面：
+
+[TODO]
+
+这与之前代码错误引起的效果类似，有所不同的是错误信息中不展示源代码，而是展示一组你可能想访问的路由，以及这些路由关联的 controller 和 action。我们稍后再详细解释，现在我们先关注 Path Match 的输入框。如果你在其中输入 URL 的一部分，你将看见一组匹配的 URL。不过现在我们不需要搜索，因为我们只有两个路由，但以后我们创建大量路由时它会极其有用。
+
+目前为止，我们已经完成了这个小打小闹的应用，在这个过程中也验证了安装后的 Rails 能够正常运行，在应用出现错误时会提供许多有用的信息。之后我们将要构建一个真正的应用。
+
+### 小结
+
+我们通过创建一个简易的应用学习了下列知识点：
+
+- 创建 Rails 应用的方式及在 Rails 应用中创建 controller 的方式
+- 在 controller 如何创建动态内容，并通过 view 模板展示
+- 如何将几个页面关联起来
+- 如何 debug 代码或 URL 中的问题
+
+这为后面的学习打下了坚实的基础，并且它也不会耗费你过多的时间和精力。在后面的章节中我们会再次接触到这些知识点，并且利用它们创建一个更庞大的应用。
+
+### 自习天地
+
+下面的题目需要你自己练习：
+
+- 试试下面的表达式：
+  - `Addition: <%= 1 + 2 %>`
+  - `Concatenation: <%= "cow" + "boy" %>`
+  - `Time in one hour: <%= 1.hour.from_now.localtime %>`
+
+- 下面的方式会返回当前目录下的所有文件：
+  `@files = Dir.glob('*')`
+
+  通过上述方式在 action 中赋值一个实例变量，并在相应的模板中展示文件名。
+  提示：你可以通过遍历方式展示，类似正文的代码：
+  ```erb
+  <% @files.each do |file| %>
+    file name is: <%= file %>
+  <% end %>
+  ```
+
+  或许你可以用 `<ul>` 展示一列数据。
+
+### 清理工作
+
+如果你已经跟着本章的内容编写了一些代码，那现在本意的示例应用已经可以在你的电脑中运行。我们会从 **Chapter 6, Task A: Creating the Application** 开始继续编码工作，不过当我们再次运行应用时可能会发生冲突，因为 3000 端口已经被占用。所以我们应用先在终端按下 `Ctr-C` 将应用停下。如果是 Windows 系统的用户需要按下 `Ctrl-Pause/Break`。
+
+下章，我们将纵览 Rails 相关的知识点。
