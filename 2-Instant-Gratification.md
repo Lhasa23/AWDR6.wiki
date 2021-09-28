@@ -323,7 +323,7 @@ link_to "Goodbye", say_goodbye_path
 
 ## 当应用出错时
 
-本节的开始，我们先看看一个由于编辑器提示导致的拼写错误，如下：
+本节的开始，我们先看看一个由于编辑器代码提示导致的拼写错误，如下：
 
 ```ruby
 class SayController < ApplicationController
@@ -340,11 +340,12 @@ end
 
 [TODO]
 
-出于对安全的考虑，当在 web server 运行的机器中访问 web console 时，它被配置为只能用于展示内容。如果你通过另一台机器访问 web console，你需要调整配置才能看到相应内容。如果想所有人都可以查看 web console，只需要将下面的代码加入 `config/environments/development.rb` 中，再重启服务器即可。
+出于对安全的考虑，当在本地机器中访问 web console 时，它被配置为只能用于展示内容。如果你通过另一台机器访问 web console，你需要调整配置才能看到相应内容。如果想所有人都可以查看 web console，只需要将下面的代码加入 `config/environments/development.rb` 中，再重启服务器即可。
 
 ```ruby
 config.web_console.whitelisted_ips=%w( 0.0.0.0/0::/0)
 ```
+
 接着，我们仔细研究一下之前提示的错误信息（"undefined method know"），而且 Rails 还会提供一些其他信息，比如出错代码的具体位置，堆栈信息，以及请求参数等（刚才的错误中没有请求参数）。它还提供了触发展示 session 和环境相关信息的功能。
 
 如果你运行 Ruby 2.3.0 或更高版本，甚至可以看到来自 Ruby 的建议：“Did you mean? now.” 这是种十分优质的错误提示。
@@ -396,7 +397,7 @@ config.web_console.whitelisted_ips=%w( 0.0.0.0/0::/0)
 
   或许你可以用 `<ul>` 展示一列数据。
 
-### 清理工作
+### 善后工作
 
 如果你已经跟着本章的内容编写了一些代码，那现在本意的示例应用已经可以在你的电脑中运行。我们会从 **Chapter 6, Task A: Creating the Application** 开始继续编码工作，不过当我们再次运行应用时可能会发生冲突，因为 3000 端口已经被占用。所以我们应用先在终端按下 `Ctr-C` 将应用停下。如果是 Windows 系统的用户需要按下 `Ctrl-Pause/Break`。
 
