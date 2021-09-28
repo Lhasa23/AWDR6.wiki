@@ -294,3 +294,29 @@ end
 ```
 
 上面的 ERB 文件的 `<%=  %>` 代码中对 `link_to()` 进行了调用。这创建了一个会触发 `goodbye()` acion 的 URL。`link_to()` 的第一个参数是展示在超链接中的文本，第二个参数告知 Rails 生成一个指向 `goodbye()` action 的链接。
+
+我们先停下来研究一下如何生成链接。我们写了如下代码：
+
+```erb
+link_to "Goodbye", say_goodbye_path
+```
+
+首先，`link_to()`是一个函数调用。（在 Rails 中，我在调用方法来使编写模板 helpers 更容易。）如果你从 Java 这类语言转来写 Ruby，你可能会惊讶于 Ruby 不强制在参数两边加括号。当然你可以凭自己喜好加上括号。
+
+`say_goodbye_path`是 Rails 提供给应用 views 的一个提前计算好的值。它被计算为 */say/goodbye* 路径。随着后面的内容持续进行，你会看到 Rails 有能力为你用在应用里的所有路由命名。
+
+现在回到应用。我们在浏览器中输入 *hello* 页，就可以发现这个页面现在包含了一个去 *goodbye* 页的链接，如下截图所示：
+
+![](images/2/2-7.png)
+
+我们可以在 *goodbye.html.erb* 中进行相应的更改，将其链接回初始的 *hello* 页面：
+
+```erb
+<h1>Goodbye!</h1>
+<p>It was nicehavingyou here.</p>
+<p>
+  Say <%= link_to "Hello", say_hello_path %> again.
+</p>
+```
+
+到目前为止，我们做完了一些应该能发挥一些作用的事情，并且——毫不意外——它们确实起作用了。但是，真正考验一个框架对开发者友好程度的标准是出错状态下的响应。在我们还没有投入太多精力在代码的现在，正是学习调试错误的最好时机。
