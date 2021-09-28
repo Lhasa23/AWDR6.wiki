@@ -338,7 +338,7 @@ end
 
 此时你再在浏览器中刷新 [http://localhost:3000/say/hello](http://localhost:3000/say/hello) 页面，应该会出现如下内容。
 
-[TODO]
+![](images/2-8.png)
 
 出于对安全的考虑，当在本地机器中访问 web console 时，它被配置为只能用于展示内容。如果你通过另一台机器访问 web console，你需要调整配置才能看到相应内容。如果想所有人都可以查看 web console，只需要将下面的代码加入 `config/environments/development.rb` 中，再重启服务器即可。
 
@@ -352,13 +352,13 @@ config.web_console.whitelisted_ips=%w( 0.0.0.0/0::/0)
 
 在窗口的底部你会看见一个由黑色背景和白色文字组成的区域，看起来与命令行窗口十分相似。这是 Rails 的 *web console*。你可以在其中尝试来自 Ruby 的修改建议，也可以运行一些表达式。让我们亲自试试，效果如下图。
 
-[TODO]
+![](images/2-9.png)
 
 总而言之，这都是一些辅助方法。
 
 我们已经见识过代码错误产生的效果。现在，让我们看看 URL 错误时会发生什么。访问 [http://localhost:3000/say/hullo](http://localhost:3000/say/hullo)，将出现如下图一样的界面：
 
-[TODO]
+![](images/2-10.png)
 
 这与之前代码错误引起的效果类似，有所不同的是错误信息中不展示源代码，而是展示一组你可能想访问的路由，以及这些路由关联的 controller 和 action。我们稍后再详细解释，现在我们先关注 Path Match 的输入框。如果你在其中输入 URL 的一部分，你将看见一组匹配的 URL。不过现在我们不需要搜索，因为我们只有两个路由，但以后我们创建大量路由时它会极其有用。
 
