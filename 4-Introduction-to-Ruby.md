@@ -46,3 +46,24 @@ redirecty_to :action => "edit", :id => params[:id]
 正如你所见，symbol 看起来就像一个变量名，但它将冒号作为了前缀。关于 symbol 的示例还有：`:action`，`:line_items` 及 `:id`。你可以认为 symbol 就是神奇的字符串常量。或者，你可以认为冒号表示为事物命名，比如 `:id` 就是将事物命名为 `id`。
 
 现在我们已经对方法有了粗浅的了解，接下来就学习如何定义方法吧。
+
+### 方法
+
+我们首先编写一个令人愉快的方法，它会和人们发出问候。然后调用此方法两次：
+
+```ruby
+def say_goodnight(name)
+  result = 'Good night, ' + name
+  return result
+end
+
+# Time for bed
+puts say_goodnight('Mary-Ellen') #=> 'Good night, Mary-Ellen'
+puts say_goodnight('John-Boy')   #=> 'Good night, John-Boy'
+```
+
+在上面的例子中，我们不仅定义了方法，还对它进行了两次调用。并且在示例中，我们通过 `puts()` 方法在新的一行中打印结果。
+
+你不需要使用分号作为一句代码的结尾，只要通过换行就可以分隔两句代码。Ruby 中的注释以 # 开头，直到整行的末尾。代码的缩进并不那么重要（事实上两个字符的缩进是 Ruby 中的标准作法）。
+
+Ruby 并不会使用花括号划分一组代码和定义（例如方法和类）的边界。不过 Ruby 会通过 `end` 关键词划分边界。`return` 是可选的，如果没有使用 `return` 方法会将最后一个表达式的结果返回。
