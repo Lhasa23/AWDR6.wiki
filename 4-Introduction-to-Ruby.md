@@ -205,3 +205,126 @@ end
 本书后面只会简单的使用正则表达式。
 
 随着数据类型被简单介绍完，接下来学习逻辑结构。
+
+## 组织代码结构
+
+Ruby 中有两个关于组织代码结构的基本方法，class 和 module。接下来会依次讲解它们。
+
+### Classes
+
+下面是一段 Ruby 中的类定义：
+
+```ruby
+class Order < ApplicationRecord
+  has_many :line_items
+  def self.find_all_unpaid
+    self.where('paid = 0')
+  end
+
+  def total
+    sum = 0
+    line_items.each { |li| sum += li.total }
+    sum
+  end
+end
+```
+
+类的定义以 `class` 关键字开始，接着是类名（类名必须以大写字母开头）。`Order` 类是作为 `ApplicationRecord` 的子类被定义的。
+
+Rails 大量使用了类级别的定义。比如，上述例子中的 `has_many` 便是一个定义于 Active Record 中的类级别方法，它可以像 `Order` 类中那样调用。通常这种方法对类进行断言，所以在本书中我们称其为 *declarations（声明）*。
+
+在类的代码体中，你可以定义类方法和实例方法。为方法名加上 `self.` 前缀便可以使其成为类方法，它可以通过类直接调用。在上述例子中，我们可以在应用中的任何地方直接调用类方法，如下：
+
+```ruby
+to_collect = Order.find_all_unpaid
+```
+
+类的实例对象会将状态作为 *instance variables（实例变量）* 持有。实例变量都以 `@` 符开头，并且在类的所有实例方法中都可以直接调用。每个对象都会有一组独立的实例变量。
+
+在类的外部无法直接访问实例变量。如果想在类外部访问，可以通过方法返回实例变量的值。
+
+```ruby
+class Greeter
+  def initialize(name)
+    @name = name
+  end
+
+  def name
+    @name
+  end
+
+  def name=(new_name)
+    @name = new_name
+  end
+end
+
+g = Greeter.new("Barney")
+g.name  # => Barney
+g.name = "Betty"
+g.name  # => Betty
+```
+
+Ruby 为你提供了更加便利的方式声明这些访问方法（这对于懒得编写 getter 和 setter 方法的人们来说是个好消息）：
+
+```ruby
+class Greeter
+  attr_accessor :name    # create reader and writer methods
+  attr_reader :greeting  # create reader only
+  attr_writer :age       # create writer only
+end
+```
+
+类中的实例方法访问权限默认是公共的，任何人都可以调用它。不过你也许想要为了其他实例的使用而重载它：
+
+```ruby
+class MyClass
+  def m1    # this method is public
+  end
+
+  protected
+
+  def m2    # this method is protected
+  end
+
+  private
+
+  def m3    # this method is private
+  end
+end
+```
+
+`private` 声明的限制最严格，实例方法只能在同一个实例内部被调用。protected 方法在同一个实例中，同一个类或其子类的不同实例中都可以被调用。
+
+类并还是 Ruby 中唯一的代码组织结构。另外还有一种代码组织结构叫做 `module`。
+
+### Modules
+
+module 与类是类似的，它们都是一组方法、常量及其他 module 和类的集合。与类不同的是，我们并不能基于 module 创建对象。
+
+module 主要有两个对象。首先，它扮演着命名空间的角色，这样可以使在其他地方被定义的同名方法避免冲突。其次，它还允许你在类之间共享方法。如果一个类混合使用了 module，这个 module 中的方法也可以被类使用，就如同在类中定义了此方法一样。而且多个类可能结合同一个 module，这样可以不通过继承便使用相同的方法，并且在一个类中结合多个 module 也是可行的。
+
+helper 方法就是 Rails 中使用 module 的优秀实践。Rails 会将 helper 方法自动结合至相应的 view 模板中。比如，如果你想编写一个 store controller 触发的 view 中调用的 helper 方法，你可以将其定义为 module，并编写在 `app/helpers/store_helper.rb` 文件中：
+
+```ruby
+module StoreHelper
+  def capitalize_words(string)
+    string.split(' ').map { |word| word.capitalize }.join(' ')
+  end
+end
+```
+
+Ruby 标准库中还有一个值得一提的部分，它也常常在 Rails 中使用，它便是 YAML。
+
+### YAML
+
+YAML 是一个递归首字母缩写词，全称是 YAML Ain't Markup Language。在 Rails 中，YAML 通常被用作定义配置文件的内容，比如数据库、测试数据及多语言翻译的配置。例如：
+
+```yml
+development:
+  adapter: sqlite3
+  database: db/development.sqlite3
+  pool: 5
+  timeout: 5000
+```
+
+在 YAML 中，缩进起着关键性作用，上例中的 `development` 就拥有四个键值对，它们通过冒号分隔。Ruby 在应用中将 YAML 作为一种通用的表现数据的方式，也包括与人们的交互中。
