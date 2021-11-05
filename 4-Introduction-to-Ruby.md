@@ -206,6 +206,121 @@ end
 
 随着数据类型被简单介绍完，接下来学习逻辑结构。
 
+## 逻辑
+
+函数调用可以看作是单一的陈述语句。Ruby 同时提供了大量方法来决定函数的循环和函数的调用顺序。
+
+### 控制结构
+
+Ruby 包含所有常规的控制结构，例如 `if` 语句和 `while` 循环。Java，C 和 Perl 编程者可能会因为这类结构的主体缺少花括号包围而感到困惑。但是，Ruby 使用了 `end` 关键字来标识主体结束的位置：
+
+```ruby
+if count> 10
+  puts "Tryagain"
+elsif tries== 3
+  puts "Youlose"
+else
+  puts "Entera number"
+end
+```
+
+同样，`while` 语句也由 `end` 标识结束：
+
+```ruby
+while weight < 100 and num_pallets <= 30
+  pallet = next_pallet()
+  weight += pallet.weight
+  num_pallets += 1
+end
+```
+
+Ruby 还包含了这些语句的变体：`unless` 与 `if` 类似，不同之处在于 `unless` 会检查条件为 *非*真 的情况。同样的， `until` 与 `while` 类似，不同之处在于 `until` 会持续循环直到条件为 真 为止。
+
+如果 `if`，`unless`，`while`，`until` 语句中的主体只有一句表达式，就可以使用 Ruby 提供的一种十分有用的简写：语句修饰符。只需要先写下那句表达式，紧接着写下修饰符关键字和相应的条件：
+
+```ruby
+puts "Danger,WillRobinson" if radiation > 3000
+distance = distance * 1.2 while distance < 100
+```
+
+即使 `if` 语句在 Ruby 应用中使用的十分普遍，但是 Ruby 语言的初学者通常还会因为几乎找不到循环结构而感到惊讶。这是因为 *块* 与 *迭代器* 代替了普通的循环结构。
+
+### 块与迭代器
+
+代码块是一种由花括号或者 `do...end` 包围起来的代码分支。一种约定俗成的用法是单一表达式使用花括号包围，而多行的代码块使用 `do/end` 包围：
+
+```ruby
+{ puts "Hello" }        # this is a block
+do                      ###
+  club.enroll(person)   # and so is this
+  person.socialize      #
+end                     ###
+```
+
+要将块传递给一个函数，请将块放在方法的参数（如果有参数的话）之后。换种说法，就是把代码块的开头放在包含函数调用的起始行的末尾。如下代码，代码块 `puts "hi"` 与函数 `greet()` 连接：
+
+```ruby
+greet { puts "hi" }
+```
+
+如果函数有参数，把参数放在代码块前：
+
+```ruby
+verbose_greet("Dave", "loyalcustomer")  { puts "Hi" }
+```
+
+一个函数可以一次或多次触发与它连接的一个代码块，触发方式是使用 `yeild` 语句。你可以认为 `yeild` 是某种类似函数调用的东西，作用是使用 `yeild` 在函数内调用与这个函数连接的代码块。
+
+你可以通过给 `yeild` 传参的方式给代码块传值。在代码块中，你可以在 `|...|` 之间罗列参数名来接收这写参数。
+
+代码块的存在遍布 Ruby 应用。它们通常与迭代器——返回类似集合的连续元素的函数——配合，例如数组：
+
+```ruby
+animals = %w( ant bee cat dog elk )  # create an array
+animals.each {|animal| puts animal } # iterate over the  contents
+```
+
+任何一个整型数字 N 都可以调用 `times()` 函数，意思是触发 N 次连接的代码块：
+
+```ruby
+3.times { print "Ho! " }  # => Ho! Ho! Ho! 
+```
+
+`&` 前缀的操作符允许函数通过命名参数的方式使用一个代码块：
+
+```ruby
+def wrap &b
+  print "Santasays: "
+  3.times(&b)
+  print "\n"
+end
+wrap { print "Ho! " }
+```
+
+在代码块或者一个函数中，执行都是连续的除非异常发生时。
+
+### 异常
+
+异常是 `Exception` 类或其子类的对象。`raise` 函数可以抛出一个异常。同时打断代码的执行流程。然后，Ruby 回头查找调用栈中可以处理这段异常的代码。
+
+函数和代码块都由 `begin` 和 `end` 关键字包裹，在中间使用 `rescue` 语法拦截特定类的异常：
+
+```ruby
+begin
+  content = load_blog_data(file_name)
+rescue BlogDataNotFound
+  STDERR.puts "File #{file_name} not found"
+rescue BlogDataFormatError
+  STDERR.puts "Invalid blog data in #{file_name} format"
+rescue Exception => exc
+  STDERR.puts "General error loading #{file_name}: #{exc.message}"
+end
+```
+
+`rescue` 语法可以直接放在方法定义的最外层，而无需将内容包裹在 `bein/end` 代码块中。
+
+我们对控制流的简要介绍到此结束，经过这小节的学习你有了创建更大结构的基本架构块。
+
 ## 组织代码结构
 
 Ruby 中有两个关于组织代码结构的基本方法，class 和 module。接下来会依次讲解它们。
