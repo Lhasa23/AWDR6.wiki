@@ -456,3 +456,34 @@ Ruby 能够将对象转换为字节流并存储在应用外部，这个过程叫
 Rails 通过编排的方式存储 session 数据。如果你通过 Rails 动态加载类，在重组 session 数据时，其中某个对象的类可能尚未定义。基于这个原因，需要在 controller 中通过 `model` 声明列举所有需要编排的 model，通过预先加载的方式使编排工作得以正常进行。
 
 目前你已经了解了关于 Ruby 的所有基础知识，接下来的学习将会提升一些难度，我们将把之前的知识整合为几个示例。并且还会向你介绍一些常用的特殊功能，以帮助你更加顺畅地使用 Rails 编码。
+
+### 把所有要点综合到一起
+
+接下来看一个例子，它很好的向我们展示了 Rails 是如何把大量的 Ruby 特性组合起来，使得你的代码需要维持更多的声明性。这个例子在之前的章节中（*Generating the Scaffold, on page 70*）出现过。现在，我们要关注这个例子中有关于 Ruby 语言的方面：
+
+```ruby
+class CreateProducts < ActiveRecord::Migration[6.0]
+  def change
+    create_table :products do |t|
+      t.string :title
+      t.text :description
+      t.string :image_url
+      t.decimal :price, precision: 8, scale: 2
+
+      t.timestamps
+    end
+  end
+end
+```
+
+哪怕你对 Ruby 完全不了解，你大概还是可以辨认这段代码创建了一个名叫 `products` 的表。这个表创建完成后定义了 `title`, `description`, `image_url` 和 `price` 四个字段，还有一些时间戳（我们会在22章介绍这些内容：*Chapter 22, Migrations, on page 413*）。
+
+现在让我们从 Ruby 的视角重新审视一遍这个例子。我们定义了一个名叫 `CreateProducts` 的类，这个类继承自 `ActiveRecord` 模块中 6.0 版本的 `Migration` 类，这个版本的 `Migration` 是 Rails6 的推荐配置。接下来我们定义了一个 `change()` 函数。这个函数调用了 `create_table()` 函数（定义在 `ActiveRecord::Migration` 中）。传递了一个 `symbol` 类型的表名。
+
+`create_table()` 的第二个参数传递了一个代码块，用于在表创建之前执行。当调用这个代码块时，传递一个叫 `t` 的对象，这个对象用于生成一些列的字段。Rails 在 `t` 对象中定义了大量函数——这些函数以常见的数据类型命名。当这些函数被调用时，就轻而易举的添加了一个字段定义——只需要不断的累积字段名定义即可。
+
+`decimal` 定义也会接受一些可选参数，比如可以接受一个哈希。
+
+对于 Ruby 的初学者来说，他们会觉得这就像在一个简单的任务中投入了大量的臃肿复杂的机制。但对于熟悉 Ruby 的人来说，这些机制一点也不臃肿。Rails 大量使用 Ruby 提供的工具，使定义操作（例如 migration 任务）尽可能简单和声明性。即使是 Ruby 的一些小特性也有助于提高整体上的可读性和创作简易度，例如可选的圆括号和花括号。
+
+最后我们来介绍这些小特性——或者你可以说是一些特性的惯用组合——通常会让 Ruby 的初学者一头雾水。就用这些特性的学习来结束这一章。
