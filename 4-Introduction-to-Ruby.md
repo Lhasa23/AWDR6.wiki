@@ -490,6 +490,50 @@ end
 
 ## Ruby 俚语
 
+有意思的是，很多看似毫无关联的 Ruby 特性都能互相结合起来，这些特性结合而产生的习惯用法通常使初学者一头雾水。接下来介绍一些常见用法：
+
+`empty!` 和 `empty?` 函数
+
+  Ruby 函数名可以用感叹号（*bang* 函数）和问号（断言函数）结尾。*Bang* 函数通常对调用者做一些破坏性的事情。断言函数会基于判断条件返回 `true` 或 `false`。
+
+`a || b`
+
+  `a || b`表达式用来评估 `a`：如果 `a` 不是 `false` 或 `nil`，则评估中止，表达式返回 `a`；否则，返回 `b`。常见用法是将第二个值设为一个默认值，如果第一个值不存在或未设置，则返回默认值。
+
+`a ||= b`
+
+  这个赋值表达式支持一系列的简写形式：`a op= b` 即是 `a = a op b` 的简写。例如：
+
+  ```ruby
+  count += 1         # same as count = count + 1
+  price *= discount  # price = price * discount
+  count ||= 0        # count = count || 0
+  ```
+
+`obj = self.new`
+
+  有时类函数需要创建一个所属类的实例：
+
+  ```ruby
+  class Person < ApplicationRecord
+    def self.for_dave
+      Person.new(name: 'Dave')
+    end
+  end
+  ```
+
+  这个函数可以返回一个新的 `Person` 的实例。子类也可以继承这个类：
+
+  ```ruby
+  class Employee < Person
+    # ..
+  end
+  
+  dave = Employee.for_dave  # returns a Person
+  ```
+
+  `for_dave()` 函数强制返回了 `Person` 的实例，即使是调用了 `Employee.for_dave` 也返回同样的结果。在函数定义里使用 `self.new` 代替 `Person.new`，那么就会返回调用者的类 `Employee` 的实例。
+
 `lambda`
 
   `lambda` 表达式会将一个代码块转换为 `Proc` 对象。而 lambda 从 Ruby 1.9 开始加入了另一种语法 `->`。Rails 团队更加偏爱后一种语法，并将作为了主要的代码风格。你可以在 *Scopes* 章节了解具体示例。
