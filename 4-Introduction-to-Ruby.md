@@ -497,3 +497,15 @@ end
 `require File.expand_path('../../config/environment', __FILE__)`
 
   Ruby 的 `require` 方法可以将外部的资源加载至应用中。它可以被用来引入第三库中的代码以及我们应用依赖的类。一般用法都是让 Ruby 查找指定路径列表下的文件，也就是通过 `LOAD_PATH`。
+
+  有时我们需要引入特定的文件，可以通过向 `require` 传递完整的文件路径实现。这种做法存在一个问题，我们的用户可能将应代码安装在任何地方，此时我们将无法得知文件的完整路径。
+
+  不过无论应用被安装在任意地方，按照相对路径引入文件都是可行的。基于上述原因，我们需要通过向 `File.expand_path()` 方法传递文件的相对路径，并构造目标文件的绝对路径，这样就可以通过文件的绝对路径将其引入（一定注意参数中还有 `__FILE__`）。
+
+另外，下面的几个网站也提供了许多关于 Ruby 俚语和陷阱的优质资源。
+
+- [http://www.ruby-lang.org/en/documentation/ruby-from-other-languages/](http://www.ruby-lang.org/en/documentation/ruby-from-other-languages/)
+- [http://en.wikipedia.org/wiki/Ruby_programming_language](http://en.wikipedia.org/wiki/Ruby_programming_language)
+- [http://www.zenspider.com/Languages/Ruby/QuickRef.htmlBy](http://www.zenspider.com/Languages/Ruby/QuickRef.htmlBy)
+
+这些知识将会为你打下坚实的基础。而且你已经安装了 Rails，你完全可以通过制作一些简单的应用验证你所学到的知识，这样即可以一边了解 Rails 的主要知识，也可以回顾 Ruby 语言的基础。现在是时候利用我们掌握的知识编写一下更大、更复杂的应用了。
