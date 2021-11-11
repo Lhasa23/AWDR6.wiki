@@ -491,7 +491,9 @@ end
 ## Ruby 俚语
 
 `lambda`
+
   `lambda` 表达式会将一个代码块转换为 `Proc` 对象。而 lambda 从 Ruby 1.9 开始加入了另一种语法 `->`。Rails 团队更加偏爱后一种语法，并将作为了主要的代码风格。你可以在 *Scopes* 章节了解具体示例。
 
 `require File.expand_path('../../config/environment', __FILE__)`
+
   Ruby 的 `require` 方法可以将外部的资源加载至应用中。它可以被用来引入第三库中的代码以及我们应用依赖的类。一般用法都是让 Ruby 查找指定路径列表下的文件，也就是通过 `LOAD_PATH`。
