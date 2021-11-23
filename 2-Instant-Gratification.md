@@ -179,9 +179,9 @@ Rails 提供了多种方式供你生成动态模板。最常用的方法，也�
 ERB 是一个过滤器，可以处理 *.erb* 文件并且输出一个转译后的版本，它在安装 Rails 过程中预置安装。在 Rails 中转译后的文件通常是 HTML 文件，但它还可以转译成其它类型的文件。转译过程中，常规内容不会有任何变动只是原样输出。然而被包在 `<%=   %>` 之间的内容被当作 Ruby 代码执行。执行后的结果转成 string 型数据，插入到原先 `<%=   %>` 表达式的地方。例如：改写 *hello.html.erb* 使其展示当前时间：
 
 ```erb
-<h1>HellofromRails!</h1>
+<h1>Hello from Rails!</h1>
 <p>
-  It is now<%= Time.now %>
+  It is now <%= Time.now %>
 </p>
 ```
 
@@ -208,7 +208,7 @@ ERB 是一个过滤器，可以处理 *.erb* 文件并且输出一个转译后�
 ```ruby
 class SayController < ApplicationController
   def hello
-    @time= Time.now
+    @time = Time.now
   end
   def goodbye
   end
