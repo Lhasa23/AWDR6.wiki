@@ -35,3 +35,7 @@ config.ru       log/         Rakefile          vendor/
 SQLite3 是 Rails 开发中的默认数据库，并且已经在本书的 *第一章 安装 Rails Page3* 中完成了安装。使用 SQLite3 创建数据库没有必要的步骤，也不需要特定的帐号和密码来登陆。现在你可以体验到顺其自然的好处（或者，“约定大于配置”，这是 Rails 百说不厌——ad nauseam——的格言）。
 
 如果对你来说使用其他数据库服务更重要，那么接下来的创建数据库和访问授权的命令将会不同。你可以在[使用 Ruby on Rails 指南来配置你的 Rails 应用](http://guides.rubyonrails.org/configuring.html#configuring-a-dat)的数据库配置部分找到一些帮助性文档。
+
+### 生成一个 Scaffold
+
+回到 *第五章 Depot 做了什么 -> 数据 Page67* 中我们对于应用数据的初始猜想，我们草拟了 `products` 表中的内容。现在让我们实现它。我们需要创建：一个数据表，一个 Rails `model` 让我们的应用可以使用这个表，一堆 `views` 来装饰用户使用的接口，一个 `controller` 来组织这个应用。
