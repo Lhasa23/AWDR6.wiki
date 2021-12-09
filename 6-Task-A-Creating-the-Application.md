@@ -8,4 +8,26 @@ Depot 应用的核心是一个数据库。在正式开发之前先安装、配�
 
 ### 创建一个 Rails 应用
 
-在章节 *创建一个新应用 Page21* 中，你已经学会了如何创建一个新 Rails 应用。在这里我们进行同样的操作。先去命令行，然后输入
+在章节 *创建一个新应用 Page21* 中，你已经学会了如何创建一个新 Rails 应用。在这里我们进行同样的操作。先去命令行，然后输入 `rails new` 后接我们的项目名。从这里开始，我们的项目叫做 **depot**，所以你要确保所在目录下不存在同名文件夹，然后输入以下代码：
+
+```bash
+work> rails new depot
+```
+
+执行命令后我们可以看到命令行滚动着出现了一大串输出。当滚动停止以后，我们发现所在目录下出现了一个新文件夹——**depot**。这个文件夹就是我们将来的工作区：
+
+```bash
+work> cd depot
+depot> ls -p
+app/            db/          node_modules/     README.md yarn.lock
+babel.config.js Gemfile      package.json      storage/
+bin/            Gemfile.lock postcss.config.js test/
+config/         lib/         public/           tmp/
+config.ru       log/         Rakefile          vendor/
+```
+
+当然，Windows 用户要使用 `dir /w` 指令而不是 `ls -p`。
+
+### 创建一个数据库
+
+
