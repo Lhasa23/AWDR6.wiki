@@ -39,3 +39,48 @@ SQLite3 是 Rails 开发中的默认数据库，并且已经在本书的 *第一
 ### 生成一个 Scaffold
 
 回到 *第五章 Depot 做了什么 -> 数据 Page67* 中我们对于应用数据的初始猜想，我们草拟了 `products` 表中的内容。现在让我们实现它。我们需要创建：一个数据表，一个 Rails `model` 让我们的应用可以使用这个表，一堆 `views` 来装饰用户使用的接口，一个 `controller` 来组织这个应用。
+
+那么，让我们开始创建这些 model、views、controller，然后向数据库中迁移 `products` 表。在 Rails 中，一条命令可以完成上述全部操作，这条命令控制 Rails 生成一个指定 model 的 `scaffold`。不过请注意，在后续的命令中我们将使用单数形式 `Product`。因为 Rails 会自动把一个 model 映射到数据库表中，并且会以 model 类名的复数形式命名数据库表。在我们的例子中，我们命名一个 model 叫做 `Product`，然后 Rails 会自动把它与一个名叫 `products` 的表相关联。（这一步是怎么做到的呢？开发环境的配置入口在 *config/database.yml*。对于 SQLite3 用户而言，这个文件将放在 *db* 目录下。）
+
+要注意的是，这行命令可能会长到页面无法容纳。想要折行输入一条命令，可以在需要折行的行末输入反斜线 `\` 来表示命令未完成，命令行工具也会继续提示你输入更多的命令。Windows 用户需要用 `^` 代替 `\` ，并且用 `\` 代替 `bin/rails` 里的 `/`：
+
+```bash
+depot> bin/rails generate scaffold Product \
+        title:string description:text image_url:string price:decimal
+invoke active_record
+create db/migrate/20190425000001_create_products.rb
+create app/models/product.rb
+invoke test_unit
+create test/models/product_test.rb
+create test/fixtures/products.yml
+invoke resource_route
+route resources :products
+invoke scaffold_controller
+create app/controllers/products_controller.rb
+invoke erb
+create app/views/products
+create app/views/products/index.html.erb
+create app/views/products/edit.html.erb
+create app/views/products/show.html.erb
+create app/views/products/new.html.erb
+create app/views/products/_form.html.erb
+invoke test_unit
+create test/controllers/products_controller_test.rb
+create test/system/products_test.rb
+invoke helper
+create app/helpers/products_helper.rb
+invoke test_unit
+invoke jbuilder
+create app/views/products/index.json.jbuilder
+create app/views/products/show.json.jbuilder
+create app/views/products/_product.json.jbuilder
+invoke assets
+invoke scss
+create app/assets/stylesheets/products.scss
+invoke scss
+create app/assets/stylesheets/scaffolds.scs
+```
+
+生成器创建了一堆文件，我们要关注的第一个文件是迁移 `migration` 文件：*20190425000001_create_products.rb*。
+
+一个迁移文件代表着我们想要应用一个变化到全部数据库或是数据库中的数据，并且它代表与数据库术语无关的源文件。这些变化会更新数据库 schema 和表中的数据。我们用这些迁移来更新数据库，我们也可以回滚这些迁移。
