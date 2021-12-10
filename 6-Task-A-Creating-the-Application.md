@@ -30,9 +30,9 @@ config.ru       log/         Rakefile          vendor/
 
 ### 创建一个数据库
 
-对于本应用，我们将使用开源的 SQLite 数据库（如果你的代码跟着本书跟随学习，那这个数据库将是必需）。我们使用 SQLite version3。
+对于本应用，我们将使用开源的 SQLite 数据库（如果你跟随本书学习编写代码，那这个数据库将是必需）。我们使用 SQLite version3。
 
-SQLite3 是 Rails 开发中的默认数据库，并且已经在本书的 *第一章 安装 Rails Page3* 中完成了安装。使用 SQLite3 创建数据库没有必要的步骤，也不需要特定的帐号和密码来登陆。现在你可以体验到顺其自然的好处（或者，“约定大于配置”，这是 Rails 百说不厌——ad nauseam——的格言）。
+SQLite3 是 Rails 开发中的默认数据库，并且已经在本书的 *第一章 安装 Rails Page3* 中完成了安装。使用 SQLite3 创建数据库没有必要的步骤，也不需要特定的帐号和密码来登陆。现在你可以体验到顺其自然的好处（或者，“约定大于配置”，这是 Rails 百说不厌的格言）。
 
 如果对你来说使用其他数据库服务更重要，那么接下来的创建数据库和访问授权的命令将会不同。你可以在[使用 Ruby on Rails 指南来配置你的 Rails 应用](http://guides.rubyonrails.org/configuring.html#configuring-a-dat)的数据库配置部分找到一些帮助性文档。
 
