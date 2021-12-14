@@ -10,13 +10,13 @@ Depot 应用的核心是一个数据库。在正式开发之前先安装、配�
 
 在章节 *创建一个新应用 Page21* 中，你已经学会了如何创建一个新 Rails 应用。在这里我们进行同样的操作。先去命令行，然后输入 `rails new` 后接我们的项目名。从这里开始，我们的项目叫做 **depot**，所以你要确保所在目录下不存在同名文件夹，然后输入以下代码：
 
-```bash
+```shell
 work> rails new depot
 ```
 
 执行命令后我们可以看到命令行滚动着出现了一大串输出。当滚动停止以后，我们发现所在目录下出现了一个新文件夹——**depot**。这个文件夹就是我们将来的工作区：
 
-```bash
+```shell
 work> cd depot
 depot> ls -p
 app/            db/          node_modules/     README.md yarn.lock
@@ -44,7 +44,7 @@ SQLite3 是 Rails 开发中的默认数据库，并且已经在本书的 *第一
 
 要注意的是，这行命令可能会长到页面无法容纳。想要折行输入一条命令，可以在需要折行的行末输入反斜线 `\` 来表示命令未完成，命令行工具也会继续提示你输入更多的命令。Windows 用户需要用 `^` 代替 `\` ，并且用 `\` 代替 `bin/rails` 里的 `/`：
 
-```bash
+```shell
 depot> bin/rails generate scaffold Product \
         title:string description:text image_url:string price:decimal
 invoke active_record
@@ -93,4 +93,23 @@ create app/assets/stylesheets/scaffolds.scs
 
 ### 应用一个迁移
 
-即使
+即使我们已经告诉了 Rails 每一个属性的基础数据类型，但是我们继续提炼一下价格的定义，价格具有 8 位有效数字并且精确到小数点后 2 位：
+
+```ruby
+# TODO
+```
+
+现在我们结束了修改，接下来我们需要让 Rails 把这个迁移应用到我们的数据库中。我们用命令 `bin/rails db:migrate` 实现这个操作：
+
+```shell
+depot> bin/rails db:migrate
+# TODO
+```
+
+这就应用成功了。Rails 会寻找所有还未应用到数据库中的迁移然后应用它们。在我们的例子中，`products` 表将被加入 `development` 环境 *database.yml* 文件中定义的数据库中。
+
+好了，所有的背后工作都完成了。我们把 Depot 应用布置成为一个 Rails 项目。我们创建并配置了开发环境数据库，使我们的应用能成功链接到它。我们创建了商品的 controller，一个 `Product` model，应用了一个迁移来创建相应的 `products` 表和一堆 views。现在该去 action 看看所有这些了。
+
+### 查看商品列表
+
+使用三个命令
