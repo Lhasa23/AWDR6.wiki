@@ -114,4 +114,19 @@ depot> bin/rails db:migrate
 
 只用三条命令，我们就能创建一个应用和一个数据库（如果你使用其他数据库，那就是向一个已存在的数据库中创建一个新的表）。在我们过分担心屏幕后发生了什么事之前，先试试运行一下我们崭新登场的新应用。
 
-首先，
+首先，我们开启 Rails 提供的本地服务器（如果你使用虚拟机进行开发，那必须使用 `bin/rails server -b 0.0.0.0`）：
+
+```shell
+depot> bin/rails server
+=> Booting Puma
+=> Rails 6.0.0 application starting in development
+=> Run `rails server -help` for more startup options
+Puma starting in single mode...
+* Version 3.12.1 (ruby 2.6.2-p47), codename: Llamas in Pajamas
+* Min threads: 5, max threads: 5
+* Environment: development
+* Listening on tcp://localhost:3000
+Use Ctrl-C to sto
+```
+
+和我们在 demo 应用中做的一样，这条命令在我们本机的 3000 端口启动了一个 web 服务器。如果你
