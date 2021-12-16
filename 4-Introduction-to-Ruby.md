@@ -215,9 +215,9 @@ end
 Ruby 包含所有常规的控制结构，例如 `if` 语句和 `while` 循环。Java，C 和 Perl 编程者可能会因为这类结构的主体缺少花括号包围而感到困惑。但是，Ruby 使用了 `end` 关键字来标识主体结束的位置：
 
 ```ruby
-if count> 10
+if count > 10
   puts "Tryagain"
-elsif tries== 3
+elsif tries == 3
   puts "Youlose"
 else
   puts "Entera number"
