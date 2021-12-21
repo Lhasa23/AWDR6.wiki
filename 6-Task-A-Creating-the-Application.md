@@ -161,4 +161,6 @@ Use Ctrl-C to sto
 bin/rails test
 ```
 
+这条命令的输出应该包括一行 `0 failures, 0 errors`。这个测试是由 Rails 的 scaffold 自动生成，对 model 和 controller 进行测试。这些测试目前是最小覆盖，但是他们的存在并且使你的代码如此简单的通过测试，无疑给了你自信。随着你在第二部分的持续学习，我们建议你频繁的使用这条命令。因为这会帮助你定位和追踪错误。我们会在 *迭代 B2： Models 的单元测试 on page91*。
 
+注意如果你用的数据库不是 SQLite3，那么这一步可能会失败。到时可以检查下 *database.yml* 文件。
