@@ -211,4 +211,26 @@ depot> bin/rails db:seed
 <#-- TODO -->
 ```
 
-你会注意到我们已经用具有当前 controller 名类的 `<main>` 标签包裹了内容。这意味着当我们渲染一个商品列表时，这个列表会使用 CSS `products` 类名，而当我们渲染一个订单时，会使用 `orders` 类名。通过这种方式标记我们的 CSS 样式，因为无论如何 Rails 都会把 *app/assets/stylesheets* 下的所有样式应用到每一个页面。
+你会注意到我们已经用具有当前 controller 名类的 `<main>` 标签包裹了内容。这意味着当我们渲染一个商品列表时，这个列表会使用 CSS `products` 类名，而当我们渲染一个订单时，会使用 `orders` 类名。通过这种方式标记我们的 CSS 样式，然后无论如何 Rails 都会把 *app/assets/stylesheets* 下的所有样式应用到每一个页面。如果我们只想要把样式应用到订单页面的一张表头上，我们可以写 `.orders th { <<css>>}` ——即使 CSS 也会被非订单页面引入——但它并不会生效，因为非订单页面没有具有 `orders` 类的上级元素。
+
+现在我们有了样式表，样式会应用到表级的模板组件，接下来就该编辑 *app/views/products* 目录下的 *index.html.erb* 文件，把 scaffold 生成的默认代码替换：
+
+```erb
+<!-- TODO -->
+```
+
+这个模板使用了许多嵌入 Rails 的特性：
+
+  - 列表中的每一行都有可选的背景颜色。Rails 通过调用 helper 函数为每一行动态设置 `list_line_even` 或 `list_line_odd` 的 CSS 类，通过类自动切换两种不同的样式。
+
+  - `truncate()` helper 被用来展示商品描述的前八十个字符。但是在调用 `truncate()` 之前，还调用了 `strip_tags()` 来移除商品描述中的 HTML 标签。
+  
+  - 注意 `link_to 'Destroy'` 这行。看看它是怎么使用参数的 `data: { confirm: 'Are you sure?' }`。如果你点击这个链接，Rails 会安排浏览器弹出一个弹窗，让你在执行这条链接并且删除这条商品之前确认你的操作。（而且，在 *sidebar on page83* 中你可以看到它的内部机制。）
+
+我们在数据库中载入了一些测试数据；重写了用来展示商品列表的 *index.html.erb* 文件；在 *products.scss* 中写上了自己的样式表；然后通过 *application.html.erb* 的布局文件把这个样式表加载到我们页面。现在我们可以在浏览器中访问 [http://localhost:3000/products](http://localhost:3000/products)。最终商品列表的展示效果如下截图：
+
+![](./images/6/6-5.png)
+
+好了，我们自豪的把客户要求的新商品列表展示给她看了，而且她很高兴。现在是时候创建店面了。
+
+### 我们刚刚做了什么
