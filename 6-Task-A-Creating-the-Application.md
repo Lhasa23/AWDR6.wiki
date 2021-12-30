@@ -248,9 +248,78 @@ depot> bin/rails db:seed
 
 > `method::delete` 相关的信息
 > 
-> 你可能已经注意到 scaffold 生成的 Destroy 链接包含一个 `method::delete` 参数。这个参数决定了 `ProductsController` 类调用哪个方法，同时也影响着 `HTTP` 函数的使用。
+> 你可能已经注意到 scaffold 生成的 Destroy 链接包含一个 `method::delete` 参数。这个参数决定了 `ProductsController` 类调用哪个方法，同时也影响着 HTTP 方法的使用。
 > 
-> 浏览器使用 `HTTP` 请求与服务通信。`HTTP` 定义了一个动词集合，浏览器定义了在不同场景使用这些请求。比如，一个规范的超链接，会使用 `GET` 请求。`GET` 请求被 `HTTP` 定义为获取数据的手段。
-
+> 浏览器使用 HTTP 请求与服务通信。HTTP 定义了一个动词集合，浏览器定义了在不同场景使用这些请求。比如，一个规范的超链接，会使用 `GET` 请求。`GET` 请求被 HTTP 定义为获取数据的手段因此不支持任何副作用。以这种方式使用 `method` 参数指定这条超链接为 HTTP `DELETE` 请求。Rails 根据 `method` 信息来决定请求被路由到哪一个 controller 里的哪一个 action。
+> 
+> 要注意的是，在浏览器里面这么用的时候，Rails 会把 HTTP `POST` 请求替换为 `PUT`, `PATCH` 和 `DELETE` 请求。在这个过程中会附加一个额外参数，以便在页面路由时可以回到请求的初始地址。无论如何，请求不会被网络爬虫缓存或触发。
 
 ### 自习天地
+
+接下来的东西你可以自己试一下：
+
+  - 我们在数据库中使用一个 migration 创建了一个表。试试使用 `bin/rails dbconsole` 检查一下我们的表。这条命令会让你最直观的看到 app 使用的 SQLite 数据库。输入 `.help` 然后敲下回车键，你就能看到命令行中执行测试的数据库。如果你了解 SQL，你也可以直接执行 SQL 语句。
+  - 如果你还有时间，你可以把代码版本回滚到 migration 之前。然后敲下命令：`depot> bin/rails db:rollback`。
+
+    你的 schema 会被立刻回滚，`products` 表将会消失。再次执行 `bin/rails db:migrate` 将会重新创建表。同时你也希望能重新加载种子数据。你可以在 *Chapter 22, Migrations, on page 413* 中找到更多信息。
+  - 我们之前提到过版本管理，而现在又是保存我们所做工作的一个很好的时机。本书极度推荐使用 Git 来进行版本管理，在首次使用前需要进行一些微小的配置；最基础的配置就是先提供你的名字和邮箱：
+
+    ```shell
+    depot> git config --global --add user.name "Sam Ruby"
+    depot> git config --global --add user.email rubys@intertwingly.
+    ```
+    
+    你也可以通过下面的命令确认配置：
+
+    ```shell
+    depot> git config --global --list
+    ```
+
+    Rails 也提供了一个 *.gitignore* 文件，这个文件用来告知 Git 不需要被版本管理的文件：
+
+    ```shell
+    # Ignore bundler config.
+    /.bundle
+    
+    # Ignore the default SQLite database.
+    /db/*.sqlite3
+    /db/*.sqlite3-journal
+    /db/*.sqlite3-*
+
+    # Ignore all logfiles and tempfiles.
+    /log/*
+    /tmp/*
+    !/log/.keep
+    !/tmp/.keep
+
+    # Ignore uploaded files in development.
+    /storage/*
+    !/storage/.keep
+    /public/assets
+    .byebug_history
+
+    # Ignore master key for decrypting credentials and more.
+    /config/master.key
+    /public/packs
+    /public/packs-test
+    /node_modules
+    /yarn-error.log
+    yarn-debug.log*
+    .yarn-integrit
+    ```
+
+    需要注意的是因为这个文件名是以一个 `.` 开头，基于 Unix 操作系统可以使用 `ls -a` 查看到该文件。
+
+    不过目前，我们已经做完了全部配置。剩下的任务是添加所有的改动文件，然后使用一条提交信息来提交这些改动（注意 Rails 在初始化项目的时候就已经执行了 `git init`）：
+
+    ```shell
+    depot> git add .
+    depot> git commit -m "Depot Scaffold"
+    ```
+
+    两条命令完成版本管理的全部配置可能不是很令人激动，但这意味着你不用再反复试验了。如果你失误覆盖或删除了一个文件，你也可以使用下面的命令回到错误发生前的那一点：
+
+    ```shell
+    depot> git checkout .
+    ```
+
