@@ -13,4 +13,42 @@ class Product < ApplicationRecord
 end
 ```
 
-加入我们的验证，
+加入验证应当做的非常干净。让我们先从文字区域在写入数据库前不能为空开始验证。我们通过在现有 model 中加入一些代码来实现它：
+
+```ruby
+validates :title, :description, :image_url, presence: true
+```
+`validates()` 函数是一个标准的 Rails 校验器。它可以使用一个或多个条件验证一个或多个 model 区域。
+
+`presence: true` 告知了校验器检查现有的每一个命名区域，并保证它们的内容不为空。以下截图展示了当我们提交空数据的话会发生什么。试试访问 [http://localhost:3000/products/new](http://localhost:3000/products/new) 并且提交一下空表单。结果十分让人印象深刻：出错的区域被高亮了，并且错误信息被总结成了一个很好的列表放在表单顶部。对于只加了一行代码的我们来说这并不坏。你可能也注意到了在编辑并且保存完 *product.rb* 文件之后，你并没有重启应用来使用变化。相同的重载导致 Rails 注意到用在 schema 上的早期变化，这也意味着 Rails 会一直使用代码的最新版本。
+
+![](./images/7/7-1.png)
+
+我们也可能验证一下价格的合法性，价格必须是正数。我们愉快的使用 `numericality()` 选项来验证价格是一个合法数。我们为 `:greater_than_or_equal_to` 选项传入数字 0.01：
+
+```ruby
+validates :price, numericality: { greater_than_or equal_to: 0.01 }
+```
+
+现在，如果我们为商品添加一个不合法的价格，就会如下图一样展示错误信息：
+
+![](./images/7/7-2.png)
+
+为什么价格验证使用 0.01，而不是 0？用户有可能输入 0.001 这样的价格。而数据库中只能保存十进制小数点后两位，0.001 保存后将会变成 0，即使它一开始与 0 相比时能够通过验证。检查确保数字至少有一个分钱位，这样的数字可以正确的被存储。
+
+我们又多了两项验证的需求。首先，我们想要确保每一个商品具有唯一的名字。只需要在 `Product` model 中多一行代码即可实现。唯一性验证会确保保存的新商品的名字不会跟其他已存在行重复：
+
+```ruby
+validates :title, uniqueness: true
+```
+
+最后，我们需要验证输入的图片 URL 可用。我们使用 `format` 选项，通过一个正则表达式匹配区域的内容。现在，我们只检查结尾拓展符是 *.gif*，*.jpg* 或 *.png* 的 URL：
+
+```ruby
+validates :image_url, allow_blank: true, format: {
+  with: %r{\.(gif|jpg|png)\z}i,
+  message: 'must be a URL for GIF, JPG or PNG image.'
+}
+```
+
+上面的正则表达式会先匹配一个点号，然后匹配后续的三种格式。
