@@ -96,14 +96,29 @@ create app/assets/stylesheets/scaffolds.scs
 即使我们已经告诉了 Rails 每一个属性的基础数据类型，但是我们需要继续明确一下价格的类型定义，价格具有 8 位有效数字并且精确到小数点后 2 位：
 
 ```ruby
-# TODO
+# ./db/migrate/20220114013003_create_products.rb
+class CreateProducts < ActiveRecord::Migration[6.1]
+  def change
+    create_table :products do |t|
+      t.string :title
+      t.text :description
+      t.string :image_url
+      t.decimal :price
+
+      t.timestamps
+    end
+  end
+end
 ```
 
 现在我们结束了修改，接下来我们需要让 Rails 把这个迁移应用到我们的数据库中。我们用命令 `bin/rails db:migrate` 实现这个操作：
 
 ```shell
 depot> bin/rails db:migrate
-# TODO
+== 20220114013003 CreateProducts: migrating ===================================
+-- create_table(:products)
+   -> 0.0025s
+== 20220114013003 CreateProducts: migrated (0.0032s) ==========================
 ```
 
 这就应用成功了。Rails 会寻找所有还未应用到数据库中的迁移然后应用它们。在我们的例子中，`products` 表将被加入 `development` 环境 *database.yml* 文件中定义的数据库中。
