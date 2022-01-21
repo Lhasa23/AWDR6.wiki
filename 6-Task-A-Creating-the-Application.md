@@ -157,7 +157,44 @@ Use Ctrl-C to sto
 这些表单是一些简单的 HTML 模版，就像我们在 *Hello, Rails! on Page24* 中做的那样。事实上，我们可以修改那些代码。让我们修改一下 Description 区域的行列数量：
 
 ```erb
-<%-- TODO -->
+<%# app/views/products/_form.html.erb %>
+<%= form_with(model: product) do |form| %>
+  <% if product.errors.any? %>
+    <div id="error_explanation">
+      <h2><%= pluralize(product.errors.count, "error") %> prohibited this product from being saved:</h2>
+
+      <ul>
+        <% product.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :title %>
+    <%= form.text_field :title %>
+  </div>
+
+  <div class="field">
+    <%= form.label :description %>
+    <%= form.text_area :description, rows: 10, cols: 60 %>
+  </div>
+
+  <div class="field">
+    <%= form.label :image_url %>
+    <%= form.text_field :image_url %>
+  </div>
+
+  <div class="field">
+    <%= form.label :price %>
+    <%= form.text_field :price %>
+  </div>
+
+  <div class="actions">
+    <%= form.submit %>
+  </div>
+<% end %>
 ```
 
 我们会在 *第8章 Task C: Catalog Display, on Page 103* 揭示更多这方面的内容。而现在，我们只是简单调整一下一个区域。让我们在其中填满内容，如下图所示（注意我们在 Description 中使用了 HTML 标签——这是有意为之并且马上就能看到效果）：
@@ -193,7 +230,68 @@ bin/rails test
 然后在 `products` 表中添加一些代码。这里使用了 `Product` model 的 `create!()` 函数。接下来的内容是从上面的文件中提取出来的。如果你不想手动输入这些数据，也可以从网站[下载](https://media.pragprog.com/titles/rails6/code/rails6/depot_a/db/seeds.rb)示例代码。既然你已经到这，顺便把 *app/assets/images* 文件夹下的[图片](https://media.pragprog.com/titles/rails6/code/rails6/depot_a/app/assets/images/)也复制到你的应用中。不过请注意，*seeds.rb* 脚本会在加载新数据之前移除 `products` 表已存在的数据。如果你刚花了几个小时在应用里手动输入了不少数据，你可能不想运行这个脚本！
 
 ```ruby
-# TODO
+# db/seeds.rb
+#---
+# Excerpted from "Agile Web Development with Rails 6",
+# published by The Pragmatic Bookshelf.
+# Copyrights apply to this code. It may not be used to create training material,
+# courses, books, articles, and the like. Contact us if you are in doubt.
+# We make no guarantees that this code is fit for any purpose.
+# Visit http://www.pragmaticprogrammer.com/titles/rails6 for more book information.
+#---
+# encoding: utf-8
+
+Product.delete_all
+Product.create!(title: 'Docker for Rails Developers',
+                description:
+                  %{<p>
+      <em>Build, Ship, and Run Your Applications Everywhere</em>
+      Docker does for DevOps what Rails did for web development—it gives you
+      a new set of superpowers. Gone are “works on my machine” woes and lengthy
+      setup tasks, replaced instead by a simple, consistent, Docker-based
+      development environment that will have your team up and running in seconds.
+      Gain hands-on, real-world experience with a tool that’s rapidly becoming
+      fundamental to software development. Go from zero all the way to production
+      as Docker transforms the massive leap of deploying your app in the cloud
+      into a baby step.
+      </p>},
+                image_url: 'ridocker.jpg',
+                price: 38.00)
+# . . .
+Product.create!(title: 'Build Chatbot Interactions',
+                description:
+                  %{<p>
+      <em>Responsive, Intuitive Interfaces with Ruby</em>
+      The next step in the evolution of user interfaces is here.
+      Chatbots let your users interact with your service in their
+      own natural language. Use free and open source tools along
+      with Ruby to build creative, useful, and unexpected interactions
+      for users. Take advantage of the Lita framework’s step-by-step
+      implementation strategy to simplify bot development and testing.
+      From novices to experts, chatbots are an area in which everyone
+      can participate. Exercise your creativity by creating chatbot
+      skills for communicating, information, and fun.
+      </p>},
+                image_url: 'dpchat.jpg',
+                price: 20.00)
+# . . .
+
+Product.create!(title: 'Programming Crystal',
+                description:
+                  %{<p>
+      <em>Create High-Performance, Safe, Concurrent Apps</em>
+      Crystal is for Ruby programmers who want more performance or for
+      developers who enjoy working in a high-level scripting environment. Crystal
+      combines native execution speed and concurrency with Ruby-like syntax, so
+      you will feel right at home. This book, the first available on Crystal,
+      shows you how to write applications that have the beauty and elegance of a
+      modern language, combined with the power of types and modern concurrency
+      tooling. Now you can write beautiful code that runs faster, scales better,
+      and is a breeze to deploy.
+      </p>},
+                image_url: 'crystal.jpg',
+                price: 40.00)
+
 ```
 
 （注意在这段代码中使用了 `%{...}`。这是一个使用双引号字符串字面量的可选语法，在使用长字符串时非常方便。另外注意这里使用了 Rails 的`create!()` 函数，这个函数会因验证错误导致的无法插入数据而抛出异常。）
@@ -209,7 +307,66 @@ depot> bin/rails db:seed
 我们需要一些地方来放置样式定义。Rails 已经约定好了一个地方来放置，并且上一节运行过的 `generate scaffold` 命令已经做好了所有幕后工作。所以，我们可以直接在 *app/assets/stylesheets* 文件夹下的 *products.scss* 空样式表中加入样式。
 
 ```scss
-// TODO
+// app/assets/stylesheets/products.scss
+// Place all the styles related to the Products controller here.
+// They will automatically be included in application.css.
+// You can use Sass (SCSS) here: https://sass-lang.com/
+.products {
+  margin: 0;
+  padding: 0.5em;
+  a {
+    padding: 0.354em 0.5em;
+    border-radius: 0.354em;
+  }
+  table {
+    border-collapse: collapse;
+  }
+  td {
+    padding: 0.5em;
+    margin: 0;
+  }
+
+  tr.list_line_odd {
+    background-color: #effeef;
+  }
+
+  td.image {
+    // Hide this on mobile devices
+    display: none;
+
+    // Assume anything bigger than 30em
+    // is a non-mobile device and can 
+    // fit the image.
+    @media (min-width: 30em) {
+      display: block;
+      img {
+        height: 11.3em;
+      }
+    }
+  }
+
+  td.description {
+    h1 {
+      font-size: 1.4em;
+    }
+  }
+
+  td.actions {
+    ul {
+      padding: 0;
+      list-style: none;
+      li {
+        padding: 0.5em 0.5em;
+      }
+    }
+  }
+
+  tfoot {
+    td {
+      padding: 0.5em 0;
+    }
+  }
+}
 ```
 
 如果你选择下载这个文件，请确保文件的时间戳已经被更新。如果时间戳还未更新，那么 Rails 会在下次重启服务后才应用变化。你可以通过用编辑器打开文件并保存的方式更新时间戳。在 MacOS 和 Linux 系统中可以使用 `touch` 命令来更新时间戳。
@@ -223,7 +380,25 @@ depot> bin/rails db:seed
 最后，我们要通过一个具有 `products` 类名的元素来应用这个样式表。如果你再回头看一开始被创建的 `.html.erb` 文件，你不看不到任何样式表的引用。你甚至找不到通常用来引入资源的 HTML `<head>` 标签。相反，Rails 为整个应用维护了一个用来创建标准页面环境的单独的文件。这个文件是 *application.html.erb*，属于 Rails 布局的一部分，所以在 *layouts* 文件夹下：
 
 ```erb
-<#-- TODO -->
+<%# app/views/layouts/application.html.erb %>
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Depot</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<%= csrf_meta_tags %>
+		<%= csp_meta_tag %>
+
+		<%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
+		<%= javascript_pack_tag 'application', 'data-turbolinks-track': 'reload' %>
+	</head>
+
+	<body>
+		<main class='<%= controller.controller_name %>'>
+			<%= yield %>
+		</main>
+	</body>
+</html>
 ```
 
 你会注意到我们已经用具有当前 controller 名类的 `<main>` 标签包裹了内容。这意味着当我们渲染一个商品列表时，这个列表会使用 CSS `products` 类名，而当我们渲染一个订单时，会使用 `orders` 类名。通过这种方式标记我们的 CSS 样式，然后无论如何 Rails 都会把 *app/assets/stylesheets* 下的所有样式应用到每一个页面。如果我们只想要把样式应用到订单页面的一张表头上，我们可以写 `.orders th { <<css>> }` ——即使 CSS 也会被非订单页面引入——但它并不会生效，因为非订单页面没有具有 `orders` 类的上级元素。
@@ -231,7 +406,53 @@ depot> bin/rails db:seed
 现在我们有了样式表，样式会应用到表级的模板组件，接下来就该编辑 *app/views/products* 目录下的 *index.html.erb* 文件，把 scaffold 生成的默认代码替换：
 
 ```erb
-<!-- TODO -->
+<%# app/views/products/index.html.erb %>
+<% if notice %>
+  <aside id="notice"><%= notice %></aside>
+<% end %>
+
+<h1>Products</h1>
+
+<table>
+  <tfoot>
+    <tr>
+      <td colspan="3">
+        <%= link_to 'New Product', new_product_path %>
+      </td>
+    </tr>
+  </tfoot>
+  <tbody>
+    <% @products.each do |product| %>
+      <tr class="<%= cycle('list_line_odd', 'list_line_even') %>">
+
+        <td class="image">
+          <%= image_tag(product.image_url, class: 'list_image') %>
+        </td>
+
+        <td class="description">
+          <h1><%= product.title %></h1>
+          <p>
+            <%= truncate(strip_tags(product.description),
+                         length: 80) %>
+          </p>
+        </td>
+
+        <td class="actions">
+          <ul>
+            <li><%= link_to 'Show', product %></li>
+            <li><%= link_to 'Edit', edit_product_path(product) %></li>
+            <li>
+              <%= link_to 'Destroy',
+                           product, 
+                          method: :delete,
+                          data: { confirm: 'Are you sure?' } %>
+            </li>
+          </ul>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
 ```
 
 这个模板使用了许多嵌入 Rails 的特性：
