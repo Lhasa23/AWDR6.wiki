@@ -74,4 +74,26 @@ validates :image_url, allow_blank: true, format: {
 
 ## 迭代 B2：Models 的单元测试
 
-Rails 框架的一个有趣的地方就是支持使用测试来保证应用的正确运行。
+Rails 框架的一个有趣的地方就是支持使用测试来保证应用的正确运行。正如你所看见的，从你使用 rails 命令创建一个新的应用开始，Rails 就已经开始为你生成一个基础测试用例。让我们进一步看看 module 子目录中已经有哪些：
+
+```shell
+  depot> ls test/models
+
+```
+`product_test.rb` 文件是由 Rails 创建的单元测试在 model 中我们最早使用`generate` 生成脚本。这是一个很好的开始， 但是 Rails 只能帮助我们这么多。让我们看看有哪些好的测试当我们在 Rails model 中使用 `test/models/product_test.rb` :
+
+```shell
+require 'test_helper'
+```
+```ruby
+class ProductTest < ActiveSupport::TestCase
+# test "the truth" do
+# assert true
+# end
+end
+```
+生成的 `ProductTest` 是 `ActiveSupport::TestCase` 的一个子类，实际上 `ActiveSupport::TestCase` 也是 `MiniTest::Test` 的一个子类，类告诉我们 Rails 使用生成的测试用例是基于 Ruby 预先安装的 `MiniTest` 框架。这是一个很好的消息，这意味着如果我们已经用 `MiniTest` 测试来测试我们的 Ruby 程序（我们为什么不呢），在 Rails 应用中我们能创建很丰富的测试用例。如果你是 `MiniTest` 新手，不要担心，我们会慢慢来的。
+
+
+
+
