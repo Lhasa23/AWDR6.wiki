@@ -67,7 +67,17 @@ validates :image_url, allow_blank: true, format: {
 你更新后的 `Product` model 应该像下面这样：
 
 ```ruby
-# TODO
+# app/models/product.rb
+
+class Product < ApplicationRecord
+validates :title, :description, :image_url, presence: true
+validates :title, uniqueness: true
+validates :image_url, allow_blank: true, format: {
+with: %r{\.(gif|jpg|png)\z}i,
+message: 'must be a URL for GIF, JPG or PNG image.'
+}
+validates :price, numericality: { greater_than_or_equal_to: 0.01 }
+end
 ```
 
 又到了这个迭代的结尾，我们让客户再次使用这个应用，她显得更开心了。即使我们只花了几分钟，而且仅仅是增加了验证这种简单动作，也使得商品维护页面变得更稳固了。
