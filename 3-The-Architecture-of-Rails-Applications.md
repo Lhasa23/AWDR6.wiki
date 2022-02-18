@@ -108,7 +108,7 @@ order.save
 
 在 Rails 中，view 负责在浏览器展示应用的响应，有时也展示被发送的邮件。简单来说，一个 view 就是一组 HTML 代码，用来展示被修饰过的文本。通常用于展示由 controller 中 action 创建的动态内容。
 
-在 Rails 中，动态内容有三种方式由模板生成。最常用的模板方案是将 Ruby 代码片段嵌入 view 文件中，这种方式叫做 Embedded Ruby（ERB），在许多 web 框架中都使用类似的嵌入方式，比如 PHP 或 JavaServer Pages（JSP）。尽管这种方式十分灵活，但却与 MVC 的思想背道而驰。在 view 中嵌入代码的能力会提升将许多逻辑代码写入 view 的风险。所以这种方式要适度使用，如果过度使用将变成灾难。毕竟维护将关注点清晰分离的代码也是开发者的工作。
+在 Rails 中，动态内容有三种方式由模板生成。最常用的模板方案是将 Ruby 代码片段嵌入 view 文件中，这种方式叫做 Embedded Ruby（ERB），在许多 web 框架中都使用类似的嵌入方式，比如 PHP 或 JavaServer Pages（JSP）。尽管这种方式十分灵活，但却与 MVC 的思想背道而驰。在 view 中嵌入代码的能力会提升将许多逻辑代码写入 view 的风险。所以这种方式要适度使用，如果过度使用将导致灾难。毕竟维护清晰的代码也是开发者的工作。
 
 你也可以使用 ERB 构建 JavaScript 代码片段，它将在服务器端完成构建，并在浏览器中运行。这对于创建动态的 Ajax 接口是个优势。我们会在 `Iteration F2: Creating an Ajax Based Card` 章节中讨论相关知识。
 
