@@ -187,3 +187,147 @@ end
 - `db/production.sqlite3` 是生产环境的数据库。当你将应用发布至线上时程序将基于此数据库运行。
 
 在运行 `bin/rails test` 命令时，每个测试方法运行前都会将数据库表初始化，并将 fixture 中的数据插入对应表中，不过也可以通过 `bin/rails db:test:prepare` 专门运行准备测试数据的环节。
+
+#### 运用 Fixture 数据
+
+之前的章节已经描述了如何获取数据库中的 fixture 数据，现在我们需要在测试中实践一番。
+
+通常我们可以通过 model 的中查询方式读取数据，不过 Rails 为 fixture 数据的读取提供了更加便利的方式。Rails 会定义一些与 fixture 文件名同名的方法，通过这些方法可以读取含有 fixture 数据的 model 对象。在调用此类方法时，只需要提供 YAML 中数据的名字即可。
+
+在商品数据的例子中，调用 `products(:ruby)` 将返回包含 fixture 数据的 `Product` model 对象。接着，我们可以尝试编写验证商品名是否唯一的测试用例：
+
+```ruby
+# test/models/product_test.rb
+
+test "product is not valid without a unique title" do
+  product = Product.new(title: products(:ruby).title,
+                        description: "yyy",
+                        price: 1,
+                        image_url: "fred.gif")
+  assert product.invalid?
+  assert_equal ["has already been taken"], product.errors[:title]
+end
+```
+
+此测试假设已经数据库中已经存在了与 `:ruby` 相同标题的商品，通过 `products(:ruby)` 可以读取数据库中指定的数据。
+
+接着我们创建了一个 `Product` model，并且使它的名称与商品 `:ruby` 的名称相同。在测试的最后我们断言，当试图保存它时将会失败，并且 `title` 属性会包含相应的错误信息。
+
+如果你不希望通过硬编码的方式匹配错误信息，也可以通过预先配置的错误信息表的数据匹配。
+
+```ruby
+# test/models/product_test.rb
+
+test "product is not valid without a unique title - i18n" do
+  product = Product.new(title: products(:ruby).title,
+                        description: "yyy",
+                        price: 1,
+                        image_url: "fred.gif")
+  assert product.invalid?
+  assert_equal [I18n.translate('errors.messages.taken')],
+  product.errors[:title]
+end
+```
+
+我们会 16 章详细讨论 `I18n` 方法。在进入下一步前请先再次运行你的测试。
+
+```shell
+bin/rails test
+```
+
+这次我们会看到 `test/controllers/product_controller_test.rb` 有两个失败的测试，分别在 `should create product` 和 `should update product` 测试用例中。很显然，肯定是我们做了某些修改导致商品的创建和更新失败。当我们为 `Product` 添加了验证后，没有对测试同步修改，导致如今的测试失效。
+
+当前测试失败的信息并不能让我们定位错误，但可以根据 `should create product` 的失败在 controller 的 `create()` 方法中通过 `puts()` 方法打印更有帮助的信息。
+
+```ruby
+def create
+  @product = Product.new(product_params)
+
+  respond_to do |format|
+    if @product.save
+      format.html { redirect_to @product,
+        notice: 'Product was successfully created.' }
+      format.json { render :show, status: :created,
+        location: @product }
+    else
+      puts @product.errors.full_messages
+      format.html { render :new }
+      format.json { render json: @product.errors,
+        status: :unprocessable_entity }
+    end
+  end
+end
+```
+
+当我们再次运行创建商品的测试用例，将看见如下的错误信息：
+
+```shell
+> bin/rails test test/controllers/products_controller_test.rb:19
+# Running:
+
+Title has already been taken
+F
+
+Failure:
+ProductsControllerTest#test_should_create_product [«path to test»]
+"Product.count" didn't change by 1.
+Expected: 3
+  Actual: 2
+
+bin/rails test test/controllers/products_controller_test.rb:18
+
+Finished in 0.427810s, 2.3375 runs/s, 2.3375 assertions/s.
+1 runs, 1 assertions, 1 failures, 0 errors, 0 skips
+```
+
+之前我们添加的 `puts()` 方法输出了验证的错误信息——"Title has already been taken." 也就是说，测试中在创建已经存在的商品。所以在测试中，我们可以使用随机的商品名称创建商品，避免与 fixture 中已经存在的商品名称相同。接下来我们要在 `setup()` 中创建随机标题：
+
+```ruby
+# test/controllers/products_controller_test.rb
+
+require 'test_helper'
+class ProductsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @product = products(:one)
+    @title = "The Great Book #{rand(1000)}"
+  end
+```
+
+接着在测试中使用随机商品名称将 `@product.title` 替换。
+
+```ruby
+# test/controllers/products_controller_test.rb
+
+test "should create product" do
+  assert_difference('Product.count') do
+
+    post products_url, params: {
+      product: {
+        description: @product.description,
+        image_url: @product.image_url,
+        price: @product.price,
+        title: @title,
+      }
+    }
+  end
+
+  assert_redirected_to product_url(Product.last)
+end
+
+test "should update product" do
+  patch product_url(@product), params: {
+    product: {
+      description: @product.description,
+      image_url: @product.image_url,
+      price: @product.price,
+      title: @title,
+    }
+  }
+
+  assert_redirected_to product_url(@product)
+end
+```
+
+修改完成后再次运行测试，我们会发现测试都正常通过。
+
+为新增的功能添加测试会让我们对接下来的开发更有信心。目前 product 在一个 model，一组 views，一个 controller 及一些单元测试，它将为我们创建应用打下良好的基础。
