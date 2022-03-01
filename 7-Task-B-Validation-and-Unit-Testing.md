@@ -331,3 +331,47 @@ end
 修改完成后再次运行测试，我们会发现测试都正常通过。
 
 为新增的功能添加测试会让我们对接下来的开发更有信心。目前 product 在一个 model，一组 views，一个 controller 及一些单元测试，它将为我们创建应用打下良好的基础。
+
+### 我们刚刚做了什么
+
+在十几行代码中，我们为生成的代码增加了验证：
+
+- 我们确保了必填区域。
+- 我们确保了价格区域必须是数字并且最小价格是 1 分钱。
+- 我们确保了商品名是唯一的。
+- 我们确保了图片要匹配特定格式。
+- 我们增加了 Rails 提供的单元测试，既是为了符合我们加入 model 中的限制条件，也是为了验证我们新增加的代码。
+
+我们向客户展示了现在的系统，尽管她也表示了现在的系统已经像那么回事也足够管理员来使用，但她也说这个系统她自己用起来都没那么舒服更不用说她的客户了。很明显，下一个迭代我们会聚焦于用户界面。
+
+### 自习天地
+
+这里有一些你可以自己练习的东西：
+
+- 如果你使用了 Git，那么现在就是一次提交 commit 的好机会。首先可以使用 `git status` 命令来查看你修改过的文件：
+
+```shell
+depot> git status
+# On branch master
+# Changes not staged for commit:
+# (use "git add <file>..." to update what will be committed)
+# (use "git checkout -- <file>..." to discard changes
+# in working directory)
+#
+# modified: app/models/product.rb
+# modified: test/fixtures/products.yml
+# modified: test/controllers/products_controller_test.rb
+# modified: test/models/product_test.rb
+# no changes added to commit (use "git add" and/or "git commit -a")
+```
+  
+目前为止我们只对已经存在的文件进行了修改，没有新增任何新文件，你可以组合使用 `git add` 和 `git commit` 命令，组合方法是简单的使用一条 `git commit` 命令然后加入 `-a` 选项：
+
+```shell
+depot> git commit -a -m "Validation"
+```
+
+完成之后，我们可以放心的对代码任意操作，因为我们可以在任何时候使用一条 `git checkout` 命令回到现在这个提交状态。
+
+- `:length` 验证选项会检查一个 model 的属性的长度。添加这一验证到 `Product` model 来检查商品名至少需要十个字符。
+- 通过我们加入的一条验证来改变错误提示信息。
