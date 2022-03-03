@@ -27,7 +27,7 @@ validates :title, :description, :image_url, presence: true
 我们也可能验证一下价格的合法性，价格必须是正数。我们愉快的使用 `numericality()` 选项来验证价格是一个合法数。我们为 `:greater_than_or_equal_to` 选项传入数字 0.01：
 
 ```ruby
-validates :price, numericality: { greater_than_or equal_to: 0.01 }
+validates :price, numericality: { greater_than_or_equal_to: 0.01 }
 ```
 
 现在，如果我们为商品添加一个不合法的价格，就会如下图一样展示错误信息：
@@ -70,13 +70,13 @@ validates :image_url, allow_blank: true, format: {
 # app/models/product.rb
 
 class Product < ApplicationRecord
-validates :title, :description, :image_url, presence: true
-validates :title, uniqueness: true
-validates :image_url, allow_blank: true, format: {
-with: %r{\.(gif|jpg|png)\z}i,
-message: 'must be a URL for GIF, JPG or PNG image.'
-}
-validates :price, numericality: { greater_than_or_equal_to: 0.01 }
+  validates :title, :description, :image_url, presence: true
+  validates :title, uniqueness: true
+  validates :image_url, allow_blank: true, format: {
+    with: %r{\.(gif|jpg|png)\z}i,
+    message: 'must be a URL for GIF, JPG or PNG image.'
+  }
+  validates :price, numericality: { greater_than_or_equal_to: 0.01 }
 end
 ```
 
@@ -117,7 +117,9 @@ two:
 fixture 文件中有我们计划添加至数据库的每一条数据，并且每条数据都会被赋予一个对应的名字。在上例 fixture 文件中，两条数据分别被命名为 `one` 和 `two`。数据的名字对于数据库没有任何意义，但在测试代码中便可以通过简洁的名称直接使用对应数据，这给我们编写代码提供极大的便利。我们可以在 Rails 生成的集成测试中看见它们是如何被使用的。
 
 > David 的经验
+> 
 > **为 Fixture 取一个好名字**
+> 
 > 我们希望 fixture 的名字如同变量名一样尽量做到见名知意。一个好名字可以让测试代码更具可读性，比如 `product(:valid_order_for_fred)` 可以清晰表示 Fred 有效订单相关的商品。这样的测试代码可以让测试更加清晰，而不是需要查阅 `p1` 或 `order4` 的具体数据后才能了解当前测试的内容。所以对于 fixture 来说最重要的事是为它取一个好名字，不如从现在开始就养成良好习惯吧。
 >
 > 不过我们要如何才能为 fixture 取出像 `valid_order_for_fred` 这样能够见名知意的好名字呢？你可以选用容易与对应规则产生联想的、自然顺畅的名字。比如，不使用 `order1` 而是使用 `christmas_order`，不使用 `customer1` 而是使用 `fred`。当你为 fixture 都挑选了良好的名字时，一个良好的用户故事也就顺理成章。例如，`fred` 先使用了 `invalid_credit_card` 支付他的 `christmas_order`，接着用 `valid_credit_card` 支付，最后选择将商品快递至 `aunt_mary` 家。
@@ -291,6 +293,7 @@ class ProductsControllerTest < ActionDispatch::IntegrationTest
     @product = products(:one)
     @title = "The Great Book #{rand(1000)}"
   end
+end
 ```
 
 接着在测试中使用随机商品名称将 `@product.title` 替换。
@@ -342,7 +345,7 @@ end
 - 我们确保了图片要匹配特定格式。
 - 我们增加了 Rails 提供的单元测试，既是为了符合我们加入 model 中的限制条件，也是为了验证我们新增加的代码。
 
-我们向客户展示了现在的系统，尽管她也表示了现在的系统已经像那么回事也足够管理员来使用，但她也说这个系统她自己用起来都没那么舒服更不用说她的客户了。很明显，下一个迭代我们会聚焦于用户界面。
+我们向客户展示了现在的系统，尽管她也表示了现在的系统已经像那么回事也足够管理员来使用，但她也说这个系统她自己用起来都没那么舒服，更不用说她的客户了。很明显，下一个迭代我们会聚焦于用户界面。
 
 ### 自习天地
 
