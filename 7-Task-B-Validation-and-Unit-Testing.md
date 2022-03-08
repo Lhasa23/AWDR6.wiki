@@ -172,7 +172,35 @@ test "product price must be positive" do
 end
 ```
 
-在这段代码中，我们证实了创建一个新的产品每次可以设置它的价格为-1，0或1，
+在这段代码中，我们证实了创建一个新的产品每次可以设置它的价格为-1，0或1，如果我们的 `model`是在工作的，那么1和2两条测试用例是无效的，并且我们期望我们验证的报错信息  关联着价格属性。
+
+最后一个价格是可以接受的，所以我们期望这个 `model`现在是有效的（有些人会把这个3个测试分开为3个不同的测试 `model` --这个更合理）
+
+接下来，我们的测试将证实这个`image` `URL` 结束伴随着`.gif`,`.jpg` 或 `.png`:
+
+```ruby
+
+def new_product(image_url)
+Product.new(title: "My Book Title",
+            description: "yyy",
+            price: 1,
+            image_url: image_url)
+end
+
+test "image url" do
+  ok = %w{ fred.gif fred.jpg fred.png fred.jpg fred.jpg
+           http://a.b.c/x/y/z/fred.gif }
+  bad = %w{ fred.doc fred.gif/more fred.gif.more }
+  ok.each do |image_url|
+    assert new_product(image_url).valid?,
+           "#{image_url} shouldn't be invalid"
+  end
+  bad.each do |image_url|
+    assert new_product(image_url).invalid?,
+           "#{image_url} shouldn't be valid"
+  end
+end
+```
 
 上面例子中我们融入了多个知识点。通过两个循环完成了 9 个测试，其中一个循环检测可通过验证的数据，另一个循环则相反。同时，我们还将两个循环都使用到的 `new_product` 逻辑提取为方法。
 
