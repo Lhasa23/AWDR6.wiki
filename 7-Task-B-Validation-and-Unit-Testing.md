@@ -84,26 +84,27 @@ end
 
 ## 迭代 B2：Models 的单元测试
 
-Rails 框架的一个有趣的地方就是支持使用测试来保证应用的正确运行。正如你所看见的，从你使用 rails 命令创建一个新的应用开始，Rails 就已经开始为你生成一个基础测试用例。让我们进一步看看 module 子目录中已经有哪些：
+Rails 框架的一个有趣的地方就是支持使用测试来保证应用的正确运行。正如你所看见的，从你使用 rails 命令创建一个新的应用开始，Rails 就已经开始为你生成一个基础测试用例。让我们进一步看看 models 子目录中已经有哪些：
 
 ```shell
-  depot> ls test/models
-
+depot> ls test/models
+product_test.rb
 ```
-`product_test.rb` 文件是由 Rails 创建的单元测试在 model 中我们最早使用`generate` 生成脚本。这是一个很好的开始， 但是 Rails 只能帮助我们这么多。让我们看看有哪些好的测试当我们在 Rails model 中使用 `test/models/product_test.rb` :
 
-```shell
-require 'test_helper'
-```
+`product_test.rb` 文件是使用 `generate` 脚本自动生成的单元测试。这是一个很好的开始，但是 Rails 只能帮助我们这么多。让我们看看当我们创建这个 model 时 Rails 在 *test/models/product_test.rb* 中生成的测试代码:
 
 ```ruby
+# test/models/product_test.rb
+require 'test_helper'
+
 class ProductTest < ActiveSupport::TestCase
-# test "the truth" do
-# assert true
-# end
+  # test "the truth" do
+  # assert true
+  # end
 end
 ```
-生成的 `ProductTest` 是 `ActiveSupport::TestCase` 的一个子类，实际上 `ActiveSupport::TestCase` 也是 `MiniTest::Test` 的一个子类，类告诉我们 Rails 使用生成的测试用例是基于 Ruby 预先安装的 `MiniTest` 框架。这是一个很好的消息，这意味着如果我们已经用 `MiniTest` 测试来测试我们的 Ruby 程序（我们为什么不呢），在 Rails 应用中我们能创建很丰富的测试用例。如果你是 `MiniTest` 新手，不要担心，我们会慢慢来的。
+
+生成的 `ProductTest` 是 `ActiveSupport::TestCase` 的一个子类，实际上 `ActiveSupport::TestCase` 也是 `MiniTest::Test` 的一个子类，Rails 生成的测试是基于 Ruby 预先安装的 `MiniTest` 框架。这是一个好消息，这意味着如果我们已经用 `MiniTest` 来测试 Ruby 程序（我们为什么不呢），也就是说我们能基于 MiniTet 测试 Rails 应用。如果你是 `MiniTest` 新手，不要担心，我们会慢慢来的。
 
 在这个测试案例中，Rails 生成的单一注释测试叫做 `the truth`。`test...do`
 语法看起来很奇怪，但是在 `ctiveSup-port::TestCase`是一个结合一个的类方法。
@@ -113,7 +114,7 @@ end
 很明显这是一个占位符，一个打算被你的测试所代替的。
 
 
-## 一个正真的单元测试
+### 一个正真的单元测试
 
 让我们去验证业务的正确性。首先，如果我们创建的产品不知道属性集合，我们期望它是无效的并且跟每个字段相关联。我们可以使用 `model` 中的`errors()``invalid`方法去看它是否验证这一点，并且我们可以使用 `any?()` 方法中的错误列表查看错误是否和一个特定的属性关联。
 
