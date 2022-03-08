@@ -34,7 +34,7 @@ depot> bin/rails generate controller Store index
 这时所有事情都随着上面那条命令的成功而被设置好了，不信的话可以访问 [http://localhost:3000/store/index](http://localhost:3000/store/index)，但是我们可以做的更好。首先简化一下 URL 来让买家通过根路径就能访问到这个页面。我们在 *config/routes.rb* 文件中完成这个配置：
 
 ```ruby
-#depot/config/routes.rb
+# config/routes.rb
 Rails.application.routes.draw do
   root 'sotre#index', as: 'store_index'
   resources :products
@@ -54,7 +54,7 @@ end
 我们应该将商品列表从数据库中取出来，然后使这些数据可用于代码并最终在视图上展示成一个表格。这意味着我们必须改变 *store_controller.rb* 文件中的 `index()` 函数。编程是在抽象的层面上进行的，所以我们先假设可以向 model 请求商品数据列表：
 
 ```ruby
-# depot/app/controllers/store_controller.rb
+# app/controllers/store_controller.rb
 class StoreController < ApplicationController
   def index
     @products = Product.order(:title)
@@ -67,7 +67,7 @@ end
 现在我们需要写 view 层的模板。修改 *app/views/store* 文件中的 *index.html.erb* 文件。（要记住 view 的文件路径名是由 controller 名 [*store*] 以及 action 名 [*index*] 组成。*.html.erb* 意思是一个 ERB 模板被处理成一个 HTML。）
 
 ```erb
-<%# depot/app/views/store/index.html.erb %>
+<%# app/views/store/index.html.erb %>
 <%# TODO %>
 ```
 
@@ -91,7 +91,7 @@ end
 
 在真实开发过程中，我们可能需要设计师来参与设计。但是程序网页设计师不知道去哪里的海滩度假了并且近些年都不会回来，所以我们先在这放置一些占位符。现在是时候开始下一次迭代了。
 
-### 迭代C2：添加页面布局
+### 迭代 C2：添加页面布局
 典型的网站往往有着相似的布局，设计师创建了放置内容的标准模板。需要做的工作是修改布局页面，装饰所有的商品页面。
 
 到目前为止， 对名为 *application.html.erb* 的文件只做了较小的更改：在迭代A2中添加了一个类。因为这个文件作用于所有不提供布局的view和controller，所以能通过编辑此文件提升整个网站的外观和质感。尽管设计师最终设计的是独立的部分，通过在布局页面中放置占位符，实时修改占位符内容即可提升开发体验。
