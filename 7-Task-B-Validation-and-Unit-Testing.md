@@ -84,7 +84,123 @@ end
 
 ## 迭代 B2：Models 的单元测试
 
-Rails 框架的一个有趣的地方就是支持使用测试来保证应用的正确运行。
+Rails 框架的一个有趣的地方就是支持使用测试来保证应用的正确运行。正如你所看见的，从你使用 rails 命令创建一个新的应用开始，Rails 就已经开始为你生成一个基础测试用例。让我们进一步看看 module 子目录中已经有哪些：
+
+```shell
+  depot> ls test/models
+
+```
+`product_test.rb` 文件是由 Rails 创建的单元测试在 model 中我们最早使用`generate` 生成脚本。这是一个很好的开始， 但是 Rails 只能帮助我们这么多。让我们看看有哪些好的测试当我们在 Rails model 中使用 `test/models/product_test.rb` :
+
+```shell
+require 'test_helper'
+```
+
+```ruby
+class ProductTest < ActiveSupport::TestCase
+# test "the truth" do
+# assert true
+# end
+end
+```
+生成的 `ProductTest` 是 `ActiveSupport::TestCase` 的一个子类，实际上 `ActiveSupport::TestCase` 也是 `MiniTest::Test` 的一个子类，类告诉我们 Rails 使用生成的测试用例是基于 Ruby 预先安装的 `MiniTest` 框架。这是一个很好的消息，这意味着如果我们已经用 `MiniTest` 测试来测试我们的 Ruby 程序（我们为什么不呢），在 Rails 应用中我们能创建很丰富的测试用例。如果你是 `MiniTest` 新手，不要担心，我们会慢慢来的。
+
+在这个测试案例中，Rails 生成的单一注释测试叫做 `the truth`。`test...do`
+语法看起来很奇怪，但是在 `ctiveSup-port::TestCase`是一个结合一个的类方法。
+可选括号，和一个块定义的测试方法对你来说更简单。有时是一件很小的事却使所有变得不同。
+
+这`assert`行在这个方法中是一个测试。这不是什么大问题，尽管所有的测试是测真就是真。
+很明显这是一个占位符，一个打算被你的测试所代替的。
+
+
+## 一个正真的单元测试
+
+让我们去验证业务的正确性。首先，如果我们创建的产品不知道属性集合，我们期望它是无效的并且跟每个字段相关联。我们可以使用 `model` 中的`errors()``invalid`方法去看它是否验证这一点，并且我们可以使用 `any?()` 方法中的错误列表查看错误是否和一个特定的属性关联。
+
+现在我们知道测试什么，我们需要知道怎样去告诉测试框架在我们`code` 是否`passes`或 `fails `。我们使用 `assertions`。断言方法是告诉测试框架什么是我们期望为真的。`assert`是一个简单的断言方法，它预期参数是真的。如果是这样就没有什么特别的事情发生。但，如果我们的预期参数是失败的，这个断言就失败了。这个测试框架将会输出一个信息并且停止执行这个测试方法中包含失败。在我们的示例中，空的`Product`模型是不允许通过测试。所以我们期望通过断言来表示它通不通过：
+
+```ruby
+assert product.invalid?
+```
+
+用以下代码代替测试的真：
+
+```ruby
+# rails6/depot_b/test/models/product_test.rb
+test "product attributes must not be empty" do
+  product = Product.new
+  assert product.invalid?
+  assert product.errors[:title].any?
+  assert product.errors[:description].any?
+  assert product.errors[:price].any?
+  assert product.errors[:image_url].any?
+end
+```
+
+我们可以通过 `rails test:modles`命令重新执行测试。当我们这样做，我们看到成功执行的测试：
+
+```shell
+depot> bin/rails test:models
+
+# Running:
+```
+
+果然验证开始了，所有我们期望的都通过。
+
+很显然，在这个点上我们能挖掘更深的练习和个别验证。
+
+让我们看一下，有3种可能的测试。
+
+首先，我们将核查验证价格的工作和我们的期望：
+
+```ruby
+#rails6/depot_c/test/models/product_test.rb
+test "product price must be positive" do
+  product = Product.new(title: "My Book Title",
+  description: "yyy",
+  image_url: "zzz.jpg")
+  product.price = -1
+  assert product.invalid?
+  assert_equal ["must be greater than or equal to 0.01"],
+  product.errors[:price]
+  product.price = 0
+  assert product.invalid?
+  assert_equal ["must be greater than or equal to 0.01"],
+  product.errors[:price]
+  product.price = 1
+  assert product.valid?
+end
+```
+
+在这段代码中，我们证实了创建一个新的产品每次可以设置它的价格为-1，0或1，如果我们的 `model`是在工作的，那么1和2两条测试用例是无效的，并且我们期望我们验证的报错信息  关联着价格属性。
+
+最后一个价格是可以接受的，所以我们期望这个 `model`现在是有效的（有些人会把这个3个测试分开为3个不同的测试 `model` --这个更合理）
+
+接下来，我们的测试将证实这个`image` `URL` 结束伴随着`.gif`,`.jpg` 或 `.png`:
+
+```ruby
+
+def new_product(image_url)
+Product.new(title: "My Book Title",
+            description: "yyy",
+            price: 1,
+            image_url: image_url)
+end
+
+test "image url" do
+  ok = %w{ fred.gif fred.jpg fred.png fred.jpg fred.jpg
+           http://a.b.c/x/y/z/fred.gif }
+  bad = %w{ fred.doc fred.gif/more fred.gif.more }
+  ok.each do |image_url|
+    assert new_product(image_url).valid?,
+           "#{image_url} shouldn't be invalid"
+  end
+  bad.each do |image_url|
+    assert new_product(image_url).invalid?,
+           "#{image_url} shouldn't be valid"
+  end
+end
+```
 
 ### 测试 Fixtures
 
@@ -117,9 +233,9 @@ two:
 fixture 文件中有我们计划添加至数据库的每一条数据，并且每条数据都会被赋予一个对应的名字。在上例 fixture 文件中，两条数据分别被命名为 `one` 和 `two`。数据的名字对于数据库没有任何意义，但在测试代码中便可以通过简洁的名称直接使用对应数据，这给我们编写代码提供极大的便利。我们可以在 Rails 生成的集成测试中看见它们是如何被使用的。
 
 > David 的经验
-> 
+>
 > **为 Fixture 取一个好名字**
-> 
+>
 > 我们希望 fixture 的名字如同变量名一样尽量做到见名知意。一个好名字可以让测试代码更具可读性，比如 `product(:valid_order_for_fred)` 可以清晰表示 Fred 有效订单相关的商品。这样的测试代码可以让测试更加清晰，而不是需要查阅 `p1` 或 `order4` 的具体数据后才能了解当前测试的内容。所以对于 fixture 来说最重要的事是为它取一个好名字，不如从现在开始就养成良好习惯吧。
 >
 > 不过我们要如何才能为 fixture 取出像 `valid_order_for_fred` 这样能够见名知意的好名字呢？你可以选用容易与对应规则产生联想的、自然顺畅的名字。比如，不使用 `order1` 而是使用 `christmas_order`，不使用 `customer1` 而是使用 `fred`。当你为 fixture 都挑选了良好的名字时，一个良好的用户故事也就顺理成章。例如，`fred` 先使用了 `invalid_credit_card` 支付他的 `christmas_order`，接着用 `valid_credit_card` 支付，最后选择将商品快递至 `aunt_mary` 家。
@@ -367,7 +483,7 @@ depot> git status
 # modified: test/models/product_test.rb
 # no changes added to commit (use "git add" and/or "git commit -a")
 ```
-  
+
 目前为止我们只对已经存在的文件进行了修改，没有新增任何新文件，你可以组合使用 `git add` 和 `git commit` 命令，组合方法是简单的使用一条 `git commit` 命令然后加入 `-a` 选项：
 
 ```shell
