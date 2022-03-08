@@ -85,6 +85,7 @@ Rails 框架的一个有趣的地方就是支持使用测试来保证应用的�
 ```shell
 require 'test_helper'
 ```
+
 ```ruby
 class ProductTest < ActiveSupport::TestCase
 # test "the truth" do
@@ -94,6 +95,72 @@ end
 ```
 生成的 `ProductTest` 是 `ActiveSupport::TestCase` 的一个子类，实际上 `ActiveSupport::TestCase` 也是 `MiniTest::Test` 的一个子类，类告诉我们 Rails 使用生成的测试用例是基于 Ruby 预先安装的 `MiniTest` 框架。这是一个很好的消息，这意味着如果我们已经用 `MiniTest` 测试来测试我们的 Ruby 程序（我们为什么不呢），在 Rails 应用中我们能创建很丰富的测试用例。如果你是 `MiniTest` 新手，不要担心，我们会慢慢来的。
 
+在这个测试案例中，Rails 生成的单一注释测试叫做 `the truth`。`test...do`
+语法看起来很奇怪，但是在 `ctiveSup-port::TestCase`是一个结合一个的类方法。
+可选括号，和一个块定义的测试方法对你来说更简单。有时是一件很小的事却使所有变得不同。
+
+这`assert`行在这个方法中是一个测试。这不是什么大问题，尽管所有的测试是测真就是真。
+很明显这是一个占位符，一个打算被你的测试所代替的。
 
 
+## 一个正真的单元测试
+
+让我们去验证业务的正确性。首先，如果我们创建的产品不知道属性集合，我们期望它是无效的并且跟每个字段相关联。我们可以使用 `model` 中的`errors()``invalid`方法去看它是否验证这一点，并且我们可以使用 `any?()` 方法中的错误列表查看错误是否和一个特定的属性关联。
+
+现在我们知道测试什么，我们需要知道怎样去告诉测试框架在我们`code` 是否`passes`或 `fails `。我们使用 `assertions`。断言方法是告诉测试框架什么是我们期望为真的。`assert`是一个简单的断言方法，它预期参数是真的。如果是这样就没有什么特别的事情发生。但，如果我们的预期参数是失败的，这个断言就失败了。这个测试框架将会输出一个信息并且停止执行这个测试方法中包含失败。在我们的示例中，空的`Product`模型是不允许通过测试。所以我们期望通过断言来表示它通不通过：
+
+```ruby
+assert product.invalid?
+```
+
+用以下代码代替测试的真：
+
+```ruby
+# rails6/depot_b/test/models/product_test.rb
+test "product attributes must not be empty" do
+  product = Product.new
+  assert product.invalid?
+  assert product.errors[:title].any?
+  assert product.errors[:description].any?
+  assert product.errors[:price].any?
+  assert product.errors[:image_url].any?
+end
+```
+
+我们可以通过 `rails test:modles`命令重新执行测试。当我们这样做，我们看到成功执行的测试：
+
+```shell
+depot> bin/rails test:models
+
+# Running:
+```
+
+果然验证开始了，所有我们期望的都通过。
+
+很显然，在这个点上我们能挖掘更深的练习和个别验证。
+
+让我们看一下，有3种可能的测试。
+
+首先，我们将核查验证价格的工作和我们的期望：
+
+```ruby
+#rails6/depot_c/test/models/product_test.rb
+test "product price must be positive" do
+  product = Product.new(title: "My Book Title",
+  description: "yyy",
+  image_url: "zzz.jpg")
+  product.price = -1
+  assert product.invalid?
+  assert_equal ["must be greater than or equal to 0.01"],
+  product.errors[:price]
+  product.price = 0
+  assert product.invalid?
+  assert_equal ["must be greater than or equal to 0.01"],
+  product.errors[:price]
+  product.price = 1
+  assert product.valid?
+end
+```
+
+在这段代码中，我们证实了创建一个新的产品每次可以设置它的价格为-1，0或1，
 
