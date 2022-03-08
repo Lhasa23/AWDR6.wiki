@@ -49,6 +49,46 @@ end
 
 虽然这个改动没什么大用处，但是至少我们学习到了系统的每一部分是如何奇怪且正确的组合起来。再不济我们也能学到如何寻找模板文件然后优化这个页面。
 
+让我们从把数据库中的全部商品用列表展示出来开始。虽然我们都清楚要想实现数据变成目录列表，最终我们会做很多未知的事情，但我们还是一点点来做吧。
+
+我们应该将商品列表从数据库中取出来，然后使这些数据可用于代码并最终在视图上展示成一个表格。这意味着我们必须改变 *store_controller.rb* 文件中的 `index()` 函数。编程是在抽象的层面上进行的，所以我们先假设可以向 model 请求商品数据列表：
+
+```ruby
+# depot/app/controllers/store_controller.rb
+class StoreController < ApplicationController
+  def index
+    @products = Product.order(:title)
+  end
+end
+```
+
+我们向客户询问她对展示成列表的商品是否有偏爱的排序规则，然后我们共同决定先使用按字母顺序排序来看看效果如何。我们通过在代码中加入 `order(:title)` 的函数调用来请求 `Product` model。
+
+现在我们需要写 view 层的模板。修改 *app/views/store* 文件中的 *index.html.erb* 文件。（要记住 view 的文件路径名是由 controller 名 [*store*] 以及 action 名 [*index*] 组成。*.html.erb* 意思是一个 ERB 模板被处理成一个 HTML。）
+
+```erb
+<%# depot/app/views/store/index.html.erb %>
+<%# TODO %>
+```
+
+注意 `sanitize()` 函数对商品描述的使用。这允许我们安全的为描述添加样式，让它更加吸引客户的兴趣。
+
+我们也使用了 helper 函数 `image_tag()`。它会生成一个 HTML `<img>` 标签，函数的参数传递图片源。
+
+下一步我们加入样式，就像是我们在 *迭代A2* 中所做的一样，我们设置好了配置来使得 StoreController 生成的页面 `store` 的类名之下：
+
+```scss
+// Place all the styles related to the Store controller here.
+// They will automatically be included in application.css.
+// You can use Sass (SCSS) here: https://sass-lang.com/
+// TODO
+```
+
+刷新页面后我们看到的商品展示列表将如下截图所示。这个页面还是很基础，而且好像少了什么东西。客户走进来跟我们一起思考缺了什么内容，然后她指出她还愿意看到一个好看的横幅以及一个侧边栏。
+
+![catalog list](./images/8/8-2.png)
+
+在真实开发过程中，我们可能需要设计师来参与设计。但是程序网页设计师不知道去哪里的海滩度假了并且近些年都不会回来，所以我们先在这放置一些占位符。现在是时候开始下一次迭代了。
 
 ### 迭代C2：添加页面布局
 典型的网站往往有着相似的布局，设计师创建了放置内容的标准模板。需要做的工作是修改布局页面，装饰所有的商品页面。
