@@ -82,6 +82,7 @@ end
 // They will automatically be included in application.css.
 // You can use Sass (SCSS) here: https://sass-lang.com/
 // TODO
+// TODO
 ```
 
 刷新页面后我们看到的商品展示列表将如下截图所示。这个页面还是很基础，而且好像少了什么东西。客户走进来跟我们一起思考缺了什么内容，然后她指出她还愿意看到一个好看的横幅以及一个侧边栏。
