@@ -84,14 +84,14 @@ end
 
 ## 迭代 B2：Models 的单元测试
 
-Rails 框架的一个有趣的地方就是支持使用测试来保证应用的正确运行。正如你所看见的，从你使用 rails 命令创建一个新的应用开始，Rails 就已经开始为你生成一个基础测试用例。让我们进一步看看 models 子目录中已经有哪些：
+Rails 框架一个有趣的地方就是支持使用测试来保证应用的正确运行。正如你所看见的，从你使用 `rails` 命令创建一个新的应用开始，Rails 就已经开始为你生成一个基础测试用例。让我们进一步看看 models 子目录中已经有哪些：
 
 ```shell
 depot> ls test/models
 product_test.rb
 ```
 
-`product_test.rb` 文件是使用 `generate` 脚本自动生成的单元测试。这是一个很好的开始，但是 Rails 只能帮助我们这么多。让我们看看当我们创建这个 model 时 Rails 在 *test/models/product_test.rb* 中生成的测试代码:
+*product_test.rb* 文件是使用 `generate` 脚本自动生成的单元测试。这是一个很好的开始，但是 Rails 只能帮助我们这么多。让我们看看创建这个 model 时 Rails 在 *test/models/product_test.rb* 中生成的测试代码:
 
 ```ruby
 # test/models/product_test.rb
@@ -104,21 +104,21 @@ class ProductTest < ActiveSupport::TestCase
 end
 ```
 
-生成的 `ProductTest` 是 `ActiveSupport::TestCase` 的一个子类，实际上 `ActiveSupport::TestCase` 也是 `MiniTest::Test` 的一个子类，Rails 生成的测试是基于 Ruby 预先安装的 `MiniTest` 框架。这是一个好消息，这意味着如果我们已经用 `MiniTest` 来测试 Ruby 程序（我们为什么不呢），也就是说我们能基于 MiniTet 测试 Rails 应用。如果你是 `MiniTest` 新手，不要担心，我们会慢慢来的。
+`ProductTest` 是 `ActiveSupport::TestCase` 的一个子类，实际上 `ActiveSupport::TestCase` 也是 `MiniTest::Test` 的一个子类，Rails 生成的测试是基于 Ruby 预先安装的 `MiniTest` 框架。这是一个好消息，这意味着如果我们已经用 `MiniTest` 来测试 Ruby 程序（我们为什么不呢），也就是说我们能基于 MiniTet 测试 Rails 应用。如果你是 `MiniTest` 新手，不要担心，我们会慢慢来的。
 
 在这个测试案例中，Rails 生成的一个被注释的测试叫做 `"the truth"`。第一次看到 `test...do`
 语法可能会觉得奇怪，`test` 是 `ActiveSupport::TestCase` 中的一个类方法，
 参数括号可选，后续的一个代码块定义了最小的测试方法可以让你上手更简单。有时一件很小的事能带来很大的改变。
 
-这个方法中的 `assert` 行是一个测试。但这不是一个完整的测试，因为它所做的所有事只不过是测 `true` 是 true。
+这个方法中的 `assert` 行是一个测试。但这不是一个完整的测试，因为它所做的所有事只不过是断言 `true` 是 true。
 很明显这是一个占位符，你将用你的测试替代它。
 
 
 ### 一个真正的单元测试
 
-让我们去验证业务的正确性。首先，如果我们创建的产品没有任何属性，我们期望它是无效的并且为每个字段抛出错误。我们可以使用 model 中的 `errors()` 和 `invalid?()` 方法来验证，并且我们可以使用 `any?()` 方法中的错误列表查看错误是否和一个特定的属性关联。
+让我们去验证业务的正确性。首先，如果我们创建的产品没有任何属性，我们期望它是无效的并且为每个字段抛出错误。我们可以使用 model 中的 `errors()` 和 `invalid?()` 方法来验证，并且我们可以使用 `any?()` 方法查看错误是否和一个特定的属性关联。
 
-现在我们知道测试什么，我们还需要知道怎样去告诉测试框架在我们的代码是通过还是失败。我们使用 *assertions*。断言方法是告诉测试框架我们期望什么是真的。一个最简单的断言是 `assert()` 方法，它预期参数是 `true`。如果是真就没有什么特别的事情发生。然而，如果 `assert()` 的参数是 `false`，这个断言就失败了。测试框架将会输出一个信息并且停止执行这个测试方法并抛出失败。在我们的示例中，空的 `Product` model 是不允许通过测试的。所以我们期望通过断言来表示它通不通过：
+现在我们知道测试什么，我们还需要知道怎样去告诉测试框架我们的代码是通过还是失败。我们使用 *assertions*。断言方法是告诉测试框架我们期望什么。一个最简单的断言是 `assert()` 方法，它预期参数是 `true`。如果是真就没有什么特别的事情发生。然而，如果 `assert()` 的参数是 `false`，这个断言就失败了。测试框架将会输出一个信息并且停止执行这个测试方法并抛出失败。在我们的示例中，空的 `Product` model 是不允许通过测试的。所以我们期望通过断言来表示它通不通过：
 
 ```ruby
 assert product.invalid?
@@ -127,7 +127,7 @@ assert product.invalid?
 用下面的代码代替 `the truth`：
 
 ```ruby
-# rails6/depot_b/test/models/product_test.rb
+# test/models/product_test.rb
 test "product attributes must not be empty" do
   product = Product.new
   assert product.invalid?
@@ -151,12 +151,12 @@ Finished in 0.021068s, 47.4654 runs/s, 237.3268 assertions/s.
 
 果然验证开始了，我们的所有断言都通过。
 
-很显然，在这个点上我们能挖掘得更深同时练习个别验证。让我们看一下，有3种可能的测试。
+很显然，在这个点上我们能挖掘得更深同时练习个别验证。让我们看一下，有 3 种可能的测试。
 
 首先，我们将验证价格的工作方式是否和我们的期望一样：
 
 ```ruby
-#rails6/depot_c/test/models/product_test.rb
+# test/models/product_test.rb
 test "product price must be positive" do
   product = Product.new(title: "My Book Title",
                         description: "yyy",
@@ -174,19 +174,19 @@ test "product price must be positive" do
 end
 ```
 
-在这段代码中，我们创建了一个新的产品，每次可以设置它的价格为 -1，0 或 +1，然后每次验证这个产品。如果我们的 model 是可用的，那么前两条测试用例是无效的，并且我们期望我们验证的报错信息关联着 price 属性。
+在这段代码中，我们创建了一个新的产品，每次可以设置它的价格为 -1，0 和 +1，然后每次验证这个产品。如果我们的 model 是正常运转，那么前两条测试用例断言成功，并且期望我们验证的报错信息关联着 price 属性。
 
 最后一个测试用例是通过的，所以我们断言这个 `model`现在是有效的。（有些人会把这个3个测试分开为3个不同的测试 `model` --这个更合理）
 
-接下来，我们的测试将证实图片 `URL` 后缀为 *.gif*，*.jpg* 或 *.png*：
+接下来，我们的测试将验证图片 `URL` 后缀为 *.gif*，*.jpg* 或 *.png*：
 
 ```ruby
 
 def new_product(image_url)
-Product.new(title: "My Book Title",
-            description: "yyy",
-            price: 1,
-            image_url: image_url)
+  Product.new(title: "My Book Title",
+              description: "yyy",
+              price: 1,
+              image_url: image_url)
 end
 
 test "image url" do
@@ -210,7 +210,7 @@ end
 
 在 model 中我们还编写了一个关于商品标题唯一性的校验。我们需要将商品数据存入数据库进行验证。
 
-一种方式是在测试中创建一个 Product 并将其保存，然后再创建另一个拥有相同 title 的 Product，并且也将其保存。虽然这是一种可行的测试方式，但我们还可以尝试更加简便的方法——Rails fixtures。
+一种方式是在测试中创建一个 Product 并将其保存，然后创建另一个拥相同 title 的 Product，并且也将其保存。虽然这是一种可行的测试方式，但我们还可以尝试更加简便的方法——Rails fixtures。
 
 ### 测试 Fixtures
 
