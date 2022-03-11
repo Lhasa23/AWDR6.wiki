@@ -129,3 +129,45 @@ end
 ![](images/8/8-4.png)
 
 尽管界面看起来已经很不错了，但我们还有未完成之事，比如应该为这些新功能添加测试，特别是在为 model 添加了业务逻辑之后。
+
+## 迭代 C4: controller 的功能测试
+
+根据当前的开发情况，在我们编写新测试之前需要确认原先的测试没有被破坏。要谨记在为 model 添加验证逻辑后，我们会再次运行测试保证没有问题。
+
+现在一切准备妥当，虽然我们添加了许多功能，但并没有破坏已有的业务，不过还是需要为新功能添加测试。
+
+测试 model 使用单元测试即可，因为我们只需要比较测试相应方法后的结果是否符合期望。但 controller 涉及一次服务的请求和响应，所以需要使用 **functional test（功能测试）** 验证 model、view 和 controller 能够正常协作。请不要忧虑，因为 Rails 已经为你准备好了一切。
+
+我们先看看 Rails 生成的功能测试：
+
+```ruby
+# test/controllers/store_controller_test.rb
+
+require 'test_helper'
+
+class StoreControllerTest < ActionDispatch::IntegrationTest
+  test "should get index" do
+    get store_index_url
+    assert_response :success
+  end
+end
+```
+
+`should get index` 请求了 store_index_url，并且断言这是一个成功的响应。这作为一个功能测试的开始已经足够，但我们还想验证响应中是否包含对应的 layout、商品信息及数字是否格式化。让我们看看下面的代码。
+
+```ruby
+# test/controllers/store_controller_test.rb
+
+require 'test_helper'
+
+class StoreControllerTest < ActionDispatch::IntegrationTest
+  test "should get index" do
+    get store_index_url
+    assert_response :success
+    assert_select 'nav.side_nav a', minimum: 4
+    assert_select 'main ul.catalog li', 3
+    assert_select 'h2', 'Programming Ruby 1.9'
+    assert_select '.price', /\$[,\d]+\.\d\d/
+  end
+end
+```
