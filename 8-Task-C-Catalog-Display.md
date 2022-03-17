@@ -2,11 +2,11 @@
 
 这些迭代的结果让我们有底气继续开始下一个任务。我们与客户探讨了开发的优先级，她说她更愿意首先站在买家的角度看待应用。 所以我们下一个任务将是展示商品目录。
 
-站在开发者的角度这个要求也很合理。我们已经将产品信息安全的存入数据库里，现在确实需要将它们直接展示出来。这也将给我们后续开发购物车部分提供基础思路。
+站在开发者的角度这个要求也很合理。我们已经将产品信息安全存入数据库里，现在确实需要将它们直接展示出来。这也将给我们后续开发购物车部分提供基础思路。
 
-我们也该借鉴之前在产品任务管理过程中所做的工作。目录展示是更加豪华的产品列表。
+我们也该借鉴之前在产品任务管理过程中所做的工作。目录展示是更加完备的产品列表。
 
-最终，我们也需要同步的为 model 加入单元测试，以及为 controller 加入功能性测试。
+最终，我们也需要同步为 model 加入单元测试，以及为 controller 加入功能性测试。
 
 ## 迭代 C1: 创建一个目录列表
 
@@ -29,7 +29,7 @@ depot> bin/rails generate controller Store index
   create app/assets/stylesheets/store.scss
 ```
 
-在前面的章节中，我们使用 `generate` 命令创建 controller 时也生成了与其关联的 scaffolding 来管理 products。这里我们再次使用这条命令创建一个 controller（`StoreController` 类在 *store_controller.rb* 文件中），这个 controller 只包含一个 action 函数，`index()`。
+在前面的章节中，我们使用 `generate` 命令创建 controller 时也生成了与其关联的 scaffolding 来管理 products。这里我们再次使用这条命令创建一个 controller（`StoreController` 类在 *store_controller.rb* 文件中），这个 controller 只包含一个 action 函数 `index()`。
 
 这时所有事情都随着上面那条命令的成功而被设置好了，不信的话可以访问 [http://localhost:3000/store/index](http://localhost:3000/store/index)，但是我们可以做的更好。首先简化一下 URL 来让买家通过根路径就能访问到这个页面。我们在 *config/routes.rb* 文件中完成这个配置：
 
@@ -43,15 +43,15 @@ Rails.application.routes.draw do
 end
 ```
 
-我们已经将 `get 'store/index'` 这一行替换为了一个定义根路径的函数调用，随后我们加了可选参数 `as: 'store_index'`。后者会告知 Rails 来创建 `store_index_path` 以及 `store_index_url` 两个访问函数，让我们的现有代码——以及测试！——能够正常工作。现在我们访问 [http://localhost:3000/](http://localhost:3000/)，可以看到如下截图。
+我们已经将 `get 'store/index'` 这一行替换为了一个定义根路径的函数调用，随后我们加了可选参数 `as: 'store_index'`。后者会告知 Rails 来创建 `store_index_path` 以及 `store_index_url` 两个访问函数，让我们的现有代码和测试能够正常运行。现在我们访问 [http://localhost:3000/](http://localhost:3000/)，可以看到如下截图。
 
 ![](images/8/8-1.png)
 
 虽然这个改动没什么大用处，但是至少我们学习到了系统的每一部分是如何奇怪且正确的组合起来。再不济我们也能学到如何寻找模板文件然后优化这个页面。
 
-让我们从把数据库中的全部商品用列表展示出来开始。虽然我们都清楚要想实现数据变成目录列表，最终我们会做很多未知的事情，但我们还是一点点来做吧。
+让我们把数据库中的全部商品用列表展示出来开始。虽然我们都清楚要想实现将数据转变成目录列表，我们将会做很多未知的事情，但目前我们还是一点点来做吧。
 
-我们应该将商品列表从数据库中取出来，然后使这些数据可用于代码并最终在视图上展示成一个表格。这意味着我们必须改变 *store_controller.rb* 文件中的 `index()` 函数。编程是在抽象的层面上进行的，所以我们先假设可以向 model 请求商品数据列表：
+我们应该将商品列表从数据库中取出来，然后使这些数据可用于代码并最终在视图上展示成一个表格。这意味着我们必须修改 *store_controller.rb* 文件中的 `index()` 函数。编程是在抽象的层面上进行的，所以我们先假设可以向 model 请求商品数据列表：
 
 ```ruby
 # app/controllers/store_controller.rb
@@ -62,30 +62,81 @@ class StoreController < ApplicationController
 end
 ```
 
-我们向客户询问她对展示成列表的商品是否有偏爱的排序规则，然后我们共同决定先使用按字母顺序排序来看看效果如何。我们通过在代码中加入 `order(:title)` 的函数调用来请求 `Product` model。
+我们向客户询问她对展示成列表的商品是否有偏爱的排序规则，然后我们共同决定先使用按字母顺序排序来看看效果如何。我们通过在代码中加入 `order(:title)` 用来请求 `Product` model。
 
-现在我们需要写 view 层的模板。修改 *app/views/store* 文件中的 *index.html.erb* 文件。（要记住 view 的文件路径名是由 controller 名 [*store*] 以及 action 名 [*index*] 组成。*.html.erb* 意思是一个 ERB 模板被处理成一个 HTML。）
+现在我们需要写 view 层的模板。修改 *app/views/store* 文件中的 *index.html.erb* 文件。（要记住 view 的文件路径名是由 controller 名 [*store*] 以及 action 名 [*index*] 组成。*.html.erb* 意思是一个 ERB 模板被处理成 HTML。）
 
 ```erb
 <%# app/views/store/index.html.erb %>
-<%# TODO %>
+<% if notice %>
+  <aside id="notice"><%= notice %></aside>
+<% end %>
+
+<h1>Your Pragmatic Catalog</h1>
+
+<ul class="catalog">
+  <% @products.each do |product| %>
+    <li>
+      <%= image_tag(product.image_url) %>
+      <h2><%= product.title %></h2>
+      <p>
+        <%= sanitize(product.description) %>
+      </p>
+      <div class="price">
+        <%= product.price %>
+      </div>
+    </li>
+  <% end %>
+</ul>
 ```
 
-注意 `sanitize()` 函数对商品描述的使用。这允许我们安全的为描述添加样式，让它更加吸引客户的兴趣。
+对商品描述使用 `sanitize()` 函数。函数允许我们安全的为商品描述添加样式，让它更加吸引客户的兴趣。
 
-我们也使用了 helper 函数 `image_tag()`。它会生成一个 HTML `<img>` 标签，函数的参数传递图片源。
+我们也使用了 helper 函数 `image_tag()`。它会生成一个 HTML `<img>` 标签，函数的参数传递图片地址。
 
-下一步我们加入样式，就像是我们在 *迭代A2* 中所做的一样，我们设置好了配置来使得 StoreController 生成的页面 `store` 的类名之下：
+下一步我们加入样式，就像是我们在 *迭代A2* 中所做的一样，我们已经配置了 StoreController 生成的根页面的类名为 `store`：
 
 ```scss
+// app/assets/stylesheets/store.scss
 // Place all the styles related to the Store controller here.
 // They will automatically be included in application.css.
 // You can use Sass (SCSS) here: https://sass-lang.com/
-// TODO
-// TODO
+
+.store {
+  max-width: 80em;
+  ul.catalog {
+    border-top: solid 0.250em;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    li {
+      padding: 1em;
+      margin: 0;
+      border-bottom: solid thin #ddd;
+
+      // This makes sure our <li> has enough height
+      // to hold the entire image, since it's floated
+      &::after {
+        clear: both;
+        content: " ";
+        display: block;
+      }
+      img {
+        float: left;
+        padding: 1em;
+        margin-right: 1em;
+        margin-bottom: 1em;
+        box-shadow: 0.176em 0.176em 0.354em 0 rgba(0,0,0,0.75);
+      }
+      .price {
+        font-size: 1.414em;
+      }
+    }
+  }
+}
 ```
 
-刷新页面后我们看到的商品展示列表将如下截图所示。这个页面还是很基础，而且好像少了什么东西。客户走进来跟我们一起思考缺了什么内容，然后她指出她还愿意看到一个好看的横幅以及一个侧边栏。
+刷新页面后我们看到的商品展示列表将如下截图所示。这个页面还是很基础，而且好像少了什么东西。客户走进来跟我们一起思考缺了什么内容，然后她指出她还想要一个好看的横幅以及一个侧边栏。
 
 ![catalog list](./images/8/8-2.png)
 
