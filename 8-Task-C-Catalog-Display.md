@@ -142,14 +142,17 @@ end
 
 在真实开发过程中，我们可能需要设计师来参与设计。但是程序网页设计师不知道去哪里的海滩度假了并且最近都不会回来，所以我们先在这放置一些占位符。现在是时候开始下一次迭代了。
 
-### 迭代C2：添加页面布局
+## 迭代C2：添加页面布局
+
 典型的网站往往有着相似的布局，设计师创建了放置内容的标准模板。需要做的工作是修改布局页面，装饰所有的商品页面。
 
-到目前为止， 对名为 *application.html.erb* 的文件只做了较小的更改：在迭代 A2 中添加了一个类。因为这个文件作用于所有不提供布局的 view 和 controller，所以能通过编辑此文件提升整个网站的外观和质感。尽管设计师最终设计的是独立的部分，通过在布局页面中放置占位符，实时修改占位符内容即可提升开发体验。
+到目前为止，对名为 *application.html.erb* 的文件只做了较小的更改：在迭代 A2 中添加了一个类。因为这个文件作用于所有不提供布局的 view 和 controller，所以能通过编辑此文件提升整个网站的外观和质感。尽管设计师最终设计的是独立的部分，通过在布局页面中放置占位符，实时修改占位符内容即可提升开发体验。
 
 更新文件并定义一个横幅和一个侧边栏。
 
 ```erb
+<%# app/views/layouts/application.html.erb %>
+
 <!DOCUTYPE  html>
 <html>
   <head>
@@ -159,7 +162,8 @@ end
     <%= javascript_pack_tag 'application', 'data-turbolinks-track': 'reload' %>
   </head>
   <body>
-    <header class="main"> ➤ <%= image_tag 'logo.svg', alt: 'The Pragmatic Bookshelf' %>
+    <header class="main">
+      <%= image_tag 'logo.svg', alt: 'The Pragmatic Bookshelf' %>
       <h1><%= @page_title %></h1>
     </header>
     <section class="content">
@@ -171,37 +175,43 @@ end
           <li><a href="/contact">Contact</a></li>
         </ul>
       </nav>
-      <main class='<%= controller.controller_name %>'> <%= yield %>
+      <main class='<%= controller.controller_name %>'>
+        <%= yield %>
       </main>
     </section>
   </body>
 </html>
 ```
 
-除了常见的HTML元素，布局页面中有三个 Rails 特有的写法， 即Rails中用于生成样式表link标签的 stylesheet_link_tag() 辅助方法，指定启用Turbolinks的选项，Turbolinks能在后台透明地处理、加速页面更改渲染；用于生成加载 script 的 javascript_pack_tag() 方法。
+除了常见的 HTML 元素，布局页面中有三个 Rails 特有的写法， 即 Rails 中用于生成样式表 link 标签的 `stylesheet_link_tag()` 辅助方法，指定启用 Turbolinks 的选项，Turbolinks 能在后台透明地处理、加速页面更改渲染；用于生成加载 script 的 `javascript_pack_tag()` 方法。
 
-还有用于设置防止跨站伪造请求的幕后数据的 *csrf_meta_tag* 方法， 当在 *Chapter 12* 增加表单时， 这就很重要了。
+还有用于设置防止跨站伪造请求的幕后数据的 `csrf_meta_tag` 方法，当在 *Chapter 12* 增加表单时，这就很重要了。
 
-在 body 中，通过更改实例变量 @page_title 的值来设置页面头部，@page_title 的默认值为空，也就意味着，为空的时候不会渲染成 H1，但是所有的 controller 都可以重写 @page_title 的值。当请求特定页面时，调用 yield，Rails 会将页面替换成特定view的内容，在此处，特定 的view 就是 *index.html.erb* 文件， 这一点非常神奇。
+在 body 中，通过更改实例变量 `@page_title` 的值来设置页面头部，`@page_title` 的默认值为空，也就意味着，为空的时候不会渲染成 H1，但是所有的 controller 都可以重写 `@page_title` 的值。当请求特定页面时，调用 yield，Rails 会将页面替换成特定 view 的内容，在此处，特定的 view 就是 *index.html.erb* 文件， 这一点非常神奇。
 
-为了让程序正常运行， 首先将文件 *application.css* 重命名成 *application.scss*。假如没有像Playtime中建议的那样操作过git，现在是一个实践的好机会，使用git mv命令来重命令文件。不管是通过Git，还是通过操作系统命令进行重名， 将一下内容加入到文件中去。
+为了让程序正常运行， 首先将文件 *application.css* 重命名成 *application.scss*。假如没有像自习天地中建议的那样操作过 Git，现在是一个实践的好机会，使用 git mv 命令来重命名文件。不管是通过 Git，还是通过操作系统命令进行重名，将以下内容加入到文件中去。
+
 ```scss
 // app/assets/stylesheets/application.scss
+
 /*
-  * This is a manifest file that'll be compiled into application.css,
-  * which will include all the files listed below.
-  ** Any CSS and SCSS file within this directory, lib/assets/stylesheets,
-  * or any plugin's vendor/assets/stylesheets directory can be
-  * referenced here using a relative path.
-  ** You're free to add application-wide styles to this file and they'll appear
-  * at the bottom of the compiled file so the styles you add here take
-  * precedence over styles defined in any other CSS/SCSS files in this
-  * directory. Styles in this file should be added after the last require_*
-  * statement. It is generally better to create a new file per style scope.
-  *
-  *= require_tree .
-  *= require_self
-  */
+ * This is a manifest file that'll be compiled into application.css,
+ * which will include all the files listed below.
+ *
+ * Any CSS and SCSS file within this directory, lib/assets/stylesheets,
+ * or any plugin's vendor/assets/stylesheets directory can be
+ * referenced here using a relative path.
+ *
+ * You're free to add application-wide styles to this file and they'll appear
+ * at the bottom of the compiled file so the styles you add here take
+ * precedence over styles defined in any other CSS/SCSS files in this
+ * directory. Styles in this file should be added after the last require_*
+ * statement. It is generally better to create a new file per style scope.
+ *
+ *= require_tree .
+ *= require_self
+ */
+
 body {
   margin: 0;
   padding: 0;
@@ -215,27 +225,31 @@ header.main {
   margin: 0;
   h1 {
     display: none;
-  } 
+  }
 }
+
 .content {
   margin: 0;
   padding: 0;
+
   display: flex;
   display: -webkit-flex;
   flex-direction: column; // mobile is horizontally laid out
   -webkit-box-orient: vertical;
   -webkit-box-direction: normal;
+
   @media (min-width: 30em) {
-    flex-direction: row; // desktop is vertically laid out
+    flex-direction: row;  // desktop is vertically laid out
     -webkit-box-orient: horizontal;
   }
+
   nav {
     padding-bottom: 1em;
     background: #141;
-    text-align: center; // mobile has centered nav
+    text-align: center;  // mobile has centered nav
     @media (min-width: 30em) {
       text-align: left; // desktop nav is left-aligned
-      padding: 1em; // and needs more padding
+      padding: 1em;     // and needs more padding
     }
     ul {
       list-style: none;
@@ -262,19 +276,19 @@ header.main {
   }
   main {
     padding: 0.5em;
-  } 
+  }
 }
 ```
 
-正如注释描述的那样，本文件将通过 require_tree 指令自动囊括当前目录下及其子目录下所有的样式变量。
+正如注释描述的那样，本文件将通 `require_tree` 指令自动囊括当前目录下及其子目录下所有的样式变量。
 
-可以使用 style_link_tag() 方法单独列举出来需要的私有变量， 但是因为它是整个应用的布局，同时它也会加载所有的样式表， 所以目前是单独放置。
+可以使用 `style_link_tag()` 方法单独列举出来需要的私有变量，但是因为它是整个应用的布局，同时它也会加载所有的样式表，所以目前是单独放置。
 
 页面的设计非常小了，尽管已经加了很多内边距、外边距以及其他指令来保证页面的侧边导航和主体内容布局得当。使用的有些值可能会有点奇怪（比如说，0.354em ），但所有都应该运行正常。 在任何时候，当需要使用内边距、外边距或者任何其他大小时，可以使用任意一个设置好的大小，来确保布局一直是得当的。
 
-文件重命名之后，可以大量运用 Sass。Sass 允许嵌套地使用 CSS 规则， 来约束在何处生效。例如，在 不运用 Sass 的情况下设置 content 类下 nav 标签下的 ul 标签 list-style 属性为none， 需要我们这么写。
+文件重命名之后，可以大量运用 Sass。Sass 允许嵌套地使用 CSS 规则，来约束在何处生效。例如，在不运用 Sass 的情况下设置 content 类下 nav 标签下的 ul 标签 list-style 属性为 none，需要我们这么写。
 
-``` css
+```css
   .content nav ul {
     list-style: none;
   }
@@ -282,7 +296,7 @@ header.main {
 
 对于任何正常（合理）数量 CSS， 这将变得非常难维护和理解， Sass 允许如下嵌套。
 
-``` css
+```scss
   .content {
     nav {
       ul {
@@ -292,16 +306,17 @@ header.main {
   }
 ```
 
-Sass 也支持 *media query（媒体查询）*，通过媒体查询能够为移动设备和桌面电脑设置不同的样式。
+Sass 也支持 *media query（媒体查询）*，通过媒体查询能够为移动端和 PC 端设置不同的样式。
 
-刷新页面， 浏览器窗口看起来像以下截图相同。它不会赢得任何设计奖项，但它大致的向用户展示了页面最终的样子。
+刷新页面，浏览器窗口看起来像以下截图相同。它不会赢得任何设计奖项，但它大致的向用户展示了页面最终的样子。
 
 ![catalog list](./images/8/8-3.png)
 
 样式表使用了移动优先（mobile-first）的方法进行设计。移动优先指的是默认样式在移动设备上看起来更好。尝试缩小浏览器窗口的宽度（或者进入浏览器响应式设计模式）来查看移动端的设计。使用媒体查询来调整比移动端更大的设备。
 这可能让人感觉落后了，但是越来越多的人将会通过移动端，而不是桌面电脑访问我们的站点。除此之外，绝大多数的移动端设计在桌面上也工作良好。
 
-查看页面， 发现价格展示有一个小问题，数据将价格存成了数字，但要将其展示成美元和美分。价格是 12.34 时，应该展示成 $12.34；13需要展示成$13.00。这个问题，接下来将会解决此问题。
+查看页面，发现价格展示有一个小问题，数据库将价格存成了数字，但要将其展示成美元和美分。价格是 12.34 时，应该展示成 $12.34；13 需要展示成 $13.00。这个问题，接下来将会解决此问题。
+
 ## 迭代 C3: 使用 helper 方法格式化价格
 
 通过 Ruby 的 `sprintf()` 方法可以格式化价格，我们可以选择直接在 view 中使用此方法，如下：
