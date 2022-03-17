@@ -332,7 +332,7 @@ Sass 也支持 *media query（媒体查询）*，通过媒体查询能够为移�
 在 view 中我们只需要将此方法作为普通方法调用即可，如下：
 
 ```erb
-<!-- views/store/index.html.erb -->
+<%# app/views/store/index.html.erb %>
 
 <div class="price">
   <%= number_to_currency(product.price) %>
