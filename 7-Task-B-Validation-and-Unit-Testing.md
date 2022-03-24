@@ -190,7 +190,7 @@ def new_product(image_url)
 end
 
 test "image url" do
-  ok = %w{ fred.gif fred.jpg fred.png fred.jpg fred.jpg
+  ok = %w{ fred.gif fred.jpg fred.png FRED.JPG FRED.Jpg
            http://a.b.c/x/y/z/fred.gif }
   bad = %w{ fred.doc fred.gif/more fred.gif.more }
   ok.each do |image_url|
