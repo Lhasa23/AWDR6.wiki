@@ -353,7 +353,7 @@ test "product is not valid without a unique title - i18n" do
                         image_url: "fred.gif")
   assert product.invalid?
   assert_equal [I18n.translate('errors.messages.taken')],
-  product.errors[:title]
+              product.errors[:title]
 end
 ```
 
