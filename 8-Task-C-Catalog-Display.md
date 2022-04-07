@@ -171,3 +171,37 @@ class StoreControllerTest < ActionDispatch::IntegrationTest
   end
 end
 ```
+
+我们添加的这四行代码将验证请求返回的 HTML 内容，它们使用 CSS 选择器相同的表示方式。回顾一下，以一个井号（#） 开头的选择器会匹配 `id` 属性；以一个句点（.）开头的选择器会匹配 class 属性；没有前缀的选择器会匹配元素名称。
+
+所以第一个 select 断言会查找一个元素，这个元素是由 class 为 `side_nav` 的 `nav` 元素包含的 `a` 元素。这个测试验证了选择器命中的元素至少是 4 个。`assert_select()` 是一个十分强大的方法，不是吗？
+
+接下来的 3 行断言验证了展示的商品信息。这 3 行代码中的第一行验证了 `mian` 元素中 class 为 `catalog` 的 `ul` 包含了 3 个 `li` 元素。下一行断言验证了 `h2` 元素应该包含之前保存的 Ruby 书籍标题。最后一个断言验证了价格的格式是否正确。这些断言都是基于编写在 fixtures 中的测试数据：
+
+```yml
+# test/fixtures/products.yml
+
+# Read about fixtures at
+# https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyText
+  image_url: lorem.jpg
+  price: 9.99
+
+two:
+  title: MyString
+  description: MyText
+  image_url: lorem.jpg
+  price: 9.99
+
+ruby:
+  title:       Programming Ruby 1.9
+  description:
+    Ruby is the fastest growing and most exciting dynamic
+    language out there.  If you need to get working programs
+    delivered fast, you should add Ruby to your toolbox.
+  price:       49.50
+  image_url:   ruby.jpg
+```
