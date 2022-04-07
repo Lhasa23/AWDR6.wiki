@@ -2,11 +2,11 @@
 
 这些迭代的结果让我们有底气继续开始下一个任务。我们与客户探讨了开发的优先级，她说她更愿意首先站在买家的角度看待应用。 所以我们下一个任务将是展示商品目录。
 
-站在开发者的角度这个要求也很合理。我们已经将产品信息安全的存入数据库里，现在确实需要将它们直接展示出来。这也将给我们后续开发购物车部分提供基础思路。
+站在开发者的角度这个要求也很合理。我们已经将产品信息安全存入数据库里，现在确实需要将它们直接展示出来。这也将给我们后续开发购物车部分提供基础思路。
 
-我们也该借鉴之前在产品任务管理过程中所做的工作。目录展示是更加豪华的产品列表。
+我们也该借鉴之前在产品任务管理过程中所做的工作。目录展示是更加完备的产品列表。
 
-最终，我们也需要同步的为 model 加入单元测试，以及为 controller 加入功能性测试。
+最终，我们也需要同步为 model 加入单元测试，以及为 controller 加入功能性测试。
 
 ## 迭代 C1: 创建一个目录列表
 
@@ -29,7 +29,7 @@ depot> bin/rails generate controller Store index
   create app/assets/stylesheets/store.scss
 ```
 
-在前面的章节中，我们使用 `generate` 命令创建 controller 时也生成了与其关联的 scaffolding 来管理 products。这里我们再次使用这条命令创建一个 controller（`StoreController` 类在 *store_controller.rb* 文件中），这个 controller 只包含一个 action 函数，`index()`。
+在前面的章节中，我们使用 `generate` 命令创建 controller 时也生成了与其关联的 scaffolding 来管理 products。这里我们再次使用这条命令创建一个 controller（`StoreController` 类在 *store_controller.rb* 文件中），这个 controller 只包含一个 action 函数 `index()`。
 
 这时所有事情都随着上面那条命令的成功而被设置好了，不信的话可以访问 [http://localhost:3000/store/index](http://localhost:3000/store/index)，但是我们可以做的更好。首先简化一下 URL 来让买家通过根路径就能访问到这个页面。我们在 *config/routes.rb* 文件中完成这个配置：
 
@@ -43,15 +43,15 @@ Rails.application.routes.draw do
 end
 ```
 
-我们已经将 `get 'store/index'` 这一行替换为了一个定义根路径的函数调用，随后我们加了可选参数 `as: 'store_index'`。后者会告知 Rails 来创建 `store_index_path` 以及 `store_index_url` 两个访问函数，让我们的现有代码——以及测试！——能够正常工作。现在我们访问 [http://localhost:3000/](http://localhost:3000/)，可以看到如下截图。
+我们已经将 `get 'store/index'` 这一行替换为了一个定义根路径的函数调用，随后我们加了可选参数 `as: 'store_index'`。后者会告知 Rails 来创建 `store_index_path` 以及 `store_index_url` 两个访问函数，让我们的现有代码和测试能够正常运行。现在我们访问 [http://localhost:3000/](http://localhost:3000/)，可以看到如下截图。
 
 ![](images/8/8-1.png)
 
 虽然这个改动没什么大用处，但是至少我们学习到了系统的每一部分是如何奇怪且正确的组合起来。再不济我们也能学到如何寻找模板文件然后优化这个页面。
 
-让我们从把数据库中的全部商品用列表展示出来开始。虽然我们都清楚要想实现数据变成目录列表，最终我们会做很多未知的事情，但我们还是一点点来做吧。
+让我们把数据库中的全部商品用列表展示出来开始。虽然我们都清楚要想实现将数据转变成目录列表，我们将会做很多未知的事情，但目前我们还是一点点来做吧。
 
-我们应该将商品列表从数据库中取出来，然后使这些数据可用于代码并最终在视图上展示成一个表格。这意味着我们必须改变 *store_controller.rb* 文件中的 `index()` 函数。编程是在抽象的层面上进行的，所以我们先假设可以向 model 请求商品数据列表：
+我们应该将商品列表从数据库中取出来，然后使这些数据可用于代码并最终在视图上展示成一个表格。这意味着我们必须修改 *store_controller.rb* 文件中的 `index()` 函数。编程是在抽象的层面上进行的，所以我们先假设可以向 model 请求商品数据列表：
 
 ```ruby
 # app/controllers/store_controller.rb
@@ -62,45 +62,260 @@ class StoreController < ApplicationController
 end
 ```
 
-我们向客户询问她对展示成列表的商品是否有偏爱的排序规则，然后我们共同决定先使用按字母顺序排序来看看效果如何。我们通过在代码中加入 `order(:title)` 的函数调用来请求 `Product` model。
+我们向客户询问她对展示成列表的商品是否有偏爱的排序规则，然后我们共同决定先使用按字母顺序排序来看看效果如何。我们通过在代码中加入 `order(:title)` 用来请求 `Product` model。
 
-现在我们需要写 view 层的模板。修改 *app/views/store* 文件中的 *index.html.erb* 文件。（要记住 view 的文件路径名是由 controller 名 [*store*] 以及 action 名 [*index*] 组成。*.html.erb* 意思是一个 ERB 模板被处理成一个 HTML。）
+现在我们需要写 view 层的模板。修改 *app/views/store* 文件中的 *index.html.erb* 文件。（要记住 view 的文件路径名是由 controller 名 [*store*] 以及 action 名 [*index*] 组成。*.html.erb* 意思是一个 ERB 模板被处理成 HTML。）
 
 ```erb
 <%# app/views/store/index.html.erb %>
-<%# TODO %>
+<% if notice %>
+  <aside id="notice"><%= notice %></aside>
+<% end %>
+
+<h1>Your Pragmatic Catalog</h1>
+
+<ul class="catalog">
+  <% @products.each do |product| %>
+    <li>
+      <%= image_tag(product.image_url) %>
+      <h2><%= product.title %></h2>
+      <p>
+        <%= sanitize(product.description) %>
+      </p>
+      <div class="price">
+        <%= product.price %>
+      </div>
+    </li>
+  <% end %>
+</ul>
 ```
 
-注意 `sanitize()` 函数对商品描述的使用。这允许我们安全的为描述添加样式，让它更加吸引客户的兴趣。
+对商品描述使用 `sanitize()` 函数。函数允许我们安全的为商品描述添加样式，让它更加吸引客户的兴趣。
 
-我们也使用了 helper 函数 `image_tag()`。它会生成一个 HTML `<img>` 标签，函数的参数传递图片源。
+我们也使用了 helper 函数 `image_tag()`。它会生成一个 HTML `<img>` 标签，函数的参数传递图片地址。
 
-下一步我们加入样式，就像是我们在 *迭代A2* 中所做的一样，我们设置好了配置来使得 StoreController 生成的页面 `store` 的类名之下：
+下一步我们加入样式，就像是我们在 *迭代A2* 中所做的一样，我们已经配置了 StoreController 生成的根页面的类名为 `store`：
 
 ```scss
+// app/assets/stylesheets/store.scss
 // Place all the styles related to the Store controller here.
 // They will automatically be included in application.css.
 // You can use Sass (SCSS) here: https://sass-lang.com/
-// TODO
-// TODO
+
+.store {
+  max-width: 80em;
+  ul.catalog {
+    border-top: solid 0.250em;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    li {
+      padding: 1em;
+      margin: 0;
+      border-bottom: solid thin #ddd;
+
+      // This makes sure our <li> has enough height
+      // to hold the entire image, since it's floated
+      &::after {
+        clear: both;
+        content: " ";
+        display: block;
+      }
+      img {
+        float: left;
+        padding: 1em;
+        margin-right: 1em;
+        margin-bottom: 1em;
+        box-shadow: 0.176em 0.176em 0.354em 0 rgba(0,0,0,0.75);
+      }
+      .price {
+        font-size: 1.414em;
+      }
+    }
+  }
+}
 ```
 
-刷新页面后我们看到的商品展示列表将如下截图所示。这个页面还是很基础，而且好像少了什么东西。客户走进来跟我们一起思考缺了什么内容，然后她指出她还愿意看到一个好看的横幅以及一个侧边栏。
+刷新页面后我们看到的商品展示列表将如下截图所示。这个页面还是很基础，而且好像少了什么东西。客户走进来跟我们一起思考缺了什么内容，然后她指出她还想要一个好看的横幅以及一个侧边栏。
 
 ![catalog list](./images/8/8-2.png)
 
-在真实开发过程中，我们可能需要设计师来参与设计。但是程序网页设计师不知道去哪里的海滩度假了并且近些年都不会回来，所以我们先在这放置一些占位符。现在是时候开始下一次迭代了。
+在真实开发过程中，我们可能需要设计师来参与设计。但是程序网页设计师不知道去哪里的海滩度假了并且最近都不会回来，所以我们先在这放置一些占位符。现在是时候开始下一次迭代了。
 
-## 迭代 C2：添加页面布局
+## 迭代C2：添加页面布局
+
 典型的网站往往有着相似的布局，设计师创建了放置内容的标准模板。需要做的工作是修改布局页面，装饰所有的商品页面。
 
-到目前为止， 对名为 *application.html.erb* 的文件只做了较小的更改：在迭代A2中添加了一个类。因为这个文件作用于所有不提供布局的view和controller，所以能通过编辑此文件提升整个网站的外观和质感。尽管设计师最终设计的是独立的部分，通过在布局页面中放置占位符，实时修改占位符内容即可提升开发体验。
+到目前为止，对名为 *application.html.erb* 的文件只做了较小的更改：在迭代 A2 中添加了一个类。因为这个文件作用于所有不提供布局的 view 和 controller，所以能通过编辑此文件提升整个网站的外观和质感。尽管设计师最终设计的是独立的部分，通过在布局页面中放置占位符，实时修改占位符内容即可提升开发体验。
 
 更新文件并定义一个横幅和一个侧边栏。
 
 ```erb
-<!-- 插入代码 -->
+<%# app/views/layouts/application.html.erb %>
+
+<!DOCUTYPE  html>
+<html>
+  <head>
+    <title>Pragprog Books Online Store</title>
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
+    <%= javascript_pack_tag 'application', 'data-turbolinks-track': 'reload' %>
+  </head>
+  <body>
+    <header class="main">
+      <%= image_tag 'logo.svg', alt: 'The Pragmatic Bookshelf' %>
+      <h1><%= @page_title %></h1>
+    </header>
+    <section class="content">
+      <nav class="side_nav">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/questions">Questions</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </nav>
+      <main class='<%= controller.controller_name %>'>
+        <%= yield %>
+      </main>
+    </section>
+  </body>
+</html>
 ```
+
+除了常见的 HTML 元素，布局页面中有三个 Rails 特有的写法， 即 Rails 中用于生成样式表 link 标签的 `stylesheet_link_tag()` 辅助方法，指定启用 Turbolinks 的选项，Turbolinks 能在后台透明地处理、加速页面更改渲染；用于生成加载 script 的 `javascript_pack_tag()` 方法。
+
+还有用于设置防止跨站伪造请求的幕后数据的 `csrf_meta_tag` 方法，当在 *Chapter 12* 增加表单时，这就很重要了。
+
+在 body 中，通过更改实例变量 `@page_title` 的值来设置页面头部，`@page_title` 的默认值为空，也就意味着，为空的时候不会渲染成 H1，但是所有的 controller 都可以重写 `@page_title` 的值。当请求特定页面时，调用 yield，Rails 会将页面替换成特定 view 的内容，在此处，特定的 view 就是 *index.html.erb* 文件， 这一点非常神奇。
+
+为了让程序正常运行， 首先将文件 *application.css* 重命名成 *application.scss*。假如没有像自习天地中建议的那样操作过 Git，现在是一个实践的好机会，使用 git mv 命令来重命名文件。不管是通过 Git，还是通过操作系统命令进行重名，将以下内容加入到文件中去。
+
+```scss
+// app/assets/stylesheets/application.scss
+
+/*
+ * This is a manifest file that'll be compiled into application.css,
+ * which will include all the files listed below.
+ *
+ * Any CSS and SCSS file within this directory, lib/assets/stylesheets,
+ * or any plugin's vendor/assets/stylesheets directory can be
+ * referenced here using a relative path.
+ *
+ * You're free to add application-wide styles to this file and they'll appear
+ * at the bottom of the compiled file so the styles you add here take
+ * precedence over styles defined in any other CSS/SCSS files in this
+ * directory. Styles in this file should be added after the last require_*
+ * statement. It is generally better to create a new file per style scope.
+ *
+ *= require_tree .
+ *= require_self
+ */
+
+body {
+  margin: 0;
+  padding: 0;
+}
+header.main {
+  text-align: center; // center on mobile
+  @media (min-width: 30em) {
+    text-align: left; // left align on desktop
+  }
+  background: #282;
+  margin: 0;
+  h1 {
+    display: none;
+  }
+}
+
+.content {
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  display: -webkit-flex;
+  flex-direction: column; // mobile is horizontally laid out
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+
+  @media (min-width: 30em) {
+    flex-direction: row;  // desktop is vertically laid out
+    -webkit-box-orient: horizontal;
+  }
+
+  nav {
+    padding-bottom: 1em;
+    background: #141;
+    text-align: center;  // mobile has centered nav
+    @media (min-width: 30em) {
+      text-align: left; // desktop nav is left-aligned
+      padding: 1em;     // and needs more padding
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      @media (min-width: 30em) {
+        padding-right: 1em; // give desktop some extra space
+      }
+      li {
+        margin: 0;
+        padding: 0.5em;
+        text-transform: uppercase;
+        letter-spacing: 0.354em;
+        a {
+          color: #bfb;
+          text-decoration: none;
+        }
+        a:hover {
+          background: none;
+          color: white;
+        }
+      }
+    }
+  }
+  main {
+    padding: 0.5em;
+  }
+}
+```
+
+正如注释描述的那样，本文件将通 `require_tree` 指令自动囊括当前目录下及其子目录下所有的样式变量。
+
+可以使用 `style_link_tag()` 方法单独列举出来需要的私有变量，但是因为它是整个应用的布局，同时它也会加载所有的样式表，所以目前是单独放置。
+
+页面的设计非常小了，尽管已经加了很多内边距、外边距以及其他指令来保证页面的侧边导航和主体内容布局得当。使用的有些值可能会有点奇怪（比如说，0.354em ），但所有都应该运行正常。 在任何时候，当需要使用内边距、外边距或者任何其他大小时，可以使用任意一个设置好的大小，来确保布局一直是得当的。
+
+文件重命名之后，可以大量运用 Sass。Sass 允许嵌套地使用 CSS 规则，来约束在何处生效。例如，在不运用 Sass 的情况下设置 content 类下 nav 标签下的 ul 标签 list-style 属性为 none，需要我们这么写。
+
+```css
+  .content nav ul {
+    list-style: none;
+  }
+```
+
+对于任何正常（合理）数量 CSS， 这将变得非常难维护和理解， Sass 允许如下嵌套。
+
+```scss
+  .content {
+    nav {
+      ul {
+        list-style: none;
+      }
+    }
+  }
+```
+
+Sass 也支持 *media query（媒体查询）*，通过媒体查询能够为移动端和 PC 端设置不同的样式。
+
+刷新页面，浏览器窗口看起来像以下截图相同。它不会赢得任何设计奖项，但它大致的向用户展示了页面最终的样子。
+
+![catalog list](./images/8/8-3.png)
+
+样式表使用了移动优先（mobile-first）的方法进行设计。移动优先指的是默认样式在移动设备上看起来更好。尝试缩小浏览器窗口的宽度（或者进入浏览器响应式设计模式）来查看移动端的设计。使用媒体查询来调整比移动端更大的设备。
+这可能让人感觉落后了，但是越来越多的人将会通过移动端，而不是桌面电脑访问我们的站点。除此之外，绝大多数的移动端设计在桌面上也工作良好。
+
+查看页面，发现价格展示有一个小问题，数据库将价格存成了数字，但要将其展示成美元和美分。价格是 12.34 时，应该展示成 $12.34；13 需要展示成 $13.00。这个问题，接下来将会解决此问题。
 
 ## 迭代 C3: 使用 helper 方法格式化价格
 
@@ -117,7 +332,7 @@ end
 在 view 中我们只需要将此方法作为普通方法调用即可，如下：
 
 ```erb
-<!-- views/store/index.html.erb -->
+<%# app/views/store/index.html.erb %>
 
 <div class="price">
   <%= number_to_currency(product.price) %>
@@ -205,3 +420,101 @@ ruby:
   price:       49.50
   image_url:   ruby.jpg
 ```
+
+## 迭代 C5：部分结果的缓存
+
+假如一切按计划进行，目录页面会成为整个网站的瓶颈。为了响应来自页面的请求，我们将要从数据库中获取数据，并逐一渲染。我们有更好的处理方式。毕竟目录不会频繁更改，所以没有必要对每个请求从头开始开始处理。
+
+我们明白我们需要做的，首先把开发环境的缓存配置打开，为了处理简单，Rails 提供了一个手输命令--开启和关闭开发环境的缓存。
+
+```bash
+depot> bin/rails dev:cache
+```
+
+请注意，执行这个命令将自动重启服务。
+
+接下来， 我们需要计划开发任务。思考一下，我们只需要在 product 发生更改的时候重新渲染，甚至只需要真正发生变化的时候，因此需要对模板做出两个小的调整。
+
+首先，标记出 product 发生变化时，需要更新的模板；其次，在需要更新的模板中标记出 product 发生变化时，需要更新的部分。
+
+```erb
+<!-- app/views/store/index.html.erb -->
+<% if notice %>
+  <aside id="notice"><%= notice %></aside>
+<% end %>
+<h1>Your Pragmatic Catalog</h1>
+<ul class="catalog">
+  <% cache @products do %> ➤
+    <% @products.each do |product| %>
+      <% cache product do %> ➤
+        <li>
+          <%= image_tag(product.image_url) %>
+          <h2><%= product.title %></h2>
+          <p>
+            <%= sanitize(product.description) %>
+          </p>
+          <div class="price">
+            <%= number_to_currency(product.price) %>
+          </div>
+        </li>
+      <% end %> ➤
+    <% end %>
+  <% end %> ➤
+</ul>
+```
+
+除了括号部分， 我们通过 each 与数据进行关联：所有店铺和个人的产品数据在此被渲染，只要产品数据发生变化，就会重新被渲染。
+
+被括起来的部分， 可以任意层级的被嵌套， 这也是在社区被称之为“俄罗斯套娃”缓存的原因。
+
+基于此， 我们就做完了，Rails 会自动处理剩下的部分， 包含存储管理、淘汰旧数据的时机。如果你感兴趣，可以调整各种按钮， 来选择使用何种存储持久化缓存。现在不需要担心它， 但或许可以在 Ruby On Rails 文档中收藏缓存这一章节。
+
+就验证这项工作而言，你需要知道此场景背后 Rails 做了什么， 返回 Rails 服务窗口， 刷新页面并观察服务窗口发生了什么。 第一次加载页面时，应该会看见一些正在加载的 product 数据的 SQL --诸如此类的 ` Product Load (0.2ms) SELECT "products".* FROM "products" ORDER BY "products"."title" ASC. `。当你在此再次刷新页面时，它仍在在工作，但你不会看见 SQL 运行。 你应该会看见 Rails 执行检验缓存是否过期的 SQL 语句，类似这样 `SELECT COUNT(*) AS "size", MAX("products"."updated_at") AS timestamp
+FROM "products".`。 如果你还不相信， 可以在文件 `config/environments/development.rb` 中添加被称之为 ` enable_fragment_cache_logging` 配置项。以下是例子。
+
+```ruby
+# Enable/disable caching. By default caching is disabled.
+if Rails.root.join('tmp/caching-dev.txt').exist?
+  config.action_controller.enable_fragment_cache_logging = true ➤
+  config.action_controller.perform_caching = true
+  config.cache_store = :memory_store
+```
+以上配置需要重启服务才能生效， 重启服务之后， 你会看到注入此类的日志信息。
+
+Read fragment views/products/1-20170611205537670088/cb43383298…
+Write fragment views/products/1-20170611205537670088/cb4338329…
+Read fragment views/products/3-20170611204944061952/cb43383298…
+Write fragment views/products/3-20170611204944061952/cb4338329…
+Read fragment views/products/2-20170611204944059695/cb43383298…
+
+一旦确认缓存生效，在开发环境中关闭缓存， 这样模板的进一步变化立即可见。
+
+```bash
+depot> bin/rails dev:cache
+```
+
+再一次地等待服务重启完毕，确认模板保存之后立即可见。
+
+## 我们刚刚做了什么
+
+我们已经整合起来了基础的商品目录展示。具体步骤如下：
+
+1. 创建一个新的 controller 处理顾客的核心交互。
+2. 实现默认情况下的 `index()` action。
+3. 在 `Store` controller 中添加一个 `order()` 函数的调用，用于控制那些在网页中陈列出来的订单。
+4. 实现一个 view（一个 *.html.erb* 文件）和一个布局（另一个 *.html.erb* 文件）来容纳 view。
+5. 使用一个 helper 对价格进行格式化。
+6. 使用 CSS 样式表。
+7. 为 controller 写功能性测试。
+8. 实现为页面的某些部分做缓存。
+
+现在是时候复习一下上述工作然后准备做下一个任务：制作购物车！
+
+### 自习天地
+
+下面是一些你可以自己试着做一下的工作：
+
+- 向侧边栏中加入日期和时间。没必要实时更新，只是显示页面展示时的时间。
+- 试试为 `number_to_currency` helper 函数设置可选参数，然后查看这些参数对你的目录列表有什么影响。
+- 使用 `assert_select` 为商品管理应用写一些功能性测试。这些测试需要放置在 *test/controllers/products_controller_test.rb* 文件中。
+- 一个小提醒：一个迭代的结束正好是使用 Git 保存你的工作的好时候。如果你照做了之前的章节，那你现在已经具备了 Git 的基础知识。
