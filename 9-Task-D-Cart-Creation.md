@@ -1,0 +1,40 @@
+现在我们有了一个能展示所有商品的目录，这样可以更好地售卖商品。我们的客户也赞同了目前的工作，因此我们决定接着实现购物车功能。这部分功能将会让我们学会许多新概念，例如 sessions，models 之间的关系，以及在 view 上添加一个新按钮——让我们现在就开始。
+
+## 迭代 D1：找到一辆车
+
+我们期望使用我们网站浏览商品的用户会选择商品然后买下它们。这意味着每一件商品都能被选择然后放入一辆虚拟的购物车，被我们存储下来。从某种意义上说，我们的顾客会选择他们需要的所有商品，接着在购物车内为这些商品买单，然后由我们的网站来出账。
+
+这意味着我们的应用需要追踪由顾客添加到购物车中的所有商品。为了实现这一需求，我们要把购物车存储在数据库中，并且在存储中使用唯一性字段 `cart.id` 在 session 中标记。每一次请求进入，我们就可以在 session 中找到对应的标记，接着使用这一标记去数据库中获取购物车。
+
+我们来创建一个购物车数据库：
+
+```shell
+depot> bin/rails generate scaffold Cart
+  ...
+depot> bin/rails db:migrate
+== CreateCarts: migrating ==================================================
+-- create_table(:carts)
+-> 0.0012s
+== CreateCarts: migrated (0.0014s) =========================================
+```
+
+在 Rails 中 session 看起来像是 controller 中的一个 hash，因此我们可以在 session 中以 ID 为标记存储购物车，标签化后使用 `:cart_id` symbol：
+
+```ruby
+# app/controllers/concerns/current_cart.rb
+module CurrentCart
+  private
+    def set_cart
+      @cart = Cart.find(session[:cart_id])
+    rescue ActiveRecord::RecordNotFound
+      @cart = Cart.create
+      session[:cart_id] = @cart.id
+    end
+end
+```
+
+`set_cart()` 函数从在 session 对象中寻找对应的 `:cart_id` 开始，然后尝试寻找对应 ID 的购物车。如果对应的购物车记录不存在（通常发生在 ID 为 `nil` 或其他任何原因的不可用情况），该函数将自动创建一条新的 `Cart` 纪录然后在 session 中存下刚刚创建购物车的 ID。
+
+注意我们把 `set_cart()` 函数写在了 `CurrentCart` module 中并且把这个 module 放置在 *app/controllers/concerns* 目录下的一个新文件中。这种方式允许我们分享在 controllers 中使用的公共代码（即便公共代码仅仅是一个小函数！）。
+
+另外，我们把这一函数标记为 `private`，这一标记会阻止 Rails 将这一函数作为一个 controller 的 action 使用。
