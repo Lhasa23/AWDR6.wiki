@@ -388,7 +388,8 @@ end
 ```
 
 ## 迭代 C5：部分结果的缓存
-假如一切按计划进行，目录页面会成为整个网站的瓶颈。为了响应来自页面的请求，我们将要从数据库中获取数据，并逐一渲染。我们有更好的处理方式。毕竟目录不会频繁更改，所以没有必要对每个请求从头开始开始处理。
+
+假如一切按计划进行，目录页面会成为整个网站的瓶颈。为了响应来自页面的请求，我们将要从数据库中获取数据，并逐一渲染。我们有更好的处理方式。毕竟目录不会频繁更改，所以没有必要对每个请求从头开始处理。
 
 我们明白我们需要做的，首先把开发环境的缓存配置打开，为了处理简单，Rails 提供了一个手输命令--开启和关闭开发环境的缓存。
 
@@ -398,7 +399,7 @@ depot> bin/rails dev:cache
 
 请注意，执行这个命令将自动重启服务。
 
-接下来， 我们需要计划开发任务。思考一下，我们只需要在 product 发生更改的时候重新渲染，甚至只需要真正发生变化的时候，因此需要对模板做出两个小的调整。
+接下来， 我们需要计划开发任务。思考一下，我们只需要在 product 数据发生变化的时候重新渲染，甚至只需要真正发生变化的时候，因此需要对模板做出两个小的调整。
 
 首先，标记出 product 发生变化时，需要更新的模板；其次，在需要更新的模板中标记出 product 发生变化时，需要更新的部分。
 
@@ -428,29 +429,33 @@ depot> bin/rails dev:cache
 </ul>
 ```
 
-除了括号部分， 我们通过 each 与数据进行关联：所有店铺和个人的产品数据在此被渲染，只要产品数据发生变化，就会重新被渲染。
+另外 cache 包裹的部分， 我们通过 each 与数据进行关联：所有店铺和个人的产品数据在此被渲染，只要产品数据发生变化，就会重新被渲染。
 
-被括起来的部分， 可以任意层级的被嵌套， 这也是在社区被称之为“俄罗斯套娃”缓存的原因。
+被包裹起来的部分， 可以任意层级地嵌套， 这也是在社区被称之为“俄罗斯套娃”缓存的原因。
 
-基于此， 我们就做完了，Rails 会自动处理剩下的部分， 包含存储管理、淘汰旧数据的时机。如果你感兴趣，可以调整各种按钮， 来选择使用何种存储持久化缓存。现在不需要担心它， 但或许可以在 Ruby On Rails 文档中收藏缓存这一章节。
+基于此， 我们就做完了，Rails 会自动处理剩下的部分， 包含存储管理、淘汰旧数据的时机。如果你感兴趣，可以调整各种配置， 来选择使用何种存储持久化缓存。现在不需要担心它， 但或许可以在 Ruby On Rails 文档中收藏缓存这一章节。
 
-就验证这项工作而言，你需要知道此场景背后 Rails 做了什么， 返回 Rails 服务窗口， 刷新页面并观察服务窗口发生了什么。 第一次加载页面时，应该会看见一些正在加载的 product 数据的 SQL --诸如此类的 ` Product Load (0.2ms) SELECT "products".* FROM "products" ORDER BY "products"."title" ASC. `。当你在此再次刷新页面时，它仍在在工作，但你不会看见 SQL 运行。 你应该会看见 Rails 执行检验缓存是否过期的 SQL 语句，类似这样 `SELECT COUNT(*) AS "size", MAX("products"."updated_at") AS timestamp
-FROM "products".`。 如果你还不相信， 可以在文件 `config/environments/development.rb` 中添加被称之为 ` enable_fragment_cache_logging` 配置项。以下是例子。
+就验证这项工作而言，你需要知道此场景背后 Rails 做了什么， 返回 Rails 服务窗口， 刷新页面并观察服务窗口发生了什么。 第一次加载页面时，应该会看见一些正在加载的 product 数据的 SQL --诸如此类的 ` Product Load (0.2ms) SELECT "products".* FROM "products" ORDER BY "products"."title" ASC. `。当你在此再次刷新页面时，它仍在在工作，但你不会看见 SQL 运行。 你应该会看见 Rails 执行检验缓存是否过期的 SQL 语句，类似这样 `SELECT COUNT(*) AS "size", MAX("products"."updated_at") AS timestamp FROM "products".`。 如果你还不相信， 可以在文件 `config/environments/development.rb` 中添加被称之为 ` enable_fragment_cache_logging` 配置项。以下是例子。
 
 ```ruby
 # Enable/disable caching. By default caching is disabled.
+
 if Rails.root.join('tmp/caching-dev.txt').exist?
-  config.action_controller.enable_fragment_cache_logging = true ➤
+  config.action_controller.enable_fragment_cache_logging = true
   config.action_controller.perform_caching = true
   config.cache_store = :memory_store
+  ...
 ```
-以上配置需要重启服务才能生效， 重启服务之后， 你会看到注入此类的日志信息。
 
+以上配置需要重启服务才能生效， 重启服务之后， 你会看到诸如此类的日志信息。
+
+```
 Read fragment views/products/1-20170611205537670088/cb43383298…
 Write fragment views/products/1-20170611205537670088/cb4338329…
 Read fragment views/products/3-20170611204944061952/cb43383298…
 Write fragment views/products/3-20170611204944061952/cb4338329…
 Read fragment views/products/2-20170611204944059695/cb43383298…
+```
 
 一旦确认缓存生效，在开发环境中关闭缓存， 这样模板的进一步变化立即可见。
 
@@ -465,12 +470,12 @@ depot> bin/rails dev:cache
 我们已经整合起来了基础的商品目录展示。具体步骤如下：
 
 1. 创建一个新的 controller 处理顾客的核心交互。
-2. 实现默认情况下的 `index()` action。
-3. 在 `Store` controller 中添加一个 `order()` 函数的调用，用于控制那些在网页中陈列出来的订单。
+2. 实现 `index()` action。
+3. 在 `Store` controller 中调用了 `order()` 函数，用于控制在网页中陈列出来的商品目录顺序。
 4. 实现一个 view（一个 *.html.erb* 文件）和一个布局（另一个 *.html.erb* 文件）来容纳 view。
-5. 使用一个 helper 对价格进行格式化。
+5. 使用一个 helper 函数对价格进行格式化。
 6. 使用 CSS 样式表。
-7. 为 controller 写功能性测试。
+7. 为 controller 写功能测试。
 8. 实现为页面的某些部分做缓存。
 
 现在是时候复习一下上述工作然后准备做下一个任务：制作购物车！
