@@ -39,3 +39,33 @@ end
 注意我们把 `set_cart()` 函数写在了 `CurrentCart` module 中并且把这个 module 放置在 *app/controllers/concerns* 目录下的一个新文件中。这种方式允许我们在 controllers 共享代码（即便共享的代码仅仅是一个小函数！）。
 
 另外，我们把这一函数标记为 `private`，这一标记会阻止 Rails 将这一函数作为一个 controller 的 action 使用。
+
+## 迭代 D2：把商品关联到购物车
+
+使用 sessions 的原因是我们需要在某处保存购物车。我们会在 *Rails Sessions, on page 377* 章节更详细的介绍 sessions，至于现在该去实现我们的购物车了。
+
+先从简单的开始。一个购物车包含一个商品的集合。基于 *Initial guess at application data diagram on page 67* 章节的内容，同时结合我们与客户的简短交流，我们现在可以生成 Rails models 和迁移来创建对应的数据表了：
+
+```shell
+depot> bin/rails generate scaffold LineItem product:references cart:belongs_to
+...
+depot> bin/rails db:migrate
+== CreateLineItems: migrating ==============================================
+-- create_table(:line_items)
+-> 0.0013s
+== CreateLineItems: migrated (0.0014s) =====================================
+```
+
+现在数据库中有了可以存储 line items、购物车和商品的引用的地方。如果你去查看生成的 `LineItem` 类，你可以看到类中定义了如下关系：
+
+```ruby
+# app/models/line_item.rb
+class LineItem < ApplicationRecord
+  belongs_to :product
+  belongs_to :cart
+end
+```
+
+`belongs_to()` 函数定义了一个访问器函数。在上例中是 `cart()` 和 `product()`。更重要的是这个函数告知了 Rails `line_items` 表中的行数据是 `carts` 表和 `products` 表中的行数据的子数据。购物车和商品数据存在，则它们对应的一条 line item 才有可能存在。声明 `belongs_to` 的首要规则是：如果一个表中存在任意一列，这个列的值是另一个表中的 ID（数据库设计者通常把这一概念称作外键），那么这个表的对应 model 与另一个表的 model 具有 `belongs_to` 的关系。
+
+那么这些变量做了什么声明？最基本的，
