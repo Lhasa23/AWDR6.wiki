@@ -68,4 +68,88 @@ end
 
 `belongs_to()` 函数定义了一个访问器函数。在上例中是 `cart()` 和 `product()`。更重要的是这个函数告知了 Rails `line_items` 表中的行数据是 `carts` 表和 `products` 表中的行数据的子数据。购物车和商品数据存在，则它们对应的一条 line item 才有可能存在。声明 `belongs_to` 的首要规则是：如果一个表中存在任意一列，这个列的值是另一个表中的 ID（数据库设计者通常把这一概念称作外键），那么这个表的对应 model 与另一个表的 model 具有 `belongs_to` 的关系。
 
-那么这些变量做了什么声明？最基本的，
+那么这些变量做了什么声明？最基本的，它们在 model 对象中加入了导航能力。正因为 Rails 在 `LineItem` 中加入的 `belongs_to` 声明，我们现在就能获取到 `LineItem` 对应的 `Product` 并且展示订单标题：
+
+```ruby
+li = LineItem.find(...)
+puts "This line item is for #{li.product.title}"
+```
+
+为了能打通两个 model 之间关系的路径，我们需要在 model 文件中加入一些声明来强调 model 之间的内在联系。
+
+打开 *app/models* 目录下的 *cart.rb* 文件，添加一个 `has_many()` 的函数调用：
+
+```ruby
+# app/models/cart.rb
+class Cart < ApplicationRecord
+  has_many :line_items, dependent: :destroy
+end
+```
+
+这句调用中 `has_many :line_items` 部分很显而易见：一辆 cart 含有许多潜在的 line items 关系。每一条 line item 数据都由一列是对 cart ID 的引用。`dependent: :destroy` 部分表示已存在的 line items 依赖于已存在的 cart。从数据库中删除一辆 cart 时，Rails 会帮助我们删除掉与这辆 cart 相关的所有 line items。
+
+现在 Card 已经声明了多条 line items，我们可以通过 cart 对象来引用它们（作为一个集合）：
+
+```ruby
+cart = Cart.find(...)
+puts "This cart has #{cart.line_items.count} line items"
+```
+
+现在为了完整性，我们应该在 `Product` model 中加入 `has_many` 指令。毕竟，如果我们有大量的 carts，每一个 product 可能都存在与之对应的许多 line items。因此，我们也使用验证代码来保护被删除的 products 相关的 line items：
+
+```ruby
+# app/models/product.rb
+class Product < ApplicationRecord
+  has_many :line_items
+  before_destroy :ensure_not_referenced_by_any_line_item
+  
+  #...
+  
+  private
+  
+  # ensure that there are no line items referencing this product
+  def ensure_not_referenced_by_any_line_item
+    unless line_items.empty?
+      errors.add(:base, 'Line Items present')
+      throw :abort
+    end
+  end
+end
+```
+
+上述代码中声明了一个具有多条 line items 的 product，然后定义了一个名叫 `ensure_not_referenced_by_any_line_item` 钩子函数。钩子函数是在一个对象生命周期中由 Rails 在给定时机自动调用的函数。在本例中，这个函数将会在 Rails 尝试删除一行数据库数据之前调用。如果钩子函数抛出了 `:abort` 这行数据将不会被删除。
+
+注意我们直接访问了 `errors` 对象。这也是 `validates()` 函数存储错误信息的地方。错误可以与任意单一属性相关，我们在这里创建的错误与基类相关。
+
+在继续之前，添加一条测试来保证在购物车中的商品无法被删除：
+
+```ruby
+# test/controllers/products_controller_test.rb
+test "can't delete product in cart" do
+  assert_difference('Product.count', 0) do
+    delete product_url(products(:two))
+  end
+  
+  assert_redirected_to products_url
+end
+test "should destroy product" do
+  assert_difference('Product.count', -1) do
+    delete product_url(@product)
+  end
+  assert_redirected_to products_url
+end
+```
+
+然后修改一下 fixture 中的数据来保证商品 two 在所有购物车中：
+
+```yml
+# test/fixtures/line_items.yml
+one:
+  product: two
+  cart: one
+two:
+  product: two
+  cart: two
+```
+
+我们会在后续章节中学习关于 model 之间关系的更多知识，在章节 *Specifying Relationships in Models, on page 328*。
