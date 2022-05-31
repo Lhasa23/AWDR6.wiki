@@ -256,3 +256,53 @@ end
 
 
 
+我们还需要提高一下提示信息的视觉效果。当一名用户向购物车中添加一件商品，系统会提示“该商品已被成功加入购物车”。Rails 提示文本的默认样式是绿色的，与我们的应用格格不入。我们现在把加粗过的提示文本放到一个绿盒子里。在 *app/assets/stylesheets/application.scss* 中加入下面代码：
+
+```scss
+// app/assets/stylesheets/application.scss
+.notice, #notice {
+  background: #ffb;
+  border-radius: 0.5em;
+  border: solid 0.177em #882;
+  color: #882;
+  font-weight: bold;
+  margin-bottom: 1em;
+  padding: 1em 1.414em;
+  text-align: center;
+}
+```
+
+现在万事俱备了，让我们回到开始再次点击添加到购物车按钮，就可以看到页面效果如下图显示：
+
+![](images/9/9-3.png)
+
+回到首页 [http://localhost:3000/](http://localhost:3000/)，挑选一个不同的商品加入购物车。你会看到在购物车中除了两条原本的商品条目，还加入了我们选择的新商品。看起来我们的购物车正常工作了。
+
+我们修改了 controller 中的函数，因此我们一定要同步更新相应的函数测试。
+
+一开始，我们只需要用 `post` 方法传递一个商品 ID。其次，我们必须考虑到不再重定向到 line item 页的事实。我们重定向到了购物车页，其中购物车 ID 是保存在 cookie 中的状态数据。因为这是一个整合测试，并不关注代码如何实现，所以我们应该关注用户被重定向后看到的东西：一个存在他们加入的相应商品和商品所在的购物车的页面。
+
+我们在 *test/controllers/line_items_controller_test.rb* 更新下面代码：
+
+```ruby
+# test/controllers/line_items_controller_test.rb
+test "should create line_item" do
+  assert_difference('LineItem.count') do
+    post line_items_url, params: { product_id: products(:ruby).id}
+  end
+  follow_redirect!
+
+  assert_select 'h2', 'Your Pragmatic Cart'
+  assert_select 'li', 'Programming Ruby 1.9'
+end
+```
+
+现在来运行测试：
+
+```bash
+depot> bin/rails test test/controllers/line_items_controller_test.rb
+```
+
+现在可以给我们的客户看看目前的应用了，我们请她过来自豪地向她展示我们优秀的购物车。她的反应出乎我们的意料，她用*啧啧*声回应我们让我们难以确定她究竟想表达什么意思。
+
+“一辆真实的购物车”，她解释道：“不会将相同的两件商品分隔开展示。相反，它们会合并成一项同时数量变为 2。”看来我们下一个迭代有事做了。
