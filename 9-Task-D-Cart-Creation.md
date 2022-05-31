@@ -2,7 +2,7 @@
 
 ## 迭代 D1：找到购物车
 
-我们期望使用我们网站浏览商品的用户会选择商品然后买下它们。这意味着每一件商品都能被选择然后放入一辆虚拟的购物车，被我们存储下来。从某种意义上说，我们的顾客会选择他们需要的所有商品，接着在购物车内为这些商品买单，然后由我们的网站出账。
+我们期望浏览商品的用户会选择商品，然后买下它们。这意味着每一件商品都能被选择然后放入一辆虚拟的购物车，并被我们存储下来。从某种意义上说，我们的顾客会选择他们需要的所有商品，接着在购物车内为这些商品买单，然后由我们的网站出账。
 
 这意味着我们的应用需要追踪由顾客添加到购物车中的所有商品。为了实现这一需求，我们要把购物车存储在数据库中，并且在存储中使用唯一性字段 `cart.id` 在 session 中标记。每一次请求进入，我们就可以在 session 中找到对应的标记，接着使用这一标记去数据库中获取购物车。
 
@@ -102,11 +102,11 @@ puts "This cart has #{cart.line_items.count} line items"
 class Product < ApplicationRecord
   has_many :line_items
   before_destroy :ensure_not_referenced_by_any_line_item
-  
+
   #...
-  
+
   private
-  
+
   # ensure that there are no line items referencing this product
   def ensure_not_referenced_by_any_line_item
     unless line_items.empty?
@@ -129,7 +129,7 @@ test "can't delete product in cart" do
   assert_difference('Product.count', 0) do
     delete product_url(products(:two))
   end
-  
+
   assert_redirected_to products_url
 end
 test "should destroy product" do
@@ -153,8 +153,6 @@ two:
 ```
 
 我们会在后续章节中学习关于 model 之间关系的更多知识，在章节 *Specifying Relationships in Models, on page 328*。
-
-
 
 # 迭代 D3：添加一个按钮
 
@@ -301,3 +299,28 @@ depot> bin/rails test test/controllers/line_items_controller_test.rb
 现在可以给我们的客户看看目前的应用了，我们请她过来自豪地向她展示我们优秀的购物车。她的反应出乎我们的意料，她用*啧啧*声回应我们让我们难以确定她究竟想表达什么意思。
 
 “一辆真实的购物车”，她解释道：“不会将相同的两件商品分隔开展示。相反，它们会合并成一项同时数量变为 2。”看来我们下一个迭代有事做了。
+
+## 我们刚刚做了什么
+
+这个迭代非常繁忙，我们已经进行很多天的开发。我们为商店添加了一个购物车，探索一些 Rails 的特性。
+
+- 我们在一次请求中创建一个 Cart 对象，并在接下来的一系列请求中，通过 session 对象定位到同一个 Cart 对象。
+- 我们在 concern 中添加一个私有方法，并使它在所有的 controller 中都可以访问。
+- 我们创建 carts 和 line items 关联关系，line items 和 products 的关联关系，并且可以通过关联关系相互调用。
+- 我们创建一个按钮，可以将商品记录在 cart 中，同时创建一条新的 line item 记录。
+
+## 自习天地
+
+下面是一些你可以自己做的工作：
+
+- 向 session 添加一个变量，用于记录用户访问 store controller 中的 index action 的次数。注意这个页面第一次被访问的情况，此时你的统计尚未保存在 session 中。你可以尝试像这样写：
+
+```ruby
+if session[:counter].nil?
+```
+
+如果 session 中不存在指定变量，你需要将变量初始化，然后就可以继续使用这个变量进行统计。
+
+- 把上一题中保存的 counter 传递给模版，并在菜单的顶部展示它。提示：`pluralize`方法可能对格式化统计信息有用
+- 当用户添加一些东西到购物车时，需要将 counter 重置为 0
+- 当 counter 大于 5 时，页面才展示 counter 的数据
