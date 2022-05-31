@@ -160,25 +160,20 @@ two:
 
 既然做完了，是时候为每一个产品添加一个*添加到购物车*按钮。
 
+我们不需要创建一个新的 controller 甚至不需要创建一个新的 action。看看模板生成的 action，发现有 `index()`，`show()`，`new()`，`eidt()`，`create()`，`update()`，`destroy()`。和操作匹配的是 `create()`（`new()`似乎也行，但它用来接受表单数据供 `create` action 使用）。
 
-我们不需要创建一个新的 controller 甚至不需要创建一个新的 action。看看模板生成的 action，发现有 *index()*，*show()*，*new()*，*eidt()*，*create()*，*update()*，*destroy()*。和操作匹配的是 *create()*（*new()*似乎也行，但它用来接受表单数据供 *create* action 使用）。
+一旦做出决定，接下来就按照计划进行。我们创建了什么？显然不是 Cart 或者 Product。我们创建的是 LineItem。看看 *app/controllers/line_items_controller.rb* 文件中的 `create()` 方法相关的注释，将会看见（选择 `create()` 方法）使用的 URL 和 HTTP 请求方法（`POST`）。
 
+`create()` 甚至会建议使用合适的 UI 控制。我们之前添加链接使用的是 `link_to`，但它默认使用的是 HTTP `GET` 方法。我们想使用 `POST`，所以我们将添加按钮， 这意味着我们要使用 `button_to()` 方法。
 
-一旦做出决定，接下来就按照计划进行。我们创建了什么？显然不是 Cart 或者 Product。我们创建的是 LineItem。看看*app/controllers/line_items_controller.rb*文件中的*create()*方法相关的注释，将会看见（选择*create()*方法）使用的URL和HTTP请求方法（POST）。
+我们通过特定的 URL 把按钮和 line item 关联起来，我们再次通过 Rails 简单地向 controller 名字后添加 `_path` 使它变成路由。在本例中，我们使用 `line_items_path`。
 
-
-*create()* 甚至会建议使用合适的 UI 控制。我们之前添加链接使用的是 *link_to*，但它默认使用的是 HTTP GET 方法。我们想使用 POST，所以我们将添加按钮， 这意味着我们要使用 *button_to()* 方法。
-
-我们通过特定的 URL 把按钮和 line item 关联起来，我们再次通过 Rails 简单地向 controller 名字后添加 _path 处理这个。在本例中，我们使用 line_items_path。
-
-
-尽管如此，还有一个问题是， *line_items_path* 方法如何知晓何种商品将会加入我们的购物车？ 我们需要根据点击的点击的按钮将 Product 的 ID 传入。所有需要我们做的：在调用 line_item() 方法， 将 :product_id 选项传入， 甚至可以传入 product 实例-- Rails 在类似场景下，会自动从实例中提炼 ID 。
-
+尽管如此，还有一个问题是， `line_items_path` 方法如何知晓何种商品将会加入我们的购物车？ 我们需要根据点击的点击的按钮将 Product 的 ID 传入。所有需要我们做的：在调用 `line_item()` 方法， 将 `:product_id` 选项传入， 甚至可以传入 product 实例--Rails 在类似场景下，会自动从实例中提炼 ID。
 
 所有在 *index.html.erb* 文件中处理的，需要加的代码只有一行， 类似这样。
 
 ```erb
-# rails6/depot_f/app/views/store/index.html.erb
+<#= app/views/store/index.html.erb =>
 <% if notice %>
   <aside id="notice"><%= notice %></aside>
 <% end %>
@@ -204,10 +199,10 @@ two:
 </ul>
 ```
 
-我们也需要处理两个格式化问题。 *button_to* 创建了 HTML 标签 `<form>` , 且 `form` 包含了一个 HTML 标签 `<div>` 。两个都是出现在下一行的正常的块级元素。我们想要把他放在价格的旁边。我们处理这个的同时，我们想要按钮更好看、更大一点--没有什么比多汁的大按钮更能吸引用户点击它了。我们在 *store.scss* 文件中处理它们两个。
+我们也需要处理两个格式化问题。 `button_to` 创建了 HTML 标签 `<form>`, 且 `form` 包含了一个 HTML 标签 `<div>`。两个都是出现在下一行的正常的块级元素。我们想要把他放在价格的旁边。我们处理这个的同时，我们想要按钮更好看、更大一点--没有什么比多汁的大按钮更能吸引用户点击它了。我们在 *store.scss* 文件中处理它们两个。
 
 ```scss
-// rails6/depot_f/app/assets/stylesheets/store.scss
+// app/assets/stylesheets/store.scss
 {
   .price {
     font-size: 1.414em;
@@ -229,14 +224,14 @@ two:
 }
 ```
 
-现在我们的 `index` 页面下截图所示。在点击按钮之前， 我们需要在 `line items controller` 中修改 *create* 方法：期望 `product ID` 作为表单参数。从这开始，我们明白了在模型中 `ID` 是多么的重要。 Rails 通过 `ID` 识别 `model` 对象（及相关的数据库中的一条数据）。向 *create* 方法传入 `ID` ， 标识出唯一需要添加的 `product`。
+现在我们的 index 页面下截图所示。在点击按钮之前， 我们需要在 line items controller 中修改 `create` 方法：期望 product ID 作为表单参数。从这开始，我们明白了在模型中 ID 是多么的重要。 Rails 通过 ID 识别 model 对象（及相关的数据库中的一条数据）。向 `create` 方法传入 ID ， 标识出唯一需要添加的 product。
 
-![catalog list](./images/9/9-1.png)
+![catalog list](images/9/9-1.png)
 
-为什么是 *create* 方法？ 一个链接默认的 HTTP 方法是 GET ；一个按钮对应的是 POST。 Rails 用约定决定调用哪个方法。参考 ` app/controllers/line_items_controller.rb` 文件中的注释查看其他的约定。我们将在 Depot 应用中广泛应用这些约定。
+为什么是 `create` 方法？ 一个链接默认的 HTTP 方法是 `GET`；一个按钮对应的是 `POST`。 Rails 用约定决定调用哪个方法。参考 *app/controllers/line_items_controller.rb* 文件中的注释查看其他的约定。我们将在 Depot 应用中广泛应用这些约定。
 
 
-现在让我们修改 LineItemsController 来找到当前 session （如果不存在，新创建一个）的购物车， 并向购物车中添加选中的 product ，并且展示购物车包含的内容。
+现在让我们修改 LineItemsController 来找到当前 session （如果不存在，新创建一个）的购物车，并向购物车中添加选中的 product，并且展示购物车包含的内容。
 
 
 我们用在 Iteration D1 中实现的 CurrentCart concern 找到在 session 中的购物车。
@@ -252,7 +247,7 @@ class LineItemsController < ApplicationController
 end
 ```
 
-我们 include CurrentCart 模块，并声明在 *create* 之前的
+我们 include CurrentCart 模块，并声明在 `create` 之前的
 
 
 
