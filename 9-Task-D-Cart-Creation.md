@@ -245,8 +245,62 @@ class LineItemsController < ApplicationController
 end
 ```
 
-我们 include CurrentCart 模块，并声明在 `create` 之前的
+我们 include CurrentCart 模块，并声明在 `create` 之前的调用的 `set_cart 方法。我们将在章节 *Callbacks* 深入了解回调。现在只需要了解 Rails 提供了将函数们串起来的能力，它被称作 before、after，甚至是围绕 controller 的 action。
 
+
+事实上，正如所看到的，在 `show()`、`edit()`、 `update()` 或者 `destroy()`被调用之前，生成的 controller 已经通过此能力来设置实例变量 `@line_items` 的值。
+
+既然知道了 `@cart` 的值被设置成当前购物车， 我们需要做的是修改 *app/controllers/line_items_controller.rb* 文件中 `create()` 方法中少量的代码来构建 `line_item`
+
+```ruby
+def create
+  product = Product.find(params[:product_id])
+  @line_item = @cart.line_items.build(product: product)
+  respond_to do |format|
+    if @line_item.save
+      format.html { redirect_to @line_item.cart,
+        notice: 'Line item was successfully created.' }
+      format.json { render :show,
+        status: :created, location: @line_item }
+    else
+      format.html { render :new }
+      format.json { render json: @line_item.errors,
+      status: :unprocessable_entity }
+    end
+  end
+end
+```
+
+我们使用 `params` 从请求中获取 `:product_id`。 `params` 对象在 Rails 中非常重要。 它包含了所有来自浏览器的请求参数。我们将其存储在本地变量中，是因为没必要做成在 `view` 中可用的。
+
+
+接下来， 我们将找到的 `product` 传给 `@cart_line_items.build`。这将会在 `@cart` 和 `product` 之间建立新的 `line item` 关系。你可以在任意一方建立关系，Rails 负责在双方建立联系。
+
+
+我们在名叫 `@line_item` 局部变量中保存 `line item`。
+
+
+方法余下的代码负责处理错误，更过错误处理细节见迭代 E2（还有我们本身不需要，但是 Rails 处理 JSON 请求）。现在我们想修改的只有一件事：一旦 `line_item` 创建，我们需要重定向到购物车页面，而不是回到 `line_item`。因为 `line_item` 知道如何找到 `cart` 对象， 所有需要我们处理的是添加 `.cart` 来调用。确保代码能按照预期工作之后，我们尝试在页面上添加购物车按钮。
+
+
+下方截图将展示我们看到的。
+
+![catalog list](./images/9/9-2.png)
+
+
+这似乎有点平淡无奇。我们使用模板生成 cart 。但我们只是创建了它，而没有提供给任何属性，因此页面（view）没有展示内容。到现在为止，让我们写一个简单的模板（我们会花一些时间来让它变的更好看）。像这样创建或替换文件 *views/carts/show.html.erb*
+
+```ruby
+<% if notice %>
+  <aside id="notice"><%= notice %></aside>
+<% end %>
+  <h2>Your Pragmatic Cart</h2>
+<ul>
+  <% @cart.line_items.each do |item| %>
+    <li><%= item.product.title %></li>
+  <% end %>
+</ul>
+```
 
 
 我们还需要提高一下提示信息的视觉效果。当一名用户向购物车中添加一件商品，系统会提示“该商品已被成功加入购物车”。Rails 提示文本的默认样式是绿色的，与我们的应用格格不入。我们现在把加粗过的提示文本放到一个绿盒子里。在 *app/assets/stylesheets/application.scss* 中加入下面代码：
