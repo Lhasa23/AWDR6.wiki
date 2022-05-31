@@ -68,7 +68,191 @@ end
 
 `belongs_to()` 函数定义了一个访问器函数。在上例中是 `cart()` 和 `product()`。更重要的是这个函数告知了 Rails `line_items` 表中的行数据是 `carts` 表和 `products` 表中的行数据的子数据。购物车和商品数据存在，则它们对应的一条 line item 才有可能存在。声明 `belongs_to` 的首要规则是：如果一个表中存在任意一列，这个列的值是另一个表中的 ID（数据库设计者通常把这一概念称作外键），那么这个表的对应 model 与另一个表的 model 具有 `belongs_to` 的关系。
 
-那么这些变量做了什么声明？最基本的，
+那么这些变量做了什么声明？最基本的，它们在 model 对象中加入了导航能力。正因为 Rails 在 `LineItem` 中加入的 `belongs_to` 声明，我们现在就能获取到 `LineItem` 对应的 `Product` 并且展示订单标题：
+
+```ruby
+li = LineItem.find(...)
+puts "This line item is for #{li.product.title}"
+```
+
+为了能打通两个 model 之间关系的路径，我们需要在 model 文件中加入一些声明来强调 model 之间的内在联系。
+
+打开 *app/models* 目录下的 *cart.rb* 文件，添加一个 `has_many()` 的函数调用：
+
+```ruby
+# app/models/cart.rb
+class Cart < ApplicationRecord
+  has_many :line_items, dependent: :destroy
+end
+```
+
+这句调用中 `has_many :line_items` 部分很显而易见：一辆 cart 含有许多潜在的 line items 关系。每一条 line item 数据都由一列是对 cart ID 的引用。`dependent: :destroy` 部分表示已存在的 line items 依赖于已存在的 cart。从数据库中删除一辆 cart 时，Rails 会帮助我们删除掉与这辆 cart 相关的所有 line items。
+
+现在 Card 已经声明了多条 line items，我们可以通过 cart 对象来引用它们（作为一个集合）：
+
+```ruby
+cart = Cart.find(...)
+puts "This cart has #{cart.line_items.count} line items"
+```
+
+现在为了完整性，我们应该在 `Product` model 中加入 `has_many` 指令。毕竟，如果我们有大量的 carts，每一个 product 可能都存在与之对应的许多 line items。因此，我们也使用验证代码来保护被删除的 products 相关的 line items：
+
+```ruby
+# app/models/product.rb
+class Product < ApplicationRecord
+  has_many :line_items
+  before_destroy :ensure_not_referenced_by_any_line_item
+
+  #...
+
+  private
+
+  # ensure that there are no line items referencing this product
+  def ensure_not_referenced_by_any_line_item
+    unless line_items.empty?
+      errors.add(:base, 'Line Items present')
+      throw :abort
+    end
+  end
+end
+```
+
+上述代码中声明了一个具有多条 line items 的 product，然后定义了一个名叫 `ensure_not_referenced_by_any_line_item` 钩子函数。钩子函数是在一个对象生命周期中由 Rails 在给定时机自动调用的函数。在本例中，这个函数将会在 Rails 尝试删除一行数据库数据之前调用。如果钩子函数抛出了 `:abort` 这行数据将不会被删除。
+
+注意我们直接访问了 `errors` 对象。这也是 `validates()` 函数存储错误信息的地方。错误可以与任意单一属性相关，我们在这里创建的错误与基类相关。
+
+在继续之前，添加一条测试来保证在购物车中的商品无法被删除：
+
+```ruby
+# test/controllers/products_controller_test.rb
+test "can't delete product in cart" do
+  assert_difference('Product.count', 0) do
+    delete product_url(products(:two))
+  end
+
+  assert_redirected_to products_url
+end
+test "should destroy product" do
+  assert_difference('Product.count', -1) do
+    delete product_url(@product)
+  end
+  assert_redirected_to products_url
+end
+```
+
+然后修改一下 fixture 中的数据来保证商品 two 在所有购物车中：
+
+```yml
+# test/fixtures/line_items.yml
+one:
+  product: two
+  cart: one
+two:
+  product: two
+  cart: two
+```
+
+我们会在后续章节中学习关于 model 之间关系的更多知识，在章节 *Specifying Relationships in Models, on page 328*。
+
+
+
+# 迭代 D3：添加一个按钮
+
+既然做完了，是时候为每一个产品添加一个*添加到购物车*按钮。
+
+
+我们不需要创建一个新的 controller 甚至不需要创建一个新的 action。看看模板生成的 action，发现有 *index()*，*show()*，*new()*，*eidt()*，*create()*，*update()*，*destroy()*。和操作匹配的是 *create()*（*new()*似乎也行，但它用来接受表单数据供 *create* action 使用）。
+
+
+一旦做出决定，接下来就按照计划进行。我们创建了什么？显然不是 Cart 或者 Product。我们创建的是 LineItem。看看*app/controllers/line_items_controller.rb*文件中的*create()*方法相关的注释，将会看见（选择*create()*方法）使用的URL和HTTP请求方法（POST）。
+
+
+*create()* 甚至会建议使用合适的 UI 控制。我们之前添加链接使用的是 *link_to*，但它默认使用的是 HTTP GET 方法。我们想使用 POST，所以我们将添加按钮， 这意味着我们要使用 *button_to()* 方法。
+
+我们通过特定的 URL 把按钮和 line item 关联起来，我们再次通过 Rails 简单地向 controller 名字后添加 _path 处理这个。在本例中，我们使用 line_items_path。
+
+
+尽管如此，还有一个问题是， *line_items_path* 方法如何知晓何种商品将会加入我们的购物车？ 我们需要根据点击的点击的按钮将 Product 的 ID 传入。所有需要我们做的：在调用 line_item() 方法， 将 :product_id 选项传入， 甚至可以传入 product 实例-- Rails 在类似场景下，会自动从实例中提炼 ID 。
+
+
+所有在 *index.html.erb* 文件中处理的，需要加的代码只有一行， 类似这样。
+
+```erb
+# rails6/depot_f/app/views/store/index.html.erb
+<% if notice %>
+  <aside id="notice"><%= notice %></aside>
+<% end %>
+<h1>Your Pragmatic Catalog</h1>
+<ul class="catalog">
+  <% cache @products do %>
+    <% @products.each do |product| %>
+      <% cache product do %>
+        <li>
+          <%= image_tag(product.image_url) %>
+          <h2><%= product.title %></h2>
+          <p>
+            <%= sanitize(product.description) %>
+          </p>
+          <div class="price">
+            <%= number_to_currency(product.price) %>
+            <%= button_to 'Add to Cart', line_items_path(product_id: product) %> ➤
+          </div>
+        </li>
+      <% end %>
+    <% end %>
+  <% end %>
+</ul>
+```
+
+我们也需要处理两个格式化问题。 *button_to* 创建了 HTML 标签 `<form>` , 且 `form` 包含了一个 HTML 标签 `<div>` 。两个都是出现在下一行的正常的块级元素。我们想要把他放在价格的旁边。我们处理这个的同时，我们想要按钮更好看、更大一点--没有什么比多汁的大按钮更能吸引用户点击它了。我们在 *store.scss* 文件中处理它们两个。
+
+```scss
+// rails6/depot_f/app/assets/stylesheets/store.scss
+{
+  .price {
+    font-size: 1.414em;
+  }
+  form, div {
+    display: inline;
+  }
+  input[type="submit"] {
+    background-color: #282;
+    border-radius: 0.354em;
+    border: solid thin #141;
+    color: white;
+    font-size: 1em;
+    padding: 0.354em 1em;
+  }
+  input[type="submit"]:hover {
+    background-color: #141;
+  }
+}
+```
+
+现在我们的 `index` 页面下截图所示。在点击按钮之前， 我们需要在 `line items controller` 中修改 *create* 方法：期望 `product ID` 作为表单参数。从这开始，我们明白了在模型中 `ID` 是多么的重要。 Rails 通过 `ID` 识别 `model` 对象（及相关的数据库中的一条数据）。向 *create* 方法传入 `ID` ， 标识出唯一需要添加的 `product`。
+
+![catalog list](./images/9/9-1.png)
+
+为什么是 *create* 方法？ 一个链接默认的 HTTP 方法是 GET ；一个按钮对应的是 POST。 Rails 用约定决定调用哪个方法。参考 ` app/controllers/line_items_controller.rb` 文件中的注释查看其他的约定。我们将在 Depot 应用中广泛应用这些约定。
+
+
+现在让我们修改 LineItemsController 来找到当前 session （如果不存在，新创建一个）的购物车， 并向购物车中添加选中的 product ，并且展示购物车包含的内容。
+
+
+我们用在 Iteration D1 中实现的 CurrentCart concern 找到在 session 中的购物车。
+
+```ruby
+class LineItemsController < ApplicationController
+  include CurrentCart
+  before_action :set_cart, only: [:create]
+  before_action :set_line_item, only: [:show, :edit, :update, :destroy]
+
+  # GET /line_items
+  #...
+end
+```
+
+我们 include CurrentCart 模块，并声明在 *create* 之前的
 
 ## 我们刚刚做了什么
 
