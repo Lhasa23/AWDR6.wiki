@@ -357,7 +357,7 @@ depot> bin/rails test test/controllers/line_items_controller_test.rb
 - 我们创建 carts 和 line items 关联关系，line items 和 products 的关联关系，并且可以通过关联关系相互调用。
 - 我们创建一个按钮，可以将商品记录在 cart 中，同时创建一条新的 line item 记录。
 
-## 自习天地
+### 自习天地
 
 下面是一些你可以自己做的工作：
 
