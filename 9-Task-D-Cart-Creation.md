@@ -273,7 +273,7 @@ end
 
 我们使用 `params` 从请求中获取 `:product_id`。`params` 对象在 Rails 中非常重要。它包含了所有来自浏览器的请求参数。我们将其存储在局部变量中，是因为它不需要在 `view` 中使用。
 
-接下来，我们将找到的 `product` 传给 `@cart_line_items.build`。这将会在 `@cart` 和 `product` 之间建立新的 `line item` 关系。你可以在任意一方建立关系，Rails 负责在双方建立联系。
+接下来，我们将找到的 `product` 传给 `@cart.line_items.build`。这将会在 `@cart` 和 `product` 之间建立新的 `line item` 关系。你可以在任意一方建立关系，Rails 负责在双方建立联系。
 
 我们在名叫 `@line_item` 实例变量中保存 `line item`。
 
