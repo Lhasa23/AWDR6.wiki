@@ -199,3 +199,147 @@ end
 很高兴我们开发的购物车初具雏形，接着可以向客户展示这一阶段的工作成果。她十分开心，购物网站已经具备了基本的功能。不过她也提出了一些疑问，她阅读了一些电子商务网站披露的文章，讲述了通过浏览器地址中包含的敏感参数会造成安全问题。她注意到访问购物车列表的地址 `carts/nnn` 中的 `nnn` 正是购物车的 ID。当她恶意修改 `nnn` 的值时网站会显示错误的界面。
 
 这让我们显得十分不专业，所以我们下个迭代的目标是使应用更具弹性，能够顺畅处理一般异常情况。
+
+
+## 迭代 E2 错误处理
+
+在下面的截图中，明显地可以看见我们的应用在  cart controller 67行报错了。你的错误行号可能不一样，因为和书相关的源代码文件都被格式化过。如果你去找对应的行，你会找到如下代码：
+
+```ruby
+@cart = Cart.find(params[:id])
+```
+
+todo: 图片
+
+如果没有找到 cart ，Active Record 会抛出一个需要我们处理 `RecordNotFound` 错误。问题是怎么出现的呢？
+
+
+我们在静默它，忽略了它。从安全的角度来说，这可能是最好的办法，因为它没有向潜在的攻击者提供有用的信息。同时，它也意味着，如果我们的代码存在生成错误的 *cart IDs`* bug时，我们的应用会出现不响应外界请求，没有人知道发生错了。
+
+相反，当错误发生了，我们将采取两个措施。第一个措施，我们通过 Rails 提供的 logger 将日志写入内部的日志文件中去。第二个措施，我们将向我们的站点用户重新展示 *catalog* 页面，并给出简短提示信息（类似无效购物车的信息）, 以便他们能继续使用我们的站点。
+
+Rails 在处理错误和错误报告有非常便利的方式。 它定义了一个叫 *flash* 的结构， 一个 `Flash` 是一个篮子（类似 `Hash`）, 可以在执行请求时，将信息存入。*falsh* 的内容在被自动删除之前，下次请求时是可见的。通常，`flash` 用来收集错误信息。举个例子，当我们的 `show` 方案探测到传入的ID是非法的。它将错误信息存储在 *flash* 中，并重定向到 *index() action* 重新展示商品目录页面。*index action* 的视图能摘录出错误并展示在页面的顶部。 页面通过 `flash` 方法访问 *flash* 中的信息。
+
+为什么不能将错误信息存储在旧的实例变量中呢？记住，在我们的应用向浏览器发送重定向请求之后，浏览器发送一个新的请求到我们的应用。与此同时，我们收到了请求，我们的应用已经发生了变化；所有前一个请求的实例变量都被销毁了，*flash* 数据存储在 session 中，以确保两次请求都可以取到信息。
+
+基于 *flash* 数据的背景，我们创建了一个 `invalid_cart()` 方法来报告此问题。
+
+```ruby
+# app/controllers/carts_controller.rb
+
+class CartsController < ApplicationController
+  before_action :set_cart, only: [:show, :edit, :update, :destroy]
+  rescue_from ActiveRecord::RecordNotFound, with: :invalid_cart
+
+  # GET /carts
+  # ...
+  private
+  # ...
+  def invalid_cart
+    logger.error "Attempt to access invalid cart #{params[:id]}"
+    redirect_to store_index_url, notice: 'Invalid cart'
+  end
+end
+```
+`rescue_from` 捕获处理 `Cart.find()` 抛出的异常，在此过程中，我们做了以下工作：
+
+- 使用 Rails logger 记录错误，每一个 controller 都有一个 logger 属性。在这里，我记录 错误级别的日志。
+- 使用 `redirect_to` 方法重定向到商品目录页面，`:notice` 参数指定了存储在 *flash* 中的信息作为一个通知。 为什么在这里是重定向而不是展示商品目录页面？如果是重定向，用户浏览器会终止展示 store URL, 而不是 *http://.../cart/wibble*。这种方式暴露更少的程序。我们也会阻止用户点击刷新按钮，反复触发错误。
+
+有了这个代码，我们通过输入以下地址，就能重新运行客户有问题的查询。
+http://localhost:3000/carts/wibble
+
+我们不会在浏览里看见一堆错误了，相反，商品目录页面的错误信息展示在如下截图中。
+
+todo: 放入截图
+
+假如，我们看到了日志文件的尾部，我们看见我们的信息：
+
+```
+Started GET "/carts/wibble" for 127.0.0.1 at 2016-01-29 09:37:39 -0500
+Processing by CartsController#show as HTML
+  Parameters: {"id"=>"wibble"}
+  ^[[1m^[[35mCart Load (0.1ms)^[[0m SELECT "carts".* FROM "carts" WHERE
+"carts"."id" = ? LIMIT 1 [["id", "wibble"]]
+Attempt to access invalid cart wibble
+Redirected to http://localhost:3000/
+Completed 302 Found in 3ms (ActiveRecord: 0.4ms)
+```
+
+在 Unix 机器上，我们可能使用 tail 或者 less 查看日志文件。在 Windows 上，你能用你最喜欢的编辑器，通常来说保持打开一个窗口来展示添加到文件中的新行是个好主意。 在 Unix 上，你可以是用 tail -f, 可以为 Windows 下载安装 tail 命令， 或者下载安装一个图形化的工具。还有一些 OS X 用户使用 Console.app 来跟踪日志文件，只需要在命令行中输入 `open development.log` 即可。
+
+这是互联网，我们不能只担心我们发布的 web 表单； 我们还要担心每一个可能的接口，因为恶意程序能隐藏在我们提供的HTML中，并且尝试提供额外的参数。非法购物车不是我们最大的问题，我们也想阻止访问其他人的购物车。
+
+通常，你的 controller 是你的第一道防线， 让我们继续从允许的参数列表中删除 cart_id：
+
+```ruby
+# app/controllers/line_items_controller.rb
+def line_item_params
+  params.require(:line_item).permit(:product_id)
+end
+```
+
+通过重新运行 controller tests，我们能看到这一点：
+
+```bash
+bin/rails test:controllers
+```
+
+没有测试失败，但是检查我们的 *log/test.log* 文件，揭示了挫败安全问题的企图：
+
+```
+LineItemsControllerTest: test_should_update_line_item
+-----------------------------------------------------
+(0.0ms) begin transaction
+LineItem Load (0.1ms) SELECT "line_items".* FROM
+"line_items" WHERE "line_items"."id" = ? LIMIT 1 [["id", 980190962]]
+Processing by LineItemsController#update as HTML
+Parameters: {"line_item"=>{"product_id"=>nil}, "id"=>"980190962"}
+LineItem Load (0.1ms) SELECT "line_items".* FROM
+"line_items" WHERE "line_items"."id" = ? LIMIT 1 [["id", "980190962"]]
+Unpermitted parameter: cart_id
+(0.0ms) SAVEPOINT active_record_1
+(0.1ms) RELEASE SAVEPOINT active_record_1
+Redirected to http://test.host/line_items/980190962
+Completed 302 Found in 2ms (ActiveRecord: 0.2ms)
+(0.0ms) rollback transaction
+```
+
+让我们清理一下测试用例，来消灭这个问题
+
+```ruby
+# test/controllers/line_items_controller_test.rb
+test "should update line_item" do
+  patch line_item_url(@line_item), ➤
+  params: { line_item: { product_id: @line_item.product_id } } ➤
+  assert_redirected_to line_item_url(@line_item)
+end
+```
+
+在这里，我们清空测试日志，重新运行测试
+
+```bash
+bin/rails log:clear LOGS=test
+bin/rails test:controllers
+```
+
+最后扫视一遍日志，没有发现这个问题了。
+
+定期检查日志，非常有用，日志中包含了很多有用的信息。
+
+在迭代的结束，我们打电话把客户请过来，告诉错误已经得到了在妥善的处理。她非常高兴，并继续体验其他其他功能。她注意到了，我们的新购物车（购物车为空的时候）展示存在一个小问题，没有办法清空购物车。我们将在下个迭代处理这个小改动，并且是在返回主页之前处理。
+
+
+
+## 我们刚刚做了什么
+
+
+### 自习天地
+
+
+
+
+
+
+
+
