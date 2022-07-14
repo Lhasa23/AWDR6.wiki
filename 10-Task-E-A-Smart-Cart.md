@@ -209,7 +209,7 @@ end
 @cart = Cart.find(params[:id])
 ```
 
-todo: 图片
+![error](images/10/10-3.png)
 
 如果没有找到 cart ，Active Record 会抛出一个需要我们处理 `RecordNotFound` 错误。问题是怎么出现的呢？
 
@@ -251,7 +251,7 @@ http://localhost:3000/carts/wibble
 
 我们不会在浏览里看见一堆错误了，相反，商品目录页面的错误信息展示在如下截图中。
 
-todo: 放入截图
+![invalid-cart](images/10/10-4.png)
 
 假如，我们看到了日志文件的尾部，我们看见我们的信息：
 
@@ -329,7 +329,218 @@ bin/rails test:controllers
 
 在迭代的结束，我们打电话把客户请过来，告诉错误已经得到了在妥善的处理。她非常高兴，并继续体验其他其他功能。她注意到了，我们的新购物车（购物车为空的时候）展示存在一个小问题，没有办法清空购物车。我们将在下个迭代处理这个小改动，并且是在返回主页之前处理。
 
+## 购物车开发的收尾工作
 
+目前我们已经知道还需要实现置空购物车的功能，接着需要给购物车添加链接，并修改 carts_controller 中 `destroy()` 方法以清空 session 中的购物车信息。
+
+> **David 面面观：路由方法的对比 product_path vs product_url**
+> 弄清 `product_url` 和 `product_path` 的使用时机其实并不复杂。
+>
+> 当你使用 `product_url` > 时你将获得含有访问协议和域名的完整路径，比如 `http://example.com/products/1`。一般在使用 `redirect_to` 时会使用 `product_url`，当进行重定向跳转时需要完整的路径（包含 HTTP 协议和域名）。如果你从一个域名跳转到另一个域名时也是同理，如 `product_url(domain: "exapmle2.com", product: product)`。
+>
+> 除上述情况外，使用 `product_path` 足矣。它只会生成 `/products/1` 的路径，其使用场景可以是链接，也可以是表单，比如 `link_to "My lovely product", product_path(product)`。
+>
+> 不过由于浏览器的兼容处理上述两种路由地址有时也可以互换，也就是说即使使用 `redirect_to product_path` 也可能正常运行，但有可能它的协议是无效的。关于链接你也可以修改为 `link_to product_url`，但返回的 HTML 可能会被杂乱的访问路径所干扰，所以这样做并不是一个好主意。
+
+接着在模板中添加 `button_to()` 方法：
+
+```erb
+<!-- app/views/carts/show.html.erb -->
+
+<% if notice %>
+  <aside id="notice"><%= notice %></aside>
+<% end %>
+
+<h2>Your Pragmatic Cart</h2>
+<ul>
+  <% @cart.line_items.each do |item| %>
+    <li><%= item.quantity %> &times; <%= item.product.title %></li>
+  <% end %>
+</ul>
+
+<%= button_to 'Empty cart', @cart, method: :delete,
+    data: { confirm: 'Are you sure?' } %>
+```
+
+在 controller 中需要修改 `destroy()` 方法，以保证用户已经删除购物车并在 session 中将购物车信息清空，接着再重定向到商店首页并显示提示信息。
+
+```ruby
+# app/controllers/carts_controller.rb
+
+def destroy
+  @cart.destroy if @cart.id == session[:cart_id]
+
+  session[:cart_id] = nil
+  respond_to do |format|
+    format.html { redirect_to store_index_url,
+      notice: 'Your cart is currently empty' }
+    format.json { head :no_content }
+  end
+end
+```
+
+接着是修改对应的测试：
+
+```ruby
+# test/controllers/carts_controller_test.rb
+
+test "should destroy cart" do
+  post line_items_url, params: { product_id: products(:ruby).id }
+  @cart = Cart.find(session[:cart_id])
+
+  assert_difference('Cart.count', -1) do
+    delete cart_url(@cart)
+  end
+  assert_redirected_to store_index_url
+end
+```
+
+现在可以在购物车上点击 Empty cart 按钮，接着将回到商店首页，并看见如下截图的展示信息。
+
+![store-index](images/10/10-5.png)
+
+然后再移除添加 line_item 时的 flash 信息：
+
+```ruby
+# app/controllers/line_items_controller.rb
+
+def create
+  product = Product.find(params[:product_id])
+  @line_item = @cart.add_product(product)
+  respond_to do |format|
+    if @line_item.save
+      format.html { redirect_to @line_item.cart }
+      format.json { render :show,
+        status: :created, location: @line_item }
+    else
+      format.html { render :new }
+      format.json { render json: @line_item.errors,
+        status: :unprocessable_entity }
+    end
+  end
+end
+```
+
+最后再装饰一下购物车的展示，因为基于 `<li>` 的布局样式不易修改，所以需要将其修改为更易应用样式美化的 table 布局。
+
+```erb
+<!-- app/views/carts/show.html.erb -->
+<article>
+  <% if notice %>
+    <aside id="notice"><%= notice %></aside>
+  <% end %>
+
+  <h2>Your Cart</h2>
+  <table>
+    <% @cart.line_items.each do |line_item| %>
+      <tr>
+        <td class="quantity"><%= line_item.quantity %></td>
+        <td><%= line_item.product.title %></td>
+        <td class="price"><%= number_to_currency(line_item.total_price) %></td>
+      </tr>
+    <% end %>
+    <tfoot>
+      <tr>
+        <th colspan="2">Total:</th>
+        <td class="price"><%= number_to_currency(@cart.total_price) %></td>
+      </tr>
+    </tfoot>
+  </table>
+  <%= button_to 'Empty cart', @cart,
+      method: :delete,
+      data: { confirm: 'Are you sure?' } %>
+</article>
+```
+
+要使用上述代码正常运行还需要补充两个方法，用于计算 line_item 的总价和整个购物车中物品的总价。我们先补充 line_items 中的方法：
+
+```ruby
+# app/models/line_item.rb
+
+def total_price
+  product.price * quantity
+end
+```
+
+接着用 `Array::sum()` 实现 `Cart` 中的总价计算：
+
+```ruby
+# app/models/cart.rb
+
+def total_price
+  line_items.to_a.sum { |item| item.total_price }
+end
+```
+
+最后购物车展示页面的样式修饰：
+
+```scss
+// Place all the styles related to the Carts controller here.
+// They will automatically be included in application.css.
+// You can use Sass (SCSS) here: https://sass-lang.com/
+.carts {
+  table {
+    border-collapse: collapse;
+  }
+  td {
+    padding: 0.5em;
+  }
+  td.quantity {
+    white-space: nowrap;
+  }
+  td.quantity::after {
+    content: " ×";
+  }
+  td.price {
+    font-weight: bold;
+    text-align: right;
+  }
+  tfoot {
+  th, th.price {
+    font-weight: bold;
+    padding-top: 1em;
+  }
+  th {
+    text-align: right;
+  }
+  th.price {
+    border-top: solid thin;
+  }
+  }
+  input[type="submit"] {
+    background-color: #881;
+    border-radius: 0.354em;
+    border: solid thin #441;
+    color: white;
+    font-size: 1em;
+    padding: 0.354em 1em;
+  }
+  input[type="submit"]:hover {
+    background-color: #992;
+  }
+}
+```
+
+展示的页面如下：
+
+![cart-show-page](images/10/10-6.png)
+
+最后再更新对应的单元测试：
+
+```ruby
+# test/controllers/line_items_controller_test.rb
+
+test "should create line_item" do
+  assert_difference('LineItem.count') do
+  post line_items_url, params: { product_id: products(:ruby).id }
+  end
+
+  follow_redirect!
+
+  assert_select 'h2', 'Your Cart'
+  assert_select 'td', "Programming Ruby 1.9"
+end
+```
 
 ## 我们刚刚做了什么
 
