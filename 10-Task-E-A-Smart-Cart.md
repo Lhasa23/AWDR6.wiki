@@ -8,7 +8,7 @@
 bin/rails generate migration add_quantity_to_line_items quantity:integer
 ```
 
-通过迁移文件的名称 Rails 将获知将向 line_items 表增加字段，命令行结尾的参数分别表示增加字段的字段名称和字段类型。AddXXXToTABLE 和 RemoveXXXFromTABLE 是 Rails 能够识别的迁移文件名称模式，不过名称中的 XXX 将被忽略，被增加或删除的字段名及字段类型在文件名后方书写。
+通过迁移文件的名称 Rails 将获知要向 line_items 表增加字段，命令行结尾的参数分别表示增加字段的字段名称和字段类型。AddXXXToTABLE 和 RemoveXXXFromTABLE 是 Rails 能够识别的迁移文件名称模式，不过名称中的 XXX 将被忽略，被增加或删除的字段名及字段类型在文件名后方书写。
 
 唯有一个关键信息无法通过命令行告知 Rails，这便是字段的默认值。通常情况下字段值默认都是 `null`，但这个需求中被添加至购物车的 line_item 数量至少是 1，所以在应用迁移前要编辑一番迁移文件：
 
@@ -55,13 +55,13 @@ def create
   respond_to do |format|
     if @line_item.save
       format.html { redirect_to @line_item.cart,
-      notice: 'Line item was successfully created.' }
+      	notice: 'Line item was successfully created.' }
       format.json { render :show,
-      status: :created, location: @line_item }
+        status: :created, location: @line_item }
     else
       format.html { render :new }
       format.json { render json: @line_item.errors,
-      status: :unprocessable_entity }
+      	status: :unprocessable_entity }
     end
   end
 end
@@ -69,8 +69,8 @@ end
 
 接着在展示页面中进行一些简单的修改，以展示刚新增的信息。
 
-```ruby
-# app/views/carts/show.html.erb
+```erb
+<!-- app/views/carts/show.html.erb -->
 
 <% if notice %>
   <aside id="notice"><%= notice %></aside>
@@ -102,12 +102,12 @@ def up
     sums = cart.line_items.group(:product_id).sum(:quantity)
     sums.each do |product_id, quantity|
       if quantity > 1
-      # remove individual items
-      cart.line_items.where(product_id: product_id).delete_all
-      # replace with a single item
-      item = cart.line_items.build(product_id: product_id)
-      item.quantity = quantity
-      item.save!
+      	# remove individual items
+      	cart.line_items.where(product_id: product_id).delete_all
+      	# replace with a single item
+      	item = cart.line_items.build(product_id: product_id)
+      	item.quantity = quantity
+      	item.save!
       end
     end
   end
@@ -117,7 +117,7 @@ end
 这段代码涉及大量知识，让我们逐步解析：
 
 - 首先遍历所有购物车
-- 接着计算购物车中每种 line_item 的数量（通过按 `product_id` 实现），最后查询的结果是一组 `product_id` 与数量的键值对。
+- 接着计算购物车中每种 line_item 的数量（通过按 `product_id` 分组实现），最后查询的结果是一组 `product_id` 与数量的键值对。 
 - 遍历上述查询结果
 - 在遍历时，当数量大于 1 时我们将对应购物车中的相应 line_item 删除，并创建一条符合当前数量的 line_item。
 
@@ -133,7 +133,7 @@ bin/rails db:migrate
 
 ![catalog list](images/10/10-1.png)
 
-现在还不是高兴的时候，因为迁移有个十分重要的概念，它必须能够回滚，所以我们还需要编写 `donw()` 方法。`down()` 首先要查看到数量大于 1 的 line_item，然后创建来自相同商品的 line_item 加入对应购物车，并将数量置为 1，最后删除之前查找到的 line_item。
+现在还不是高兴的时候，因为迁移有个十分重要的概念，它必须能够回滚，所以我们还需要编写 `down()` 方法。`down()` 首先要查看到数量大于 1 的 line_item，然后创建来自相同商品的 line_item 加入对应购物车，并将数量置为 1，最后删除之前查找到的 line_item。
 
 ```ruby
 # db/migrate/20190425000005_combine_items_in_cart.rb
@@ -161,7 +161,7 @@ end
 bin/rails db:rollback
 ```
 
-Rails 提供了一些 Rake 任务，其中有任务可以检查迁移的状态：
+Rails 提供了一些 Rake 任务，通过相应的命令可以检查迁移的状态：
 
 ```shell
 bin/rails db:migrate:status
@@ -182,13 +182,13 @@ down 20160407000005 Combine items in cart
 
 一旦我们将迁移文件移动回来并再次应用它，购物车相同的 line_item 又将合并并显示相应的数量。
 
-在我们修改业务逻辑的同时对应的单元测试也需要修改。需要注意的是，用户在页面上看见的是 unicode 字符 `×`，而不是 `&times;` 字符串。如果你无法在自己的操作系统或键盘上敲出对应字符，可以在测试在用 `\u00D7` 替代（unicode 代码需要用双引号包含，这样在 Ruby 中才会被转义）。
+在我们修改业务逻辑的同时对应的单元测试也需要修改。需要注意的是，用户在页面上看见的是 unicode 字符 `×`，而不是 `&times;` 字符串。如果你无法在自己的操作系统或键盘上敲出对应字符，可以在测试中用 `\u00D7` 替代（unicode 代码需要用双引号包含，这样在 Ruby 中才会被转义）。
 
 ```ruby
 # test/controllers/line_items_controller_test.rb
 test "should create line_item" do
   assert_difference('LineItem.count') do
-  post line_items_url, params: { product_id: products(:ruby).id }
+    post line_items_url, params: { product_id: products(:ruby).id }
   end
   follow_redirect!
   assert_select 'h2', 'Your Pragmatic Cart'
@@ -196,14 +196,13 @@ test "should create line_item" do
 end
 ```
 
-很高兴我们开发的购物车初具雏形，接着可以向客户展示这一阶段的工作成果。她十分开心，购物网站已经具备了基本的功能。不过她也提出了一些疑问，她阅读了一些电子商务网站披露的文章，讲述了通过浏览器地址中包含的敏感参数会造成安全问题。她注意到访问购物车列表的地址 `carts/nnn` 中的 `nnn` 正是购物车的 ID。当她恶意修改 `nnn` 的值时网站会显示错误的界面。
+很高兴我们开发的购物车初具雏形，接着可以向客户展示这一阶段的工作成果。她十分开心，购物网站已经具备了基本的功能。不过她也提出了一些疑问，她阅读了一些电子商务网站披露的文章，讲述了通过浏览器地址中包含的敏感参数会造成安全问题。她注意到访问购物车列表的地址 `carts/nnn` 中的 `nnn` 正是购物车的 ID。当她修改 `nnn` 的值时网站会显示错误的界面。
 
 这让我们显得十分不专业，所以我们下个迭代的目标是使应用更具弹性，能够顺畅处理一般异常情况。
 
-
 ## 迭代 E2 错误处理
 
-在下面的截图中，明显地可以看见我们的应用在  cart controller 67行报错了。你的错误行号可能不一样，因为和书相关的源代码文件都被格式化过。如果你去找对应的行，你会找到如下代码：
+在下面的截图中，明显地可以看见我们的应用在 cart controller 67 行报错了。你的错误行号可能不一样，因为和书相关的源代码文件都被格式化过。如果你去找对应的行，你会找到如下代码：
 
 ```ruby
 @cart = Cart.find(params[:id])
@@ -211,14 +210,13 @@ end
 
 ![error](images/10/10-3.png)
 
-如果没有找到 cart ，Active Record 会抛出一个需要我们处理 `RecordNotFound` 错误。问题是怎么出现的呢？
+如果没有找到 cart，Active Record 会抛出一个需要我们处理的 `RecordNotFound` 错误。问题是怎么出现的呢？
 
-
-我们在静默它，忽略了它。从安全的角度来说，这可能是最好的办法，因为它没有向潜在的攻击者提供有用的信息。同时，它也意味着，如果我们的代码存在生成错误的 *cart IDs`* bug时，我们的应用会出现不响应外界请求，没有人知道发生错了。
+我们在静默它，忽略了它。从安全的角度来说，这可能是最好的办法，因为它没有向潜在的攻击者提供有用的信息。同时，它也意味着，如果我们的代码存在生成错误的 *cart IDs* bug 时，我们的应用会出现不响应外界请求的情况，没有人知道发生了错误。
 
 相反，当错误发生了，我们将采取两个措施。第一个措施，我们通过 Rails 提供的 logger 将日志写入内部的日志文件中去。第二个措施，我们将向我们的站点用户重新展示 *catalog* 页面，并给出简短提示信息（类似无效购物车的信息）, 以便他们能继续使用我们的站点。
 
-Rails 在处理错误和错误报告有非常便利的方式。 它定义了一个叫 *flash* 的结构， 一个 `Flash` 是一个篮子（类似 `Hash`）, 可以在执行请求时，将信息存入。*falsh* 的内容在被自动删除之前，下次请求时是可见的。通常，`flash` 用来收集错误信息。举个例子，当我们的 `show` 方案探测到传入的ID是非法的。它将错误信息存储在 *flash* 中，并重定向到 *index() action* 重新展示商品目录页面。*index action* 的视图能摘录出错误并展示在页面的顶部。 页面通过 `flash` 方法访问 *flash* 中的信息。
+Rails 在处理错误和错误报告有非常便利的方式。它定义了一个叫 *flash* 的结构，一个 `Flash` 是一个篮子（类似 `Hash`），可以在执行请求时，将信息存入。*falsh* 在下次请求后其内容会被自动删除。通常，`flash` 用来收集错误信息。举个例子，当我们的 `show` action 探测到传入的 ID 是非法的。它将错误信息存储在 *flash* 中，并重定向到 `index()` action 重新展示商品目录页面。`index` action 的视图能摘录出错误并展示在页面的顶部。 页面通过 `flash` 方法访问 *flash* 中的信息。
 
 为什么不能将错误信息存储在旧的实例变量中呢？记住，在我们的应用向浏览器发送重定向请求之后，浏览器发送一个新的请求到我们的应用。与此同时，我们收到了请求，我们的应用已经发生了变化；所有前一个请求的实例变量都被销毁了，*flash* 数据存储在 session 中，以确保两次请求都可以取到信息。
 
@@ -241,15 +239,16 @@ class CartsController < ApplicationController
   end
 end
 ```
+
 `rescue_from` 捕获处理 `Cart.find()` 抛出的异常，在此过程中，我们做了以下工作：
 
-- 使用 Rails logger 记录错误，每一个 controller 都有一个 logger 属性。在这里，我记录 错误级别的日志。
-- 使用 `redirect_to` 方法重定向到商品目录页面，`:notice` 参数指定了存储在 *flash* 中的信息作为一个通知。 为什么在这里是重定向而不是展示商品目录页面？如果是重定向，用户浏览器会终止展示 store URL, 而不是 *http://.../cart/wibble*。这种方式暴露更少的程序。我们也会阻止用户点击刷新按钮，反复触发错误。
+- 使用 Rails logger 记录错误，每一个 controller 都有一个 logger 属性。在这里，我们记录 error 级别的错误日志。
+- 使用 `redirect_to` 方法重定向到商品目录页面，`:notice` 参数指定了存储在 *flash* 中的信息作为一个通知。 为什么在这里是重定向而不是展示商品目录页面？如果是重定向，用户浏览器最终会展示 store URL, 而不是 *http://.../cart/wibble*。这种方式暴露更少信息。我们也会阻止用户点击刷新按钮，反复触发错误。
 
 有了这个代码，我们通过输入以下地址，就能重新运行客户有问题的查询。
 http://localhost:3000/carts/wibble
 
-我们不会在浏览里看见一堆错误了，相反，商品目录页面的错误信息展示在如下截图中。
+我们不会在浏览器里看见一堆错误了，相反，商品目录页面的错误信息展示在如下截图中。
 
 ![invalid-cart](images/10/10-4.png)
 
@@ -310,8 +309,8 @@ Completed 302 Found in 2ms (ActiveRecord: 0.2ms)
 ```ruby
 # test/controllers/line_items_controller_test.rb
 test "should update line_item" do
-  patch line_item_url(@line_item), ➤
-  params: { line_item: { product_id: @line_item.product_id } } ➤
+  patch line_item_url(@line_item), 
+  params: { line_item: { product_id: @line_item.product_id } } 
   assert_redirected_to line_item_url(@line_item)
 end
 ```
@@ -327,20 +326,20 @@ bin/rails test:controllers
 
 定期检查日志，非常有用，日志中包含了很多有用的信息。
 
-在迭代的结束，我们打电话把客户请过来，告诉错误已经得到了在妥善的处理。她非常高兴，并继续体验其他其他功能。她注意到了，我们的新购物车（购物车为空的时候）展示存在一个小问题，没有办法清空购物车。我们将在下个迭代处理这个小改动，并且是在返回主页之前处理。
+在迭代的结束，我们打电话把客户请过来，告诉错误已经得到了在妥善的处理。她非常高兴，并继续体验其他功能。她注意到了，我们的新购物车（购物车为空的时候）展示存在一个小问题，没有办法清空购物车。我们将在下个迭代处理这个小改动，并且是在返回主页之前处理。
 
-## 购物车开发的收尾工作
+## 迭代 E3：购物车开发的收尾工作
 
 目前我们已经知道还需要实现置空购物车的功能，接着需要给购物车添加链接，并修改 carts_controller 中 `destroy()` 方法以清空 session 中的购物车信息。
 
 > **David 面面观：路由方法的对比 product_path vs product_url**
 > 弄清 `product_url` 和 `product_path` 的使用时机其实并不复杂。
 >
-> 当你使用 `product_url` > 时你将获得含有访问协议和域名的完整路径，比如 `http://example.com/products/1`。一般在使用 `redirect_to` 时会使用 `product_url`，当进行重定向跳转时需要完整的路径（包含 HTTP 协议和域名）。如果你从一个域名跳转到另一个域名时也是同理，如 `product_url(domain: "exapmle2.com", product: product)`。
+> 当你使用 `product_url` 时你将获得含有访问协议和域名的完整路径，比如 `http://example.com/products/1`。一般在使用 `redirect_to` 时会使用 `product_url`，当进行重定向跳转时需要完整的路径（包含 HTTP 协议和域名）。如果你从一个域名跳转到另一个域名时也是同理，如 `product_url(domain: "exapmle2.com", product: product)`。
 >
 > 除上述情况外，使用 `product_path` 足矣。它只会生成 `/products/1` 的路径，其使用场景可以是链接，也可以是表单，比如 `link_to "My lovely product", product_path(product)`。
 >
-> 不过由于浏览器的兼容处理上述两种路由地址有时也可以互换，也就是说即使使用 `redirect_to product_path` 也可能正常运行，但有可能它的协议是无效的。关于链接你也可以修改为 `link_to product_url`，但返回的 HTML 可能会被杂乱的访问路径所干扰，所以这样做并不是一个好主意。
+> 不过由于浏览器的兼容处理，上述两种路由地址有时也可以互换，也就是说即使使用 `redirect_to product_path` 也可能正常运行，但有可能它的协议是无效的。关于链接你也可以修改为 `link_to product_url`，但返回的 HTML 可能会被杂乱的访问路径所干扰，所以这样做并不是一个好主意。
 
 接着在模板中添加 `button_to()` 方法：
 
@@ -532,7 +531,7 @@ end
 
 test "should create line_item" do
   assert_difference('LineItem.count') do
-  post line_items_url, params: { product_id: products(:ruby).id }
+    post line_items_url, params: { product_id: products(:ruby).id }
   end
 
   follow_redirect!
@@ -543,6 +542,7 @@ end
 ```
 
 ## 我们刚刚做了什么
+
 我们的购物车现在是客户所喜欢的，本迭代我们做了以下工作：
 - 向存在的表格中添加一个字段，字段有默认值
 - 迁移已有数据到新格式下的表中
@@ -552,20 +552,14 @@ end
 - 删除数据
 - 使用 CSS 美化被渲染的表格
 
-但是，就跟我们想的那样, 沉浸在公里，我们的客户带着一份杂志周刊，里面有一篇关于 AJAX 风格的浏览器窗口的文章，窗口里内容可以动态更新。Emmm，我们明天来看这个。
+但是，就跟我们想的那样, 沉浸在工作中，我们的客户带着一份杂志周刊，里面有一篇关于 AJAX 风格的浏览器窗口的文章，窗口里内容可以动态更新。Emmm，我们明天来看这个。
 
 ### 自习天地
+
 这里有些自己能尝试的东西：
-- 新建一个迁移，将产品价格拷贝到 line item，并改变 Cart 模型中 `add_prodcuct` 方法来捕获价格，无论何时新建了一条 line item
-- 编写测试用例，包含添加两个不同商品，同一个商品添加重复添加。断言每一个实例购物车中有多少商品，记住你会修改 fixture 通过 name 来引用 products 和 carts--例如: product: ruby
+- 新建一个迁移，将产品价格拷贝到 line item，无论何时新建了一条 line item，并改变 Cart 模型中 `add_prodcuct` 方法来捕获价格
+- 编写测试用例，包含添加两个不同商品，同一个商品重复添加。断言每一个实例购物车中有多少商品，记住你会修改 fixture 通过 name 来引用 products 和 carts--例如: product: ruby
 - 检查其他地方的 products 和 line items 是否有用户友好的错误提示
-- 在购物车中增加删除 line items 的能力，这使得没一行都会有一个按钮，并且按钮需要链接到 *LineItemsController* 中的 `destroy` 方法
-- 我们在 *LineItemsController* 中组件访问其他用户的购物车，但你仍然可以通过 类似于 *http://localhosthost/carts/3* URL 直接访问， 看看你能否阻止访问session中自己购车之外的任何购物车
-
-
-
-
-
-
-
+- 在购物车中增加删除 line items 的能力，这使得每一行都会有一个按钮，并且按钮需要链接到 *LineItemsController* 中的 `destroy` 方法
+- 我们在 *LineItemsController* 中组件访问其他用户的购物车，但你仍然可以通过类似于 *http://localhosthost/carts/3* URL 直接访问，看看你能否阻止访问 session 中自己购车之外的任何购物车
 
