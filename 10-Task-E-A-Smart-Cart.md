@@ -32,7 +32,7 @@ bin/rails db:migrate
 ```ruby
 # app/models/cart.rb
 def add_product(product)
-  current_item = line_item.find_by(product_id: product.id)
+  current_item = line_items.find_by(product_id: product.id)
   if current_item
     current_item.quantity += 1
   else
