@@ -4,7 +4,78 @@
 
 ### 局部模板
 
-编程语言提供了定义函数的功能。
+编程语言提供了定义函数的功能。一个函数是一块被命名的代码：通过名字触发调用，相应的代码就会被执行。当然，可以给函数传递参数，这就使同一个函数能在许多不同的环境下使用。
+
+Rails 的局部模板可以看做是 views 的一个函数。一个局部模板是在一个单独文件中的简单的 view 代码块。你可以在其他模板或者从一个 controller 中触发（即 `render`）一个局部模板，触发后返回正确的渲染结果。局部模板也如函数一样可以传递参数，所以同样的模板可以渲染出不同的结果。
+
+在本次迭代中将会使用两次局部模板。第一次用于购物车展示，代码如下：
+
+```erb
+<%# app/views/carts/show.html.erb %>
+<article>
+    <% if notice %>
+        <aside id="notice"><%= notice %></aside>
+    <% end %>
+    <h2>Your Cart</h2>
+    <table>
+        <% @cart.line_items.each do |line_item| %>
+            <tr>
+                <td class="quantity"><%= line_item.quantity %></td>
+                <td><%= line_item.product.title %></td>
+                <td class="price"><%= number_to_currency(line_item.total_price) %></td>
+            </tr>
+        <% end %>
+        <tfoot>
+            <tr>
+                <th colspan="2">Total:</th>
+                <td class="price"><%= number_to_currency(@cart.total_price) %></td>
+            </tr>
+        </tfoot>
+    </table>
+    <%= button_to 'Empty cart', @cart, method: :delete, data: { confirm: 'Are you sure?' } %>
+</article>
+```
+
+这里创建了一个表格，表格的每一行都是购物车中一个 line item。每当你完成了一个循环，都应该停下来问问自己，是不是在一个模板中加入了太多的逻辑？这意味着我们可以用局部模板把循环抽象出来（而且后面将会看到，这一操作也为 Ajax 奠定了基础）。通过给特定函数传递一个参数集合来渲染条件模板，这个函数可以针对集合中的每一项数据，自动的触发局部模板的渲染。接下来利用这一特性重写购物车 view：
+
+```erb
+<%# app/views/carts/show.html.erb %>
+<article>
+    <% if notice %>
+        <aside id="notice"><%= notice %></aside>
+    <% end %>
+    <h2>Your Cart</h2>
+    <table>
+        <%= render(@cart.line_items) %>
+        <tfoot>
+            <tr>
+                <th colspan="2">Total:</th>
+                <td class="price"><%= number_to_currency(@cart.total_price) %></td>
+            </tr>
+        </tfoot>
+    </table>
+    <%= button_to 'Empty cart', @cart, method: :delete, data: { confirm: 'Are you sure?' } %>
+</article>
+```
+
+这样看起来就很简单。`render()` 函数会循环任何一个传参给它的集合。局部模板放在另一个模板文件中（默认情况下被渲染对象在相同文件夹下，以表名作为模板名）。而且局部模板的名字与常规模板的名字不同，Rails 会自动在局部模板的文件名前缀加一个 *下划线*。这意味着我们需要给自己的局部模板起名叫 **_line_item.html.erb** 然后把它放在 **app/views/line_items** 路径下：
+
+```erb
+<%# app/views/line_items/_line_item.html.erb %>
+<tr>
+    <td class="quantity"><%= line_item.quantity %></td>
+    <td><%= line_item.product.title %></td>
+    <td class="price"><%= number_to_currency(line_item.total_price) %></td>
+</tr>
+```
+
+这里发生了一些微小的变化。在局部模板中，我们使用与模板名相同的变量名作为循环体对象。在本例中，局部模板名叫 **line_item**，因此在模板中使用的变量被取名为 `line_item`。
+
+现在我们已经整理好了购物车展示，但是还没有把它移动到侧边栏内。为了做到这一点，我们再去看一下布局文件。我们已经有了一个可以展示 cart 的局部模板，那就可以把它渲染进侧边栏：
+
+`render("cart")`
+
+
 
 ### 修改交互
 
