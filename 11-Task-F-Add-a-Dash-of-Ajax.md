@@ -91,15 +91,122 @@ Rails 的局部模板可以看做是 views 的一个函数。一个局部模板�
 
 `render("cart")`
 
+但是局部模板要去哪寻找 cart 对象呢？一种方法是让它作出假设。在布局中，我们能访问 cart controller 设置的 `@cart` 实例变量。所以在布局中调用局部模板的时候是可以工作的。但这像是调用一个函数然后传递一个全局变量作为参数。这种方式可以正常运行，但代码并不美观，而且增加了耦合度（耦合度高会导致你的程序难以维护）。
 
+如今我们对每一项 line item 都有一个局部模板，那我们也这样把 cart 拆开。首先我们创建 **_cart.html.erb** 的局部模板。这个模板基于 **carts/show.html.erb** 创建，但是变量使用 `cart` 替换原本的 `@cart`（注意一个局部模板是可以调用另一个局部模板的）。
+
+```erb
+<%# app/views/carts/_cart.html.erb %>
+<article>
+    <% if notice %>
+        <aside id="notice"><%= notice %></aside>
+    <% end %>
+    <h2>Your Cart</h2>
+    <table>
+        <%= render(cart.line_items) %>
+        <tfoot>
+            <tr>
+                <th colspan="2">Total:</th>
+                <td class="price"><%= number_to_currency(cart.total_price) %></td>
+            </tr>
+        </tfoot>
+    </table>
+    <%= button_to 'Empty cart', cart, method: :delete, data: { confirm: 'Are you sure?' } %>
+</article>
+```
+
+Rails 有一个 *不要重复你自己（DRY）* 的约定。但是我们刚刚做了重复。两个几乎一样的文件，似乎没有很大的问题——但是如果出现两套逻辑，一套负责调用 Ajax 而另一套逻辑将 JavaScript 无效化，这样就会带来问题。
+
+让我们避免所有类似的问题，就用新的局部模板的渲染替换原始模板中相应的部分：
+
+```erb
+<%# app/views/carts/show.html.erb %>
+<%= @cart %>
+```
+
+现在我们可以去修改应用布局了，新的侧边栏布局代码如下：
+
+```erb
+<%# app/views/layouts/application.html.erb %>
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Pragprog Books Online Store</title>
+        <%= csrf_meta_tags %>
+        <%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
+        <%= javascript_pack_tag 'application', 'data-turbolinks-track': 'reload' %>
+    </head>
+    <body>
+        <header class="main">
+            <%= image_tag 'logo.svg', alt: 'The Pragmatic Bookshelf' %>
+            <h1><%= @page_title %></h1>
+        </header>
+        <section class="content">
+            <nav class="side_nav">
+                <div id="cart" class="carts">
+                    <%= render @cart %>
+                </div>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/questions">Questions</a></li>
+                    <li><a href="/news">News</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                </ul>
+            </nav>
+            <main class='<%= controller.controller_name %>'>
+                <%= yield %>
+            </main>
+        </section>
+    </body>
+</html>
+```
+
+注意我们已经给局部模板的 `<article>` 元素包裹了一个 CSS 类 `carts`。这一举动会直接应用我们在 **迭代 E3：完成购物车** 中给定的样式。
+
+下一步，我们必须对 store controller 做出一些改变。我们在访问 store 的 `index` action 时触发布局，这个 action 目前没有设置 `@cart`。快速改一下：
+
+```ruby
+# app/controllers/store_controller.rb
+class StoreController < ApplicationController
+    include CurrentCart
+    before_action :set_cart
+    def index
+        @products = Product.order(:title)
+    end
+end
+```
+
+侧边栏中展示的 cart 的数据是公有，任何页面都会展示它们，但这并不意味着页面表现与这些内容放在哪里无关。事实上，绿底黑字是难以阅读的，因此让我们加入一些规则让侧边栏中的表格更容易阅读：
+
+```scss
+// app/assets/stylesheets/application.scss
+#cart {
+    article {
+        h2 {
+          margin-top: 0;
+        }
+        background: white;
+        border-radius: 0.5em;
+        margin: 1em;
+        padding: 1.414em;
+        @media (min-width: 30em) {
+          margin: 0; // desktop doesn't need this margin
+        }
+    }
+}
+```
+
+当你添加一些东西到购物车后，你的侧边栏目录的展示应该如下图：
+
+![index-page](images/11/11-1.png)
+
+我们可以期待 Webby 奖提名了。
 
 ### 修改交互
 
 现在购物车已经被我们称至侧边栏，但 Add to Cart 按钮点击后交互也需要变化。按当前的情况分析，当添加商品至购物车时，与跳转到独立页面显示购物车内容相比，刷新当前页面肯定是更好的选择。
 
 这次修改十分简单，只需要在 `create` action 结束时重定向至应用首页即可。
-
-![index-page](images/11/11-1.png)
 
 ```ruby
 # app/controllers/line_items_controller.rb
