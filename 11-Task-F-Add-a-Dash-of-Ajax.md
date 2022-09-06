@@ -6,17 +6,17 @@
 这个单调乏味的过程将会启动刷新，这是到目前为止我们的 Depot 应用的工作方式。
 
 事实证明，浏览器不是真的那样傻。（谁知道呢？）它能运行代码，所有的现代浏览器都能运行 Javascript 脚本。事实证明，运行在浏览器中的 Javascript 可以在幕后与服务器上的程序交互，更新用户看到的结果。Jesse James Garrett 将这
-种风格的交互命名为 AJAX （它曾表示  Asynchronous JavaScript and XML， 但现在仅仅意味着浏览器不那么糟糕）。
+种风格的交互命名为 Ajax （它曾表示  Asynchronous JavaScript and XML， 但现在仅仅意味着浏览器不那么糟糕）。
 
-浏览器通过 Javascript 比与 server 交互做到更多的事情，我们将在迭代 H1 中了解更多。在我们的应用中，简单地、少量地添加 AJAX 到交互去中，就可以为用户做很多工作。而且我们用少量的代码就可以做到。
+浏览器通过 Javascript 与只跟服务器交互相比能做到更多的事。，我们将在迭代 H1 中了解更多。在我们的应用中，简单地、少量地添加 Ajax 到交互去中，就可以为用户做很多工作。而且我们用少量的代码就可以做到。
 
-因为，让我们 AJAX 化我们的应用。而不是有一个单独的购物车页面，让我们把当前购物车展示在侧边栏中。然后用 AJAX 更新侧边栏中的购物车，而不是重新展示整个页面。
+因为，如果为应用引入 Ajax 技术，我们便可以将购物车展示在侧边栏，不再需要使用单独页面展示，此时通过 Ajax 技术可以只刷新侧边栏的购物车，而不需要刷新整个页面。
 
-无论何时使用 AJAX，从不使用 AJAX 版本的应用，到逐步使用 AJAX 的特性的应用，是个好的开始。对于新手，让我们将 购物车从它自己的页面移动到侧边栏中。
+无论何时使用 Ajax，从不使用 Ajax 版本的应用，到逐步使用 Ajax 的特性的应用，是个好的开始。对于新手，让我们将购物车从它自己的页面移动到侧边栏中。
 
 ## 迭代 F1： 移动购物车
 
-我们的购物车通过 `CartController` 中的 `show` action 渲染到了相应的 *html.erb* 模板中。现在我们希望把购物车渲染到侧边栏中。这意味着它没有自己的页面，它将作为布局的一部分展示给所有页面。你可以使用 *局部模板* 达到这样的效果。
+我们的购物车通过 `CartsController` 中的 `show` action 渲染到了相应的 *html.erb* 模板中。现在我们希望把购物车渲染到侧边栏中。这意味着它没有自己的页面，它将作为布局的一部分展示给所有页面。你可以使用 *局部模板* 达到这样的效果。
 
 ### 局部模板
 
@@ -29,89 +29,89 @@ Rails 的局部模板可以看做是 views 的一个函数。一个局部模板�
 ```erb
 <%# app/views/carts/show.html.erb %>
 <article>
-    <% if notice %>
-        <aside id="notice"><%= notice %></aside>
-    <% end %>
-    <h2>Your Cart</h2>
-    <table>
-        <% @cart.line_items.each do |line_item| %>
-            <tr>
-                <td class="quantity"><%= line_item.quantity %></td>
-                <td><%= line_item.product.title %></td>
-                <td class="price"><%= number_to_currency(line_item.total_price) %></td>
-            </tr>
-        <% end %>
-        <tfoot>
-            <tr>
-                <th colspan="2">Total:</th>
-                <td class="price"><%= number_to_currency(@cart.total_price) %></td>
-            </tr>
-        </tfoot>
-    </table>
-    <%= button_to 'Empty cart', @cart, method: :delete, data: { confirm: 'Are you sure?' } %>
+  <% if notice %>
+    <aside id="notice"><%= notice %></aside>
+  <% end %>
+  <h2>Your Cart</h2>
+  <table>
+    <% @cart.line_items.each do |line_item| %>
+      <tr>
+        <td class="quantity"><%= line_item.quantity %></td>
+        <td><%= line_item.product.title %></td>
+        <td class="price"><%= number_to_currency(line_item.total_price) %></td>
+      </tr>
+      <% end %>
+      <tfoot>
+        <tr>
+          <th colspan="2">Total:</th>
+          <td class="price"><%= number_to_currency(@cart.total_price) %></td>
+        </tr>
+      </tfoot>
+  </table>
+  <%= button_to 'Empty cart', @cart, method: :delete, data: { confirm: 'Are you sure?' } %>
 </article>
 ```
 
-这里创建了一个表格，表格的每一行都是购物车中一个 line item。每当你完成了一个循环，都应该停下来问问自己，是不是在一个模板中加入了太多的逻辑？这意味着我们可以用局部模板把循环抽象出来（而且后面将会看到，这一操作也为 Ajax 奠定了基础）。通过给特定函数传递一个参数集合来渲染条件模板，这个函数可以针对集合中的每一项数据，自动的触发局部模板的渲染。接下来利用这一特性重写购物车 view：
+这里创建了一个表格，表格的每一行都是购物车中一个 line item。每当你完成了一个循环，都应该停下来问问自己，是不是在一个模板中加入了太多的逻辑？这意味着我们可以用局部模板把循环抽象出来（而且后面将会看到，这一操作也为 Ajax 奠定了基础）。通过给特定函数传递一个参数集合来渲染局部模板，这个函数可以针对集合中的每一项数据，自动的触发局部模板的渲染。接下来利用这一特性重写购物车 view：
 
 ```erb
 <%# app/views/carts/show.html.erb %>
 <article>
-    <% if notice %>
-        <aside id="notice"><%= notice %></aside>
-    <% end %>
-    <h2>Your Cart</h2>
-    <table>
-        <%= render(@cart.line_items) %>
-        <tfoot>
-            <tr>
-                <th colspan="2">Total:</th>
-                <td class="price"><%= number_to_currency(@cart.total_price) %></td>
-            </tr>
-        </tfoot>
-    </table>
-    <%= button_to 'Empty cart', @cart, method: :delete, data: { confirm: 'Are you sure?' } %>
+  <% if notice %>
+    <aside id="notice"><%= notice %></aside>
+  <% end %>
+  <h2>Your Cart</h2>
+  <table>
+    <%= render(@cart.line_items) %>
+    <tfoot>
+      <tr>
+        <th colspan="2">Total:</th>
+        <td class="price"><%= number_to_currency(@cart.total_price) %></td>
+      </tr>
+    </tfoot>
+  </table>
+  <%= button_to 'Empty cart', @cart, method: :delete, data: { confirm: 'Are you sure?' } %>
 </article>
 ```
 
-这样看起来就很简单。`render()` 函数会循环任何一个传参给它的集合。局部模板放在另一个模板文件中（默认情况下被渲染对象在相同文件夹下，以表名作为模板名）。而且局部模板的名字与常规模板的名字不同，Rails 会自动在局部模板的文件名前缀加一个 *下划线*。这意味着我们需要给自己的局部模板起名叫 **_line_item.html.erb** 然后把它放在 **app/views/line_items** 路径下：
+这样看起来就很简单。`render()` 函数会循环任何一个传参给它的集合。局部模板放在另一个模板文件中（默认情况下被渲染对象在相同文件夹下，以 model 名作为模板名）。而且局部模板的名字与常规模板的名字不同，Rails 会自动在局部模板的文件名前缀加一个 *下划线*。这意味着我们需要给自己的局部模板起名叫 *_line_item.html.erb* 然后把它放在 *app/views/line_items* 路径下：
 
 ```erb
 <%# app/views/line_items/_line_item.html.erb %>
 <tr>
-    <td class="quantity"><%= line_item.quantity %></td>
-    <td><%= line_item.product.title %></td>
-    <td class="price"><%= number_to_currency(line_item.total_price) %></td>
+  <td class="quantity"><%= line_item.quantity %></td>
+  <td><%= line_item.product.title %></td>
+  <td class="price"><%= number_to_currency(line_item.total_price) %></td>
 </tr>
 ```
 
-这里发生了一些微小的变化。在局部模板中，我们使用与模板名相同的变量名作为循环体对象。在本例中，局部模板名叫 **line_item**，因此在模板中使用的变量被取名为 `line_item`。
+这里发生了一些微小的变化。在局部模板中，我们使用与模板名相同的变量名作为循环体对象。在本例中，局部模板名叫 *line_item*，因此在模板中使用的变量被取名为 `line_item`。
 
 现在我们已经整理好了购物车展示，但是还没有把它移动到侧边栏内。为了做到这一点，我们再去看一下布局文件。我们已经有了一个可以展示 cart 的局部模板，那就可以把它渲染进侧边栏：
 
 `render("cart")`
 
-但是局部模板要去哪寻找 cart 对象呢？一种方法是让它作出假设。在布局中，我们能访问 cart controller 设置的 `@cart` 实例变量。所以在布局中调用局部模板的时候是可以工作的。但这像是调用一个函数然后传递一个全局变量作为参数。这种方式可以正常运行，但代码并不美观，而且增加了耦合度（耦合度高会导致你的程序难以维护）。
+但是局部模板要去哪寻找 cart 对象呢？一种方法是让它作出假设。在布局中，我们能访问 `CartsController` 设置的 `@cart` 实例变量。所以在布局中调用局部模板的时候是可以工作的。但这像是调用一个函数然后传递一个全局变量作为参数。这种方式可以正常运行，但代码并不美观，而且增加了耦合度（耦合度高会导致你的程序难以维护）。
 
-如今我们对每一项 line item 都有一个局部模板，那我们也这样把 cart 拆开。首先我们创建 **_cart.html.erb** 的局部模板。这个模板基于 **carts/show.html.erb** 创建，但是变量使用 `cart` 替换原本的 `@cart`（注意一个局部模板是可以调用另一个局部模板的）。
+如今我们对每一项 line item 都有一个局部模板，那我们也这样把 cart 拆开。首先我们创建 *_cart.html.erb* 的局部模板。这个模板基于 *carts/show.html.erb* 创建，但是变量使用 `cart` 替换原本的 `@cart`（注意一个局部模板是可以调用另一个局部模板的）。
 
 ```erb
 <%# app/views/carts/_cart.html.erb %>
 <article>
-    <% if notice %>
-        <aside id="notice"><%= notice %></aside>
-    <% end %>
-    <h2>Your Cart</h2>
-    <table>
-        <%= render(cart.line_items) %>
-        <tfoot>
-            <tr>
-                <th colspan="2">Total:</th>
-                <td class="price"><%= number_to_currency(cart.total_price) %></td>
-            </tr>
-        </tfoot>
-    </table>
-    <%= button_to 'Empty cart', cart, method: :delete, data: { confirm: 'Are you sure?' } %>
+  <% if notice %>
+    <aside id="notice"><%= notice %></aside>
+  <% end %>
+  <h2>Your Cart</h2>
+  <table>
+    <%= render(cart.line_items) %>
+    <tfoot>
+      <tr>
+        <th colspan="2">Total:</th>
+        <td class="price"><%= number_to_currency(cart.total_price) %></td>
+      </tr>
+    </tfoot>
+  </table>
+  <%= button_to 'Empty cart', cart, method: :delete, data: { confirm: 'Are you sure?' } %>
 </article>
 ```
 
@@ -121,7 +121,7 @@ Rails 有一个 *不要重复你自己（DRY）* 的约定。但是我们刚刚�
 
 ```erb
 <%# app/views/carts/show.html.erb %>
-<%= @cart %>
+<%= render @cart %>
 ```
 
 现在我们可以去修改应用布局了，新的侧边栏布局代码如下：
@@ -130,34 +130,34 @@ Rails 有一个 *不要重复你自己（DRY）* 的约定。但是我们刚刚�
 <%# app/views/layouts/application.html.erb %>
 <!DOCTYPE html>
 <html>
-    <head>
-        <title>Pragprog Books Online Store</title>
-        <%= csrf_meta_tags %>
-        <%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
-        <%= javascript_pack_tag 'application', 'data-turbolinks-track': 'reload' %>
-    </head>
-    <body>
-        <header class="main">
-            <%= image_tag 'logo.svg', alt: 'The Pragmatic Bookshelf' %>
-            <h1><%= @page_title %></h1>
-        </header>
-        <section class="content">
-            <nav class="side_nav">
-                <div id="cart" class="carts">
-                    <%= render @cart %>
-                </div>
-                <ul>
-                    <li><a href="/">Home</a></li>
-                    <li><a href="/questions">Questions</a></li>
-                    <li><a href="/news">News</a></li>
-                    <li><a href="/contact">Contact</a></li>
-                </ul>
-            </nav>
-            <main class='<%= controller.controller_name %>'>
-                <%= yield %>
-            </main>
-        </section>
-    </body>
+  <head>
+    <title>Pragprog Books Online Store</title>
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
+    <%= javascript_pack_tag 'application', 'data-turbolinks-track': 'reload' %>
+  </head>
+  <body>
+    <header class="main">
+      <%= image_tag 'logo.svg', alt: 'The Pragmatic Bookshelf' %>
+      <h1><%= @page_title %></h1>
+    </header>
+    <section class="content">
+      <nav class="side_nav">
+        <div id="cart" class="carts">
+          <%= render @cart %>
+        </div>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/questions">Questions</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </nav>
+      <main class='<%= controller.controller_name %>'>
+        <%= yield %>
+      </main>
+    </section>
+  </body>
 </html>
 ```
 
@@ -168,11 +168,11 @@ Rails 有一个 *不要重复你自己（DRY）* 的约定。但是我们刚刚�
 ```ruby
 # app/controllers/store_controller.rb
 class StoreController < ApplicationController
-    include CurrentCart
-    before_action :set_cart
-    def index
-        @products = Product.order(:title)
-    end
+  include CurrentCart
+  before_action :set_cart
+  def index
+    @products = Product.order(:title)
+  end
 end
 ```
 
@@ -181,18 +181,18 @@ end
 ```scss
 // app/assets/stylesheets/application.scss
 #cart {
-    article {
-        h2 {
-          margin-top: 0;
-        }
-        background: white;
-        border-radius: 0.5em;
-        margin: 1em;
-        padding: 1.414em;
-        @media (min-width: 30em) {
-          margin: 0; // desktop doesn't need this margin
-        }
+  article {
+    h2 {
+      margin-top: 0;
     }
+    background: white;
+    border-radius: 0.5em;
+    margin: 1em;
+    padding: 1.414em;
+    @media (min-width: 30em) {
+      margin: 0; // desktop doesn't need this margin
+    }
+  }
 }
 ```
 
@@ -204,7 +204,7 @@ end
 
 ### 修改交互
 
-现在购物车已经被我们称至侧边栏，但 Add to Cart 按钮点击后交互也需要变化。按当前的情况分析，当添加商品至购物车时，与跳转到独立页面显示购物车内容相比，刷新当前页面肯定是更好的选择。
+现在购物车已经被我们移至侧边栏，但 Add to Cart 按钮点击后交互也需要变化。按当前的情况分析，当添加商品至购物车时，与跳转到独立页面显示购物车内容相比，刷新当前页面肯定是更好的选择。
 
 这次修改十分简单，只需要在 `create` action 结束时重定向至应用首页即可。
 
@@ -250,15 +250,15 @@ app/views/layouts/application.html.erb:21:in
 
 该页面展示大量有价值的信息，信息将出现错误的源头指向了 `app/views/layouts/application.html.erb` 文件的第 23 行代码，并展示了出现的错误类型。接着我们可以在页面下方的控制台输出 `@cart.line_items` 的结果，控制台会显示 `'nil' is not an ActiveModel-compatible object` 的错误信息。
 
-所以在商品展示的首页 `@cart` 是 `nil`，毕竟我们只在 store controller 中设置了购物车信息。既然已经弄清出现问题的原因，那么就将其修复，避免在不存在购物车的界面展示购物车展示错误：
+所以在商品展示的首页 `@cart` 是 `nil`，毕竟我们只在 store controller 中设置了购物车信息。既然已经弄清出现问题的原因，那么就将其修复，避免不存在购物车的界面出现购物车展示错误：
 
 ```erb
 <!-- app/views/layouts/application.html.erb -->
 <nav class="side_nav">
   <% if @cart %>
-  <div id="cart" class="carts">
-    <%= render @cart %>
-  </div>
+    <div id="cart" class="carts">
+      <%= render @cart %>
+    </div>
   <% end %>
 
   <ul>
