@@ -278,3 +278,4 @@ app/views/layouts/application.html.erb:21:in
 
 ## 迭代 F3：变化高亮
 
+现在在页面上通过 Ajax 标记变化高亮的是一门不太著名的技术：[黄色褪色技术](https://signalvnoise.com/archives/000558.php)。
