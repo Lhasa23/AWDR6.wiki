@@ -278,9 +278,9 @@ app/views/layouts/application.html.erb:21:in
 
 ## 迭代 F2： 创建基于 AJAX 的购物车
 
-AJAX 让我们写的代码运行在浏览器中，并且能和基于 server 的应用进行交互。以我们的应用为例，我们希望"添加到购物车"按钮幕后调用位于服务器端 `LineItems` 控制器中的 `create`。服务器可以发送 `cart` 的 HTML，然后我们用服务器更新之后的代码替换侧边栏中的 `cart`。
+AJAX 让我们写的代码运行在浏览器中，并且能和基于 server 的应用进行交互。以我们的应用为例，我们希望 `Add to Cart` 按钮幕后调用位于服务器端 `LineItems` 控制器中的 `create`。服务器可以发送 `cart` 的 HTML，然后我们用服务器更新之后的代码替换侧边栏中的 `cart`。
 
-现在我们正常的写运行在浏览器中 JavaScript 代码；写与此通信的服务器端的代码（通信通常使用例如 JSON 这样的技术）。好消息是，Rails 会对我们隐藏这些。我盟使用 Ruby 做所有我们想做的事（而且能通过 Rails 的 helper 方法做大量的支持）。
+现在我们编写运行在浏览器中 JavaScript 代码；写与此通信的服务器端的代码（通信通常使用例如 JSON 这样的技术）。好消息是，Rails 会对我们隐藏这些。我们使用 Ruby 做所有我们想做的事（而且能通过 Rails 的 helper 方法做大量的支持）。
 
 添加 AJAX 到应用中的技巧是拆分成小步骤。让我们从最基础的开始。改变目录也来发送一个 AJAX 请求到服务端应用，并且服务器端响应发送一个包含 cart 变更的 HTML 片段。
 
@@ -313,7 +313,7 @@ AJAX 让我们写的代码运行在浏览器中，并且能和基于 server 的�
 </ul>
 ```
 
-目前，我们已经安排了浏览器发送 AJAX 请求到我们的应用。下一步是让应用返回响应。计划是创建更新之后的 HTML 片段，HTML 片段包含展示 cart 和让浏览器展示在浏览器内部展现文档结构，即 DOM 结构，通过操作 DOM，我们让变化呈现在用户眼前。
+目前，我们已经安排了浏览器发送 AJAX 请求到我们的应用。下一步是让应用返回响应。计划是创建更新之后的 HTML 片段，HTML 片段包含需展示的 cart 信息以及需要在浏览器中展示的 HTML 文档结构，即 DOM 结构，通过操作 DOM，我们让变化呈现在用户眼前。
 
 第一个变化是阻止 `create` 重定向展示 `index`， 如果请求的是 Javascript，我们向 `respond_to` 中添加请求，告知我们需要 js 格式的响应：
 
@@ -335,11 +335,11 @@ def create
 end
 ```
 
-可能第一次看这样的语法有些惊诧，但它仅仅是一个方法调用。其他方法调用 `format()` -- 像 `html()` --传入一个可选代码块（代码块在 Block 和 Iterators 中讲到过）。刚刚加的代码不用传入代码块，它告诉 Rails 找到 Javascript 模版，并渲染 `app/views/line_items called create.js.erb` 文件中的响应。我们将在 `Selecting a Data Representation` 章节中找到 `respond_to` 的更多细节。
+可能第一次看这样的语法有些惊诧，但它仅仅是一个方法调用。其他方法调用 `format()` -- 像 `html()` --传入一个可选代码块（代码块在 Block 和 Iterators 中讲到过）。刚刚加的代码不用传入代码块，它告诉 Rails 找到 Javascript 模版，并响应和渲染 *app/views/line_items* 目录下的 *create.js.erb* 文件。我们将在 *Selecting a Data Representation* 章节中找到 `respond_to` 的更多细节。
 
 文件名称包含三个部分，`create` 匹配控制器方法， `.js` 表示结果发送到浏览器中执行。`.erb` 表示文件本身被当成模块嵌入到 ruby 语法。
 
-给出所有，我们的模块将在 `app/views/line_items/create.js.erb`.
+以下是具体实现，我们的模块将在 *app/views/line_items/create.js.erb*.
 
 ```erb
 # app/views/line_items/create.js.erb
@@ -351,15 +351,15 @@ cart.innerHTML = "<%= j render(@cart) %>"
 
 代码的第一行定位中使用 JavaScript 内置的 document 全局变量中的 `getElementById` 函数定位到 id 为 cart 的元素。
 
-下一行代码将 HTML 渲染到 cart 元素下，这也是我们看到的这个文件是一个模板，而不是纯粹的 JavaScript。调用 @cart 对象中的 `render()` 函数创建内容。`render` 函数的输出，被名叫 `escape_javascript()` 的 helper 方法执行产生输出，`escape_javascript()` 有一个简便的别名叫 `j()`, 它将 Ruby 字符串转换成可接受的格式输入给 JavaScript。这些内容将被复制给元素的 `innerHTML` 属性， 它将插入到页面中渲染过的 HTML 元素上。
+下一行代码将 HTML 渲染到 cart 元素下，这也是我们看到的这个文件是一个模板，而不是纯粹的 JavaScript。调用 `@cart` 对象中的 `render()` 函数创建内容。`render` 函数的输出，被名叫 `escape_javascript()` 的 helper 方法执行产生输出，`escape_javascript()` 有一个简便的别名叫 `j()`, 它将 Ruby 字符串转换成可接受的格式输入给 JavaScript。这些内容将被复制给元素的 `innerHTML` 属性， 它将插入到页面中渲染过的 HTML 元素上。
 
-需要注意的是，这个脚本是在浏览器中执行的。仅有的在 服务器端执行的是 <% 和 %> 分隔符中间的部分。之后的截图将显示这种有点绕的流程。
+需要注意的是，这个脚本是在浏览器中执行的。仅有的在服务器端执行的是 <% 和 %> 分隔符中间的部分。之后的截图将显示这种有点绕的流程。
 
-它好使吗？这很难在本书中展示出来，但它确实好使。确保你重新加载了 index 页面来拉去远端版本。然后点击其中一个 Add to Cart 按钮。你会看见侧边栏中的购物车更新了，并且你不应该看到浏览器重新加载页面的任何提示。你已经创建了一个 AJAX 应用。
+它好使吗？这很难在本书中展示出来，但它确实好使。确保你重新加载了 index 页面来拉取远端版本。然后点击其中一个 `Add to Cart` 按钮。你会看见侧边栏中的购物车更新了，并且你不应该看到浏览器重新加载页面的任何提示。你已经创建了一个 AJAX 应用。
 
 ### 问题定位
 
-尽管 Rails 让 AJAX 简单了，但并不能确保万无一失。而且因为你要处理很多弱耦合的技术集成，它能使 AJAX 不正常工作问题很难定位。 这也是逐步添加 AJAX 功能的原因。
+尽管 Rails 让 AJAX 简单了，但并不能确保万无一失。而且因为你要处理很多弱耦合的技术集成，它使 AJAX 的异常很难定位。 这也是逐步添加 AJAX 功能的原因。
 
 当你的应用中不展示任何 AJAX 交互，这有一些提示：
 - 你的浏览器中是否有任何特殊的插件来强制刷新页面？有一些浏览器在本地缓存了页面的资源，而且它会干扰测试，现在是个重新加载整个页面的好时机了。
@@ -379,3 +379,42 @@ cart.innerHTML = "<%= j render(@cart) %>"
 ## 迭代 F3：变化高亮
 
 现在在页面上通过 Ajax 标记变化高亮的是一门不太著名的技术：[黄色褪色技术](https://signalvnoise.com/archives/000558.php)。
+
+
+## 迭代 F4：通过自定义 helper 隐藏空购物车
+
+客户有最后一个要求，现在即使购物车里没有任何东西，它也展示在侧边栏中。我们是否可以在有内容的时候才展示？当然。
+
+事实上，我们有好多种选择，最简单的可能是在购物车有内容的时候，才包含购物车的 HTML 片段。我们能用 _cart 局部模板来实现。
+
+```erb
+<% unless cart.line_items.empty? %>
+  <h2>Your Cart</h2>
+  <table>
+    <%= render(cart.line_items) %>
+    <tr class="total_line">
+      <td colspan="2">Total</td>
+      <td class="total_cell"><%= number_to_currency(cart.total_price) %></td>
+    </tr>
+  </table>
+  <%= button_to 'Empty cart', cart, method: :delete, confirm: 'Are you sure?' %>
+<% end %>
+```
+
+尽管这样洗的代码是能工作的，但代码有点奇怪。我们应用的布局在渲染 cart 局部模板，然后在它有无商品时进行显隐控制，避免在空购物车时进行渲染。假设应用布局中有控制渲染购物车的逻辑，这样将会清晰很多。而局部模板仅在需要的时候展示出来。
+我们在应用的布局中实现类似 unless 语句，我们创建一个更通用的helper方法来实现它。
+
+helper 方法是一个在 view 中可访问的函数，它来处理和 view 相关的逻辑或者代码。在迭代 C3，我们使用了内置的 `number_to_currency()`，你也可以创建你自己的 helper。事实上，抽象复杂处理逻辑到 helper 方法中是个好的做法。
+
+如果你查看 app 目录， 你会发现有八个子目录。
+
+```shell
+depot> ls -p app
+assets/ controllers/ jobs/ models/
+channels/ helpers/ mailers/ views/
+```
+
+没什么好惊讶的，helper 方法放置在 helpers 目录下。如果你查看 helpers目录，将会发现它下面已经有一些文件了。
+
+
+
