@@ -278,4 +278,31 @@ app/views/layouts/application.html.erb:21:in
 
 ## 迭代 F3：变化高亮
 
-现在在页面上通过 Ajax 标记变化高亮的是一门不太著名的技术：[黄色褪色技术](https://signalvnoise.com/archives/000558.php)。
+现在在页面上通过 Ajax 标记变化高亮的是一门不太著名的技术：[黄色褪色技术](https://signalvnoise.com/archives/000558.php)
+。这门技术通过高亮在浏览器中标记元素：默认会先闪烁黄色背景色，然后逐渐淡出直到背景变回白色。用户点击 Add to Cart 按钮后，数量更新至
+2 的那一行数据开始变亮并闪烁。一段短暂的时间后回归原本的背景色。
+
+你可以通过 [CSS 动画](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Animations/Using_CSS_animations)实现这一效果。在
+CSS 中，样式类通过 `animation`
+属性引用动画。定义动画是通过在一系列的关键帧节点描述元素样式。动画会在浏览器页面加载完成或者元素样式应用成功后执行。这听起来很复杂，但对于这次使用来说，只需要定义开始和结束的关键帧动画。
+
+先让我们看看 CSS 代码。我们已经把代码放在 *app/assets/stylesheets/line_items.scss* 中，该文件是在 *迭代
+D2：连接商品到购物车* 中通过 Rails 创建的。
+
+```scss
+// app/assets/stylesheets/line_items.scss
+@keyframes line-item-highlight {
+  0% {
+    background: #8f8;
+  }
+  100% {
+    background: none;
+  }
+}
+
+.line-item-highlight {
+  animation: line-item-highlight 1s;
+}
+```
+
+`keyframes` 命令定义了一个动画，在本例中动画被命名为 `line-item-highlight`。在动画声明中，我们特别定义了 DOM 元素在关键帧节点的状态。动画开始时（`0%`），元素背景色应该变成高亮色亮绿色。动画结束时（`100%`），取消元素背景色。
