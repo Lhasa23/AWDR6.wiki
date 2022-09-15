@@ -560,6 +560,6 @@ if (notice) notice.style.display = "none"
 
 到目前为止，我们聚焦于页面的变化如何能更敏捷的被用户捕捉到。但是其他人所做的改变呢？事实证明，它没有听起来那么复杂，多亏了 Rails 的强大特性： `Action Cable`。
 
+## 迭代 F5：通过 Action Cable 广播更新
 
-
-
+直到现在，我们的用户还在使用 web 浏览器向 Rails app 请求信息， 而不是直接访问 URL 或者是点击链接或按钮。不通过地址请求而是通过 Rails app 主动向浏览器发送信息也是有可能的。这项技术被叫做 [WebSockets](https://www.w3.org/TR/websockets/)。在 Rails5 之前，设置这项功能是非常复杂的，但是 Rails5 提供了 Action Cable，这项技术大大简化了向所有连接浏览器推送数据的过程。
