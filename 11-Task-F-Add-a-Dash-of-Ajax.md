@@ -442,5 +442,63 @@ assets/ controllers/ jobs/ models/
 channels/ helpers/ mailers/ views/
 ```
 
-没什么好惊讶的，helper 方法放置在 helpers 目录下。如果你查看 helpers目录，将会发现它下面已经有一些文件了。
+没什么好惊讶的，helper 方法放置在 helpers 目录下。如果你查看 helpers 目录，将会发现它下面已经有一些文件:
+```shell
+depot> ls -p app/helpers
+application_helper.rb line_items_helper.rb store_helper.rb
+carts_helper.rb products_helper.rb
+```
+
+Rails Generator 会自动为每一个 controller 创建对应的 helper 方法。 `rails` 命令本身会自动创建 *application_helper.rb* 文件。假如你需要，你可以在对应 controller 中定义你需要的方法。由于方法会被用在布局中，我们把它放在 *application_helper.rb* 文件中。
+
+我们编写一个名叫 `render_if` 的 helper 方法。它接受一个条件和一个渲染对象。如果条件为真值，它使用内置的 `render()` 方法渲染传入对象，代码如下：
+
+```erb
+# app/views/layouts/application.html.erb
+<nav class="side_nav">
+  <div id="cart" class="carts">
+    <%= render_if @cart && @cart.line_items.any?, @cart %> ➤
+  </div>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/questions">Questions</a></li>
+    <li><a href="/news">News</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+</nav>
+```
+
+因为这个 helper 不针对任何具体的控制器，我们将它加入到 *app/helpers* 目录下的 *application_helper.rb* 文件中。
+
+```ruby
+# app/helpers/application_helper.rb
+module ApplicationHelper
+  def render_if(condition, record)
+    if condition
+      render record
+    end
+  end
+end
+```
+
+上述代码使用 `if` 来检查条件，如果条件成立，则调用 `render()`。
+
+另一个需要处理的是 flash 消息， 假如你添加了一个商品到购物车中，然后清除购物车，再添加一个商品；这时候，尽管购物车中有一个商品，你仍然能看见提示消息"你的购物车为空"。使用 AJAX 向页面中插入购物车，我们仅仅只重绘了屏幕上的部分区域，所以 flash 消息还展示在页面上。如果你重新加载页面，提示消息就消失了，但是我们可以通过 JavaScript 来隐藏它。
+
+因为在添加商品时，*app/views/line_items/create.js.erb* 文件中的代码会被执行，你可以在这个文件中添加隐藏 flash 消息的代码。消息内容渲染在一个 ID 为 `notice` 的 `<p>` 标签里。你可以使用 `getElementById()` 来定位元素；如果它存在，就把它的样式属性 `display` 设置为 `none` ，这是一种设置 CSS 属性的方式。
+
+```js.erb
+# app/views/line_items/create.js.erb
+cart = document.getElementById("cart")
+cart.innerHTML = "<%= j render(@cart) %>"
+notice = document.getElementById("notice")
+if (notice) notice.style.display = "none"
+```
+
+现在我们已经用到了 AJAX 所有的优点，继续清空购物车，再添加一个商品到购物车。
+
+到目前为止，我们聚焦于页面的变化如何能更敏捷的被用户捕捉到。但是其他人所做的改变呢？事实证明，它没有听起来那么复杂，多亏了 Rails 的强大特性： `Action Cable`。
+
+
+
 
