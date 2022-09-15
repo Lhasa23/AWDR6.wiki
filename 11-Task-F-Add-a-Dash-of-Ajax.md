@@ -405,9 +405,70 @@ D2：连接商品到购物车* 中通过 Rails 创建的。
 }
 ```
 
-`keyframes` 命令定义了一个动画，在本例中动画被命名为 `line-item-highlight`。在动画声明中，我们特别定义了 DOM 元素在关键帧节点的状态。动画开始时（`0%`），元素背景色应该变成高亮色亮绿色。动画结束时（`100%`），取消元素背景色。
+`@keyframes` 命令定义了一个动画，在本例中动画被命名为 `line-item-highlight`。在动画声明中，我们特别定义了 DOM 元素在关键帧节点的状态。动画开始时（`0%`），元素背景色应该变成高亮色亮绿色。动画结束时（`100%`），取消元素背景色。
 
 下一步我们定义了 CSS 样式类 `.line-item-highlight`，其中使用了 `animation` 属性。该属性接受动画名（就是刚才命名的动画）和动画持续时间，这里我们设置成持续一秒（注意你不一定要把样式类名和动画名取相同的名，但是这可以帮助让你的代码更直观）。
+
+最后一步是在产生变化的 line item 上使用这个样式类。为了实现这一步，我们的 ERB 模板需要知道最新变动的 line item 是哪一个。这需要再 `LineItemsController` 中设置：
+
+```ruby
+# app/controllers/line_items_controller.rb
+def create
+  product = Product.find(params[:product_id])
+  @line_item = @cart.add_product(product)
+
+  respond_to do |format|
+    if @line_item.save
+      format.html { redirect_to store_index_url }
+      format.js { @current_item = @line_item }
+      format.json { render :show, status: :created, location: @line_item }
+    else
+      format.html { render :new }
+      format.json { render json: @line_item.errors, status: :unprocessable_entity }
+    end
+  end
+end
+```
+
+在 *_line_item.html.erb* 局部模板中，我们检查一下渲染的 line item 是不是最新变化的那一个。如果是，就给它加上刚刚定义的动画样式类：
+
+```erb
+<!-- app/views/line_items/_line_item.html.erb -->
+<% if line_item == @current_item %>
+<tr class="line-item-highlight">
+<% else %>
+<tr>
+<% end %>
+  <td class="quantity"><%= line_item.quantity %></td>
+  <td><%= line_item.product.title %></td>
+  <td class="price"><%= number_to_currency(line_item.total_price) %></td>
+</tr>
+```
+
+通过几句代码的作用，是给包裹最新变动的 line item 的 `<tr>` 元素加上 `class="line-item-highlight"`。当浏览器接收到这个被渲染的 HTML 并且把它插入 DOM，会发现最新变动的 line item 具有类 `line-item-highlight`，接着就会触发动画。一切流程都不需要 JavaScript 参与。
+
+把上述改动保存，刷新页面，然后点击 Add to Cart 按钮，我们会看到最新变动的 line item 会开始闪烁淡绿色，渐渐的背景与其他 line item 融合。
+
+但我们还没有完成。我们还没测试任何新增的 Ajax，例如点击 Add to Cart 按钮后发生了什么。不过 Rails 还是为我们的需要提供了帮助。
+
+我们之前就写好了 `should create line_item` 测试，现在新增一个 `should create line_item via ajax` 测试：
+
+```ruby
+# test/controllers/line_items_controller_test.rb
+test "should create line_item via ajax" do
+  assert_difference('LineItem.count') do
+    post line_items_url, params: { product_id: products(:ruby).id },
+      xhr: true
+  end
+  
+  assert_response :success
+  assert_match /<tr class=\\"line-item-highlight/, @response.body
+end
+```
+
+这个测试的不同之处从命名就可以看出来，内容的差异在于创建 line item 时的调用方式（`xhr :post` 与简单地 `post`，`xhr` 是 `XMLHttpRequest` 的缩写）——然后期望相应的结果。相比于重定向，我们现在期望一个成功的响应来替换购物车中的 HTML。
+
+如果你插入一句代码 `puts @response.body` 然后重新运行测试，你可以看到 Rails 是如何渲染响应的。是通过调用定义了功能的 JavaScript 函数。简单来说，我们通过浏览器安全地运行了 JavaScript，但是我们需要断言 JavaScript 的内容。最简单的方式就是断言响应中有 `<tr class="line-item-highlight">`。解析 JavaScript 并判断其内部定义的字符串是一件难事，所以现在我们采取上面简单的断言。在 *迭代 H2：测试我们的 JavaScript 功能* 一章中，我们会学到测试 JavaScript 可用性的更好方法。
 
 ## 迭代 F4：通过自定义 helper 隐藏空购物车
 
