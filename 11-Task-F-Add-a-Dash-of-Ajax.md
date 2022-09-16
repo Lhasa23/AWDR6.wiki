@@ -563,3 +563,48 @@ if (notice) notice.style.display = "none"
 ## 迭代 F5：通过 Action Cable 广播更新
 
 直到现在，我们的用户还在使用 web 浏览器向 Rails app 请求信息， 而不是直接访问 URL 或者是点击链接或按钮。不通过地址请求而是通过 Rails app 主动向浏览器发送信息也是有可能的。这项技术被叫做 [WebSockets](https://www.w3.org/TR/websockets/)。在 Rails5 之前，设置这项功能是非常复杂的，但是 Rails5 提供了 Action Cable，这项技术大大简化了向所有连接浏览器推送数据的过程。
+
+用户浏览商品目录时发生的价格变化可以用 Action Cable 和 WebSockets 来广播。为了让你看到为什么需要这么做，你试着在两个浏览器窗口或标签页中打开 Depot 应用。在第一个窗口展示商品目录。第二个窗口更新商品价格。回到第一个窗口把刚刚那条商品加入购物车。重点来了，购物车中的商品是新价格，而商品目录中仍然展示曾经的价格，这种差异如下图所示。
+
+![](images/11/11-3.png)
+
+我们与客户讨论了这个问题。她同意展示在购物车中的商品保持最新价格，但是她也想商品目录中的价格保持同步。这个问题已经达到了 Ajax 能够做到的极限。目前为止，服务器都只能被动响应请求，不能主动发起更新。
+
+2011 年，互联网工程任务小组（IETF）发布了一个双向 WebSocket 协议的标准。Action Cable 同时提供了客户端的 JavaScript 框架和服务端的 Ruby 框架，并且将两者在 Rails 应用中无缝整合成一个 WebSocket 协议。这使得像实时更新这样的功能可以很容易地添加到你的 Rails 应用中，而且性能良好、可扩展。
+
+使用 Action Cable 只需要三步：创建一个通道，广播一些数据，接收这些数据。至于现在，不要太惊讶，Rails 有一个生成器可以完成上面的大部分工作（上面三步中的两步）：
+
+```shell
+depot> bin/rails generate channel products
+    invoke test_unit
+    create test/channels/products_channel_test.rb
+    create app/channels/products_channel.rb
+  identical app/javascript/channels/index.js
+  identical app/javascript/channels/consumer.js
+    create app/javascript/channels/products_channel.js
+```
+
+创建通道的方式是通过更新 *app/channels* 中创建的文件实现的：
+
+```ruby
+# app/channels/products_channel.rb
+class ProductsChannel < ApplicationCable::Channel
+  def subscribed
+    stream_from "products"
+  end
+  
+  def unsubscribed
+    # Any cleanup needed when channel is unsubscribed
+  end
+end
+```
+
+上面代码中比较重要的部分是类名（`ProductsChannel`）与数据流名（`products`）。一个通道是有能力支持多条数据流的（例如，一个聊天应用可以存在许多聊天室），但是现在我们还只需要一条数据流。
+
+通道可能会有一些安全问题，因此在开发环境 Rails 默认只允许 localhost 访问通道。如果你在多台机器上开发，必须禁用这一选项。通过在环境配置 *config/environments/development.rb* 中添加一行代码：
+
+```ruby
+config.action_cable.disable_request_forgery_protection = true
+```
+
+我们将在这个通道上只发送数据，而不是处理命令，所以这样做是安全的。
