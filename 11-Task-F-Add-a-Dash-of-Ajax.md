@@ -608,3 +608,25 @@ config.action_cable.disable_request_forgery_protection = true
 ```
 
 我们将在这个通道上只发送数据，而不是处理命令，所以这样做是安全的。
+
+
+
+## 我们刚刚做了什么
+在本次迭代中，我们为购物车添加了 AJAX 支持。
+- 我们把购物车移到了侧边栏中。然后我们更改了 `create action` 来重新展示目录页面。
+- 我们使用 `remote: true` 属性来配置 `LineItemsController.create()` 使用 AJAX。
+- 然后我们使用 ERB 模板来创建在客户端（浏览器）中执行 JavaScript。
+- 我们编写了一个 helper 方法，只有购物车中有商品时，才会渲染。
+- 在 product 发生变化时，我们使用 Action Cable 和 JavaScript 来更新目录页的展示。
+- 我们编写测试验证，不仅仅包含创建 line item，还有内容的请求和响应。
+
+关键是增量添加 AJAX 风格的开发。开始一个传统的应用，然后逐个添加 AJAX 特性。AJAX 可能难调试；通过逐步添加的方式，一旦应用发生异常，停止工作，会相对容易定位问题。正如你看到的，从传统应用开始，可以更容易的在同一代码库中支持 AJAX 和非 AJAX 行为。
+
+最后，这有些提示。受限，如果你计划做大量的 AJAX开发时，你或许需要非常熟悉浏览器 JavaScript 调试工具和 DOM 检查器，像火狐浏览器的 Firebug，IE 浏览器的 Developer Tools，谷歌浏览器的 Developer Tools，Safari 浏览器的 Web Inspector，Opera 浏览器的 Dragonfly。其次，火狐浏览器的 NoScript 插件使得检查 JavaScript 或非 JavaScript 的操作简单。另一些人则发现在开发时运行两种不同的浏览器很有用——在一个中启用JavaScript，在另一个中禁用。然后，随着新特性的添加，这两个浏览器都指向它，而不管JavaScript的状态如何，将确保您的应用程序可以工作，
+
+## 自习天地
+这里有些自己能尝试的东西：
+- 用户通过重绘整个目录清空购物车，购物车这时候就被隐藏了。你能否通过 AJAX 请求来移除购物车，而页面不用重新加载？
+- 在购物车每一项商品的后面添加一个按钮，当按钮被点击时，它应当调用一个 action 来减少商品数量，当商品数量减到 0 时，删除购物车中的商品。先不用 AJAX 实现它，然后使用 AJAX 实现。
+- 使图片可点击，点击之后，将对应商品添加到购物城中。
+- 当 product 发生变化时，突出显示在接收广播消息变化的商品。
