@@ -409,7 +409,7 @@ D2：连接商品到购物车* 中通过 Rails 创建的。
 
 下一步我们定义了 CSS 样式类 `.line-item-highlight`，其中使用了 `animation` 属性。该属性接受动画名（就是刚才命名的动画）和动画持续时间，这里我们设置成持续一秒（注意你不一定要把样式类名和动画名取相同的名，但是这可以帮助让你的代码更直观）。
 
-最后一步是在产生变化的 line item 上使用这个样式类。为了实现这一步，我们的 ERB 模板需要知道最新变动的 line item 是哪一个。这需要再 `LineItemsController` 中设置：
+最后一步是在产生变化的 line item 上使用这个样式类。为了实现这一步，我们的 ERB 模板需要知道最新变动的 line item 是哪一个。这需要在 `LineItemsController` 中设置：
 
 ```ruby
 # app/controllers/line_items_controller.rb
@@ -445,7 +445,7 @@ end
 </tr>
 ```
 
-通过几句代码的作用，是给包裹最新变动的 line item 的 `<tr>` 元素加上 `class="line-item-highlight"`。当浏览器接收到这个被渲染的 HTML 并且把它插入 DOM，会发现最新变动的 line item 具有类 `line-item-highlight`，接着就会触发动画。一切流程都不需要 JavaScript 参与。
+通过上述代码，我们给包裹最新变动的 line item 的 `<tr>` 元素加上 `class="line-item-highlight"`。当浏览器接收到这个被渲染的 HTML 并且把它插入 DOM，会发现最新变动的 line item 具有类 `line-item-highlight`，接着就会触发动画。一切流程都不需要 JavaScript 参与。
 
 把上述改动保存，刷新页面，然后点击 Add to Cart 按钮，我们会看到最新变动的 line item 会开始闪烁淡绿色，渐渐的背景与其他 line item 融合。
 
@@ -466,7 +466,7 @@ test "should create line_item via ajax" do
 end
 ```
 
-这个测试的不同之处从命名就可以看出来，内容的差异在于创建 line item 时的调用方式（`xhr :post` 与简单地 `post`，`xhr` 是 `XMLHttpRequest` 的缩写）——然后期望相应的结果。相比于重定向，我们现在期望一个成功的响应来替换购物车中的 HTML。
+这个测试的不同之处从命名就可以看出来，内容的差异在于创建 line item 时的调用方式（使用了 xhr 的 post 请求，`xhr` 是 `XMLHttpRequest` 的缩写）——然后再断言响应结果。相比于重定向，我们现在期望一个成功的响应来替换购物车中的 HTML。
 
 如果你插入一句代码 `puts @response.body` 然后重新运行测试，你可以看到 Rails 是如何渲染响应的。是通过调用定义了功能的 JavaScript 函数。简单来说，我们通过浏览器安全地运行了 JavaScript，但是我们需要断言 JavaScript 的内容。最简单的方式就是断言响应中有 `<tr class="line-item-highlight">`。解析 JavaScript 并判断其内部定义的字符串是一件难事，所以现在我们采取上面简单的断言。在 *迭代 H2：测试我们的 JavaScript 功能* 一章中，我们会学到测试 JavaScript 可用性的更好方法。
 
@@ -474,7 +474,7 @@ end
 
 客户有最后一个要求，现在即使购物车里没有任何东西，它也展示在侧边栏中。我们是否可以在有内容的时候才展示？当然。
 
-事实上，我们有好多种选择，最简单的可能是在购物车有内容的时候，才包含购物车的 HTML 片段。我们能用 _cart 局部模板来实现。
+事实上，我们有好多种选择，最简单的可能是在购物车有内容的时候，才插入购物车的 HTML 片段。我们能用 _cart 局部模板来实现。
 
 ```erb
 <% unless cart.line_items.empty? %>
@@ -512,13 +512,13 @@ carts_helper.rb products_helper.rb
 
 Rails Generator 会自动为每一个 controller 创建对应的 helper 方法。 `rails` 命令本身会自动创建 *application_helper.rb* 文件。假如你需要，你可以在对应 controller 中定义你需要的方法。由于方法会被用在布局中，我们把它放在 *application_helper.rb* 文件中。
 
-我们编写一个名叫 `render_if` 的 helper 方法。它接受一个条件和一个渲染对象。如果条件为真值，它使用内置的 `render()` 方法渲染传入对象，代码如下：
+我们编写一个名叫 `render_if` 的 helper 方法。它接收一个判断条件和一个渲染对象。如果判断条件成立，它使用内置的 `render()` 方法渲染传入对象，代码如下：
 
 ```erb
 # app/views/layouts/application.html.erb
 <nav class="side_nav">
   <div id="cart" class="carts">
-    <%= render_if @cart && @cart.line_items.any?, @cart %> ➤
+    <%= render_if @cart && @cart.line_items.any?, @cart %>
   </div>
   <ul>
     <li><a href="/">Home</a></li>
