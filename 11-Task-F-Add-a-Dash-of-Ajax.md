@@ -609,9 +609,45 @@ config.action_cable.disable_request_forgery_protection = true
 
 我们将在这个通道上只发送数据，而不是处理命令，所以这样做是安全的。
 
+数据中的 `html` 属性包含了用于更新的 HTML。然后再通过 `querySelector()` 方法定位页面中类名为 `store` 的 `main` 元素（你可以回顾迭代 A2 中动态添加 controller 名称为 `main` 元素类名的方法）。通过元素名称和类名定位元素是为了避免其他页面也有同样的元素名，出现覆盖情况。不过此时我们只想替换应用首页中的产品分类，所以需要检查通过 `querySelector()` 是否获取期望的元素，再将 `data.html` 通过 `innerHTML` 插入页面。
 
+```js
+// app/javascript/channels/products_channel.js
+import consumer from "./consumer"
+
+consumer.subscriptions.create("ProductsChannel", {
+  connected() {
+    // Called when the subscription is ready for use on the server
+  },
+  disconnected() {
+    // Called when the subscription has been terminated by the server
+  },
+  received(data) {
+    const storeElement = document.querySelector("main.store")
+    if (storeElement) {
+      storeElement.innerHTML = data.html
+    }
+  }
+});
+```
+
+当浏览器与通道连接和断开时会分别调用 `connected()` 和 `disconnected()` 方法，通常你可以不实现这两个方法。
+
+为了开启 Action Cable 进程（并在启动该进程后获取配置变化），接着重启服务器。此时你第一次访问 Depot 页面时服务器窗口会出现新的信息。
+
+```
+Started GET "/cable" for ::1 at 2016-03-13 11:02:42 -0400
+Started GET "/cable/" [WebSocket] for ::1 at 2016-03-13 11:02:42 -0400
+Successfully upgraded to WebSocket (REQUEST_METHOD: GET,
+HTTP_CONNECTION: keep-alive, Upgrade, HTTP_UPGRADE: websocket)
+ProductsChannel is transmitting the subscription confirmation
+ProductsChannel is streaming from products
+```
+
+接着在浏览器中更新某本书籍的价格，紧接着会看见其它开启 Depot 首页的浏览器中对应书籍的价格也发生了变化。
 
 ## 我们刚刚做了什么
+
 在本次迭代中，我们为购物车添加了 AJAX 支持。
 - 我们把购物车移到了侧边栏中。然后我们更改了 `create action` 来重新展示目录页面。
 - 我们使用 `remote: true` 属性来配置 `LineItemsController.create()` 使用 AJAX。
@@ -625,6 +661,7 @@ config.action_cable.disable_request_forgery_protection = true
 最后，这有些提示。受限，如果你计划做大量的 AJAX开发时，你或许需要非常熟悉浏览器 JavaScript 调试工具和 DOM 检查器，像火狐浏览器的 Firebug，IE 浏览器的 Developer Tools，谷歌浏览器的 Developer Tools，Safari 浏览器的 Web Inspector，Opera 浏览器的 Dragonfly。其次，火狐浏览器的 NoScript 插件使得检查 JavaScript 或非 JavaScript 的操作简单。另一些人则发现在开发时运行两种不同的浏览器很有用——在一个中启用JavaScript，在另一个中禁用。然后，随着新特性的添加，这两个浏览器都指向它，而不管JavaScript的状态如何，将确保您的应用程序可以工作，
 
 ## 自习天地
+
 这里有些自己能尝试的东西：
 - 用户通过重绘整个目录清空购物车，购物车这时候就被隐藏了。你能否通过 AJAX 请求来移除购物车，而页面不用重新加载？
 - 在购物车每一项商品的后面添加一个按钮，当按钮被点击时，它应当调用一个 action 来减少商品数量，当商品数量减到 0 时，删除购物车中的商品。先不用 AJAX 实现它，然后使用 AJAX 实现。
