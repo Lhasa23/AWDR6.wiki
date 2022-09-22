@@ -409,7 +409,7 @@ D2：连接商品到购物车* 中通过 Rails 创建的。
 
 下一步我们定义了 CSS 样式类 `.line-item-highlight`，其中使用了 `animation` 属性。该属性接受动画名（就是刚才命名的动画）和动画持续时间，这里我们设置成持续一秒（注意你不一定要把样式类名和动画名取相同的名，但是这可以帮助让你的代码更直观）。
 
-最后一步是在产生变化的 line item 上使用这个样式类。为了实现这一步，我们的 ERB 模板需要知道最新变动的 line item 是哪一个。这需要再 `LineItemsController` 中设置：
+最后一步是在产生变化的 line item 上使用这个样式类。为了实现这一步，我们的 ERB 模板需要知道最新变动的 line item 是哪一个。这需要在 `LineItemsController` 中设置：
 
 ```ruby
 # app/controllers/line_items_controller.rb
@@ -445,7 +445,7 @@ end
 </tr>
 ```
 
-通过几句代码的作用，是给包裹最新变动的 line item 的 `<tr>` 元素加上 `class="line-item-highlight"`。当浏览器接收到这个被渲染的 HTML 并且把它插入 DOM，会发现最新变动的 line item 具有类 `line-item-highlight`，接着就会触发动画。一切流程都不需要 JavaScript 参与。
+通过上述代码，我们给包裹最新变动的 line item 的 `<tr>` 元素加上 `class="line-item-highlight"`。当浏览器接收到这个被渲染的 HTML 并且把它插入 DOM，会发现最新变动的 line item 具有类 `line-item-highlight`，接着就会触发动画。一切流程都不需要 JavaScript 参与。
 
 把上述改动保存，刷新页面，然后点击 Add to Cart 按钮，我们会看到最新变动的 line item 会开始闪烁淡绿色，渐渐的背景与其他 line item 融合。
 
@@ -466,7 +466,7 @@ test "should create line_item via ajax" do
 end
 ```
 
-这个测试的不同之处从命名就可以看出来，内容的差异在于创建 line item 时的调用方式（`xhr :post` 与简单地 `post`，`xhr` 是 `XMLHttpRequest` 的缩写）——然后期望相应的结果。相比于重定向，我们现在期望一个成功的响应来替换购物车中的 HTML。
+这个测试的不同之处从命名就可以看出来，内容的差异在于创建 line item 时的调用方式（使用了 xhr 的 post 请求，`xhr` 是 `XMLHttpRequest` 的缩写）——然后再断言响应结果。相比于重定向，我们现在期望一个成功的响应来替换购物车中的 HTML。
 
 如果你插入一句代码 `puts @response.body` 然后重新运行测试，你可以看到 Rails 是如何渲染响应的。是通过调用定义了功能的 JavaScript 函数。简单来说，我们通过浏览器安全地运行了 JavaScript，但是我们需要断言 JavaScript 的内容。最简单的方式就是断言响应中有 `<tr class="line-item-highlight">`。解析 JavaScript 并判断其内部定义的字符串是一件难事，所以现在我们采取上面简单的断言。在 *迭代 H2：测试我们的 JavaScript 功能* 一章中，我们会学到测试 JavaScript 可用性的更好方法。
 
@@ -474,7 +474,7 @@ end
 
 客户有最后一个要求，现在即使购物车里没有任何东西，它也展示在侧边栏中。我们是否可以在有内容的时候才展示？当然。
 
-事实上，我们有好多种选择，最简单的可能是在购物车有内容的时候，才包含购物车的 HTML 片段。我们能用 _cart 局部模板来实现。
+事实上，我们有好多种选择，最简单的可能是在购物车有内容的时候，才插入购物车的 HTML 片段。我们能用 _cart 局部模板来实现。
 
 ```erb
 <% unless cart.line_items.empty? %>
@@ -512,13 +512,13 @@ carts_helper.rb products_helper.rb
 
 Rails Generator 会自动为每一个 controller 创建对应的 helper 方法。 `rails` 命令本身会自动创建 *application_helper.rb* 文件。假如你需要，你可以在对应 controller 中定义你需要的方法。由于方法会被用在布局中，我们把它放在 *application_helper.rb* 文件中。
 
-我们编写一个名叫 `render_if` 的 helper 方法。它接受一个条件和一个渲染对象。如果条件为真值，它使用内置的 `render()` 方法渲染传入对象，代码如下：
+我们编写一个名叫 `render_if` 的 helper 方法。它接收一个判断条件和一个渲染对象。如果判断条件成立，它使用内置的 `render()` 方法渲染传入对象，代码如下：
 
 ```erb
 # app/views/layouts/application.html.erb
 <nav class="side_nav">
   <div id="cart" class="carts">
-    <%= render_if @cart && @cart.line_items.any?, @cart %> ➤
+    <%= render_if @cart && @cart.line_items.any?, @cart %>
   </div>
   <ul>
     <li><a href="/">Home</a></li>
@@ -645,3 +645,24 @@ end
 
 因为这一过程发生在浏览器中，所以需要写一些 JavaScript 代码。幸运的是 Rails 已经在 *app/javascript/channels/products_channel.js* 中为我们生成了一个框架。被生成的类中包含三个函数：`connected()`，`disconnected()`，`received()`。我们要关注的是 `received()`，因为这个回调函数会在接收到通道发送的数据后触发。
 
+
+
+## 我们刚刚做了什么
+在本次迭代中，我们为购物车添加了 AJAX 支持。
+- 我们把购物车移到了侧边栏中。然后我们更改了 `create action` 来重新展示目录页面。
+- 我们使用 `remote: true` 属性来配置 `LineItemsController.create()` 使用 AJAX。
+- 然后我们使用 ERB 模板来创建在客户端（浏览器）中执行 JavaScript。
+- 我们编写了一个 helper 方法，只有购物车中有商品时，才会渲染。
+- 在 product 发生变化时，我们使用 Action Cable 和 JavaScript 来更新目录页的展示。
+- 我们编写测试验证，不仅仅包含创建 line item，还有内容的请求和响应。
+
+关键是增量添加 AJAX 风格的开发。开始一个传统的应用，然后逐个添加 AJAX 特性。AJAX 可能难调试；通过逐步添加的方式，一旦应用发生异常，停止工作，会相对容易定位问题。正如你看到的，从传统应用开始，可以更容易的在同一代码库中支持 AJAX 和非 AJAX 行为。
+
+最后，这有些提示。受限，如果你计划做大量的 AJAX开发时，你或许需要非常熟悉浏览器 JavaScript 调试工具和 DOM 检查器，像火狐浏览器的 Firebug，IE 浏览器的 Developer Tools，谷歌浏览器的 Developer Tools，Safari 浏览器的 Web Inspector，Opera 浏览器的 Dragonfly。其次，火狐浏览器的 NoScript 插件使得检查 JavaScript 或非 JavaScript 的操作简单。另一些人则发现在开发时运行两种不同的浏览器很有用——在一个中启用JavaScript，在另一个中禁用。然后，随着新特性的添加，这两个浏览器都指向它，而不管JavaScript的状态如何，将确保您的应用程序可以工作，
+
+## 自习天地
+这里有些自己能尝试的东西：
+- 用户通过重绘整个目录清空购物车，购物车这时候就被隐藏了。你能否通过 AJAX 请求来移除购物车，而页面不用重新加载？
+- 在购物车每一项商品的后面添加一个按钮，当按钮被点击时，它应当调用一个 action 来减少商品数量，当商品数量减到 0 时，删除购物车中的商品。先不用 AJAX 实现它，然后使用 AJAX 实现。
+- 使图片可点击，点击之后，将对应商品添加到购物城中。
+- 当 product 发生变化时，突出显示在接收广播消息变化的商品。
