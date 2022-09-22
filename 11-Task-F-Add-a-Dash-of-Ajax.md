@@ -608,3 +608,40 @@ config.action_cable.disable_request_forgery_protection = true
 ```
 
 我们将在这个通道上只发送数据，而不是处理命令，所以这样做是安全的。
+
+下一步，我们就要在每一次产生变化的时候广播整个目录。我们可以选择只发送部分目录，或是任何我们想要的数据，但是我们已经有了一个目录的 view，所以我们也可以直接使用它：
+
+```ruby
+# app/controllers/products_controller.rb
+def update
+  respond_to do |format|
+    if @product.update(product_params)
+      format.html { redirect_to @product, notice: 'Product was successfully updated.' }
+      format.json { render :show, status: :ok, location: @product }
+      @products = Product.all.order(:title)
+      ActionCable.server.broadcast 'products', html: render_to_string('store/index', layout: false)
+    else
+      format.html { render :edit }
+      format.json { render json: @product.errors, status: :unprocessable_entity }
+    end
+  end
+end
+```
+
+需要注意的是我们已经以产品名对产品列表进行了排序，使用的是 Active Record 的 `order()` 函数（*第19章：Active Record* 中会进行更多的讨论）。这么做的原因是当我们为变化的一条数据而替换整个 view 的时候，我们希望目录以同样的顺序展示。
+
+这也意味着我们需要修改 `ProductsController` 中的 `index()` 函数进行排序。我们要做出下面改动：
+
+```ruby
+# app/controllers/products_controller.rb
+def index
+  @products = Product.all.roder(:title)
+end
+```
+
+现在我们已经确保了目录顺序不变，接下来看看数据更新时页面如何重新渲染。我们使用的还是 *store/index* 这个 view，它需要 `@products` 实例变量中设置好一个产品列表。我们调用 `render_to_string()` 来渲染 view，传递参数 `layout: false`，因为我们只想渲染这个 view 而非整个页面。广播信息通常是 Ruby 的哈希，传播时被转换成 JSON 而接收端被处理成 JavaScript 对象。在上面的例子中，我们使用 `html` 作为字段名。
+
+最后一步是由客户端接受数据。这里涉及到监听通道以及定义如何处理接收到的数据。
+
+因为这一过程发生在浏览器中，所以需要写一些 JavaScript 代码。幸运的是 Rails 已经在 *app/javascript/channels/products_channel.js* 中为我们生成了一个框架。被生成的类中包含三个函数：`connected()`，`disconnected()`，`received()`。我们要关注的是 `received()`，因为这个回调函数会在接收到通道发送的数据后触发。
+
