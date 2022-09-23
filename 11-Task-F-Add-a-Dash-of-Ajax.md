@@ -562,7 +562,7 @@ if (notice) notice.style.display = "none"
 
 ## 迭代 F5：通过 Action Cable 广播更新
 
-直到现在，我们的用户还在使用 web 浏览器向 Rails app 请求信息， 而不是直接访问 URL 或者是点击链接或按钮。不通过地址请求而是通过 Rails app 主动向浏览器发送信息也是有可能的。这项技术被叫做 [WebSockets](https://www.w3.org/TR/websockets/)。在 Rails5 之前，设置这项功能是非常复杂的，但是 Rails5 提供了 Action Cable，这项技术大大简化了向所有连接浏览器推送数据的过程。
+直到现在，我们的用户还在使用 web 浏览器向 Rails app 请求信息， 要么直接访问 URL，要么点击链接或按钮。不通过地址请求而是通过 Rails app 主动向浏览器发送信息也是有可能的。这项技术被叫做 [WebSockets](https://www.w3.org/TR/websockets/)。在 Rails5 之前，设置这项功能是非常复杂的，但是 Rails5 提供了 Action Cable，这项技术大大简化了向所有连接浏览器推送数据的过程。
 
 用户浏览商品目录时发生的价格变化可以用 Action Cable 和 WebSockets 来广播。为了让你看到为什么需要这么做，你试着在两个浏览器窗口或标签页中打开 Depot 应用。在第一个窗口展示商品目录。第二个窗口更新商品价格。回到第一个窗口把刚刚那条商品加入购物车。重点来了，购物车中的商品是新价格，而商品目录中仍然展示曾经的价格，这种差异如下图所示。
 
@@ -607,6 +607,8 @@ end
 config.action_cable.disable_request_forgery_protection = true
 ```
 
+我们将在这个通道上只发送数据，而不是处理命令，所以这样做是安全的。
+
 下一步，我们就要在每一次产生变化的时候广播整个目录。我们可以选择只发送部分目录，或是任何我们想要的数据，但是我们已经有了一个目录的 view，所以我们也可以直接使用它：
 
 ```ruby
@@ -633,7 +635,7 @@ end
 ```ruby
 # app/controllers/products_controller.rb
 def index
-  @products = Product.all.roder(:title)
+  @products = Product.all.order(:title)
 end
 ```
 
@@ -642,8 +644,6 @@ end
 最后一步是由客户端接受数据。这里涉及到监听通道以及定义如何处理接收到的数据。
 
 因为这一过程发生在浏览器中，所以需要写一些 JavaScript 代码。幸运的是 Rails 已经在 *app/javascript/channels/products_channel.js* 中为我们生成了一个框架。被生成的类中包含三个函数：`connected()`，`disconnected()`，`received()`。我们要关注的是 `received()`，因为这个回调函数会在接收到通道发送的数据后触发。
-
-我们将在这个通道上只发送数据，而不是处理命令，所以这样做是安全的。
 
 数据中的 `html` 属性包含了用于更新的 HTML。然后再通过 `querySelector()` 方法定位页面中类名为 `store` 的 `main` 元素（你可以回顾迭代 A2 中动态添加 controller 名称为 `main` 元素类名的方法）。通过元素名称和类名定位元素是为了避免其他页面也有同样的元素名，出现覆盖情况。不过此时我们只想替换应用首页中的产品分类，所以需要检查通过 `querySelector()` 是否获取期望的元素，再将 `data.html` 通过 `innerHTML` 插入页面。
 
@@ -669,7 +669,7 @@ consumer.subscriptions.create("ProductsChannel", {
 
 当浏览器与通道连接和断开时会分别调用 `connected()` 和 `disconnected()` 方法，通常你可以不实现这两个方法。
 
-为了开启 Action Cable 进程（并在启动该进程后获取配置变化），接着重启服务器。此时你第一次访问 Depot 页面时服务器窗口会出现新的信息。
+为了开启 Action Cable 进程（并在启动该进程后获取配置变化），需要重启服务器。此时你第一次访问 Depot 页面时服务器窗口会出现新的信息。
 ```
 Started GET "/cable" for ::1 at 2016-03-13 11:02:42 -0400
 Started GET "/cable/" [WebSocket] for ::1 at 2016-03-13 11:02:42 -0400
@@ -691,14 +691,14 @@ ProductsChannel is streaming from products
 - 在 product 发生变化时，我们使用 Action Cable 和 JavaScript 来更新目录页的展示。
 - 我们编写测试验证，不仅仅包含创建 line item，还有内容的请求和响应。
 
-关键是增量添加 AJAX 风格的开发。开始一个传统的应用，然后逐个添加 AJAX 特性。AJAX 可能难调试；通过逐步添加的方式，一旦应用发生异常，停止工作，会相对容易定位问题。正如你看到的，从传统应用开始，可以更容易的在同一代码库中支持 AJAX 和非 AJAX 行为。
+关键是增量添加 AJAX 风格的开发。在一个传统应用的基础上，逐步支持 AJAX。AJAX 可能难调试；通过逐步添加的方式，一旦应用发生异常，停止工作，会相对容易定位问题。正如你看到的，从传统应用开始，可以更容易的在同一代码库中支持 AJAX 和非 AJAX 行为。
 
-最后，这有些提示。受限，如果你计划做大量的 AJAX开发时，你或许需要非常熟悉浏览器 JavaScript 调试工具和 DOM 检查器，像火狐浏览器的 Firebug，IE 浏览器的 Developer Tools，谷歌浏览器的 Developer Tools，Safari 浏览器的 Web Inspector，Opera 浏览器的 Dragonfly。其次，火狐浏览器的 NoScript 插件使得检查 JavaScript 或非 JavaScript 的操作简单。另一些人则发现在开发时运行两种不同的浏览器很有用——在一个中启用JavaScript，在另一个中禁用。然后，随着新特性的添加，这两个浏览器都指向它，而不管JavaScript的状态如何，将确保您的应用程序可以工作，
+最后，这有些提示。首先，如果你计划做大量的 AJAX 开发时，你或许需要非常熟悉浏览器 JavaScript 调试工具和 DOM 检查器，像火狐浏览器的 Firebug，IE 浏览器的 Developer Tools，谷歌浏览器的 Developer Tools，Safari 浏览器的 Web Inspector，Opera 浏览器的 Dragonfly。其次，火狐浏览器的 NoScript 插件使得检查 JavaScript 或非 JavaScript 的操作简单。另一些人则发现在开发时运行两种不同的浏览器很有用——在一个中启用JavaScript，在另一个中禁用。然后，随着新特性的添加，这两个浏览器都指向它，而不管JavaScript的状态如何，将确保您的应用程序可以工作，
 
 ## 自习天地
 
 这里有些自己能尝试的东西：
 - 用户通过重绘整个目录清空购物车，购物车这时候就被隐藏了。你能否通过 AJAX 请求来移除购物车，而页面不用重新加载？
 - 在购物车每一项商品的后面添加一个按钮，当按钮被点击时，它应当调用一个 action 来减少商品数量，当商品数量减到 0 时，删除购物车中的商品。先不用 AJAX 实现它，然后使用 AJAX 实现。
-- 使图片可点击，点击之后，将对应商品添加到购物城中。
-- 当 product 发生变化时，突出显示在接收广播消息变化的商品。
+- 使图片可点击，点击之后，将对应商品添加到购物车中。
+- 当 product 发生变化时，对在广播消息中更新的商品进行高亮显示。
