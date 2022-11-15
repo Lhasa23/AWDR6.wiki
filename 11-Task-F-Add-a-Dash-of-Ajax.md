@@ -673,8 +673,7 @@ consumer.subscriptions.create("ProductsChannel", {
 ```
 Started GET "/cable" for ::1 at 2016-03-13 11:02:42 -0400
 Started GET "/cable/" [WebSocket] for ::1 at 2016-03-13 11:02:42 -0400
-Successfully upgraded to WebSocket (REQUEST_METHOD: GET,
-HTTP_CONNECTION: keep-alive, Upgrade, HTTP_UPGRADE: websocket)
+Successfully upgraded to WebSocket (REQUEST_METHOD: GET, HTTP_CONNECTION: keep-alive, Upgrade, HTTP_UPGRADE: websocket)
 ProductsChannel is transmitting the subscription confirmation
 ProductsChannel is streaming from products
 ```
