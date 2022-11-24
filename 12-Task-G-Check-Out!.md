@@ -95,11 +95,11 @@ class OrdersControler < ApplicationController
   before_action :set_cart, only: [:new, :create]
   before_action :ensure_cart_isnt_empty, only: :new
   before_action :set_order, only: [:show, :edit, :update, :destroy]
-  
+
   # ...
-  
+
   private
-  
+
   def ensure_cart_isnt_empty
     if @cart.line_items.empty?
       redirect_to store_index_url, notice: 'Your cart is empty'
@@ -122,7 +122,7 @@ end
 
 test  "should get new" do
   post line_items_url, params: { product_id: products(:ruby).id }
-  
+
   get new_order_url
   assert_reponse :success
 end
@@ -172,7 +172,7 @@ end
     <div id="error_explanation">
       <h2><%= pluralize(order.errors.count, "error") %>
       prohibited this order from being saved:</h2>
-      
+
       <ul>
         <% order.errors.full_messages.each do |message| %>
           <li><%= message %></li>
@@ -180,28 +180,28 @@ end
       </ul>
     </div>
   <% end %>
-  
+
   <div class="field">
     <%= form.label :name %>
     <%= form.text_field :name, size: 40 %>
   </div>
-  
+
   <div class="field">
     <%= form.label :address %>
     <%= form.text_area :address, rows: 3, cols: 40 %>
   </div>
-  
+
   <div class="field">
     <%= form.label :email %>
     <%= form.email_field :email, size: 40 %>
   </div>
-  
+
   <div class="field">
     <%= form.label :pay_type %>
     <%= form.select :pay_type, Order.pay_types.keys,
                     prompt: 'Select a payment method' %>
   </div>
-  
+
   <div class="actions">
     <%= form.submit 'Place Order' %>
   </div>
@@ -350,3 +350,133 @@ two:
 注意如果你没有做课后练习，那你这次就需要修改 products 和 carts 中的所有引用。
 
 你还可以自行添加其他变动，但是现在的首要目标是让功能性测试通过。这样我们就需要来实现 model。
+
+
+### 捕获订单细节
+让我们在控制器中实现 `create()` action， 它做了一下处理：
+1. 捕获表单中的值，填充 order model object
+2. 向订单中添加购物车中 line_items
+3. 验证和保存订单，如果失败了，展示恰当的信息，提示用户修正问题
+4. 一旦订单保存成功了，删除购物车，重新展示 catalog 页面，展示一个提示信息，表明订单已经生成了。
+
+我们定义他们之间的关系，先定义 line item 对 order 的关系：
+```ruby
+# app/models/line_item.rb
+class LineItem < ApplicationRecord
+   belongs_to :order, optional: true
+   belongs_to :product
+   belongs_to :cart, optional: true
+
+   def total_price
+    product.price * quantity
+   end
+end
+```
+然后，定义order 对 line item 的关系，再次表明所有的 line item 属于 order，一旦 order 删除了，删除所有的相关的 line items。
+```ruby
+# app/models/order.rb
+class Order < ApplicationRecord
+  has_many :line_items, dependent: :destroy
+  # ...
+end
+```
+
+最终 `create()` action 的代码实现类似这样：
+```ruby
+# app/controllers/orders_controller.rb
+def create
+  @order = Order.new(order_params)
+  @order.add_line_items_from_cart(@cart)
+  respond_to do |format|
+    if @order.save
+      Cart.destroy(session[:cart_id])
+      session[:cart_id] = nil
+      format.html { redirect_to store_index_url, notice: 'Thank you for your order.' }
+      format.json { render :show, status: :created, location: @order }
+    else
+      format.html { render :new }
+      format.json { render json: @order.errors, status: :unprocessable_entity }
+    end
+  end
+end
+```
+
+我们首先创了一个新的 Order 对象，然后使用表单中的数据初填充它。然后，添加 cart 中的 line items 到这个 order 对象中；我们稍后会写一个方法 `add_line_items_from_cart` 来处理它。
+
+接下来，将 order 及其子项和 line_items 保存到数据库中。在次过程中，order 对象会执行数据验证（但我们会理解得到结果）。
+
+Joe Asks: 我们会创建重复的订单吗?
+
+Joe 对我们的控制器中两个 action: `new` 和 `create` 都创建了 Order 对象表示担忧。他很奇怪，为什么这不会导致数据库中出现重复订单。
+
+答案是： `new` 仅仅在内存中创建了 Order 对象，以便为代码模板提供一些可供使用的东西。一旦响应发送给浏览器了，这个对象就会被抛弃，最终被 ruby 的垃圾收集器回收。它永远不会保存到数据库中。
+
+`create` 也会创建 Order 对象，而且会被表单的数据填充，这个对象确实保存到了数据库中。因此，model 对象有两个角色：映射数据到数据库或者反过来，同时，它也作为保存业务数据的常规对象。它只在需要保存的时候才会影响（写进）数据库，通常是是调用 `save(）` 方法。
+
+保存成功了，我们要做两件事。首先，删除 session 中的购物车，为客户下一次订单做准备。然后，重新展示 catalog 页面，使用 `redirect_to` 方法展示一个成功的消息。相反，如果保存失败了，重新展示购物车和结账表单。
+
+在 `create` action 中，我们假设 order 对象已经有了 `add_line_items_from_cart()` 方法，我们现在来实现它：
+```ruby
+# app/models/order.rb
+class Order < ApplicationRecord
+# ...
+  def add_line_items_from_cart(cart)
+    cart.line_items.each do |item|
+      item.cart_id = nil
+      line_items << item
+    end
+  end
+end
+```
+
+对于购物车中每一个 line item，我们将其从购物车转换到 order 里，我们需要做两件事，首先是将 `cart_id` 设置成 `nil`，避免我们删除 cart 的时候出问题。
+
+然后，我们将 item 本身赋值给订单 order 的 line_items 集合中。注意，我们没有对外键做任何特殊处理， 诸如将 `order_id` 列设置为新建的订单。Rails 自动为我们处理了，通过在 model Order 和 LineItem 中的 `has_many()` 和 `belongs_to()`。追加每一个新的 item 到 line_items 集合中，将处理交给 Rails。我们也需要更新测试反应新的重定向。
+```ruby
+# app/test/controllers/orders_controller_test.rb
+test "should create order" do
+  assert_difference('Order.count') do
+    post orders_url, params: { order: { address: @order.address,
+    email: @order.email, name: @order.name,
+    pay_type: @order.pay_type } }
+  end
+  assert_redirected_to store_index_url
+end
+```
+
+这是本模块的第一个测试，在结账页面，不填写表单并点击 **Place Order** 按钮，你应该看到付款页面展示错误信息，提示字段不能为空，截图如下(12-3):
+![](images/12/12-3.png)
+假如我们填好了数据（截图如下：12-4），并且点击 **Place Order** 按钮，我们会看到页面回到了 catalog 页面，截图见12-5。
+![](images/12/12-4.png)
+![](images/12/12-5.png)
+
+但它能正常工作吗？我们在数据库里查看一下，使用 Rails 的命令 `dbconsole`，它将打开一个我们配置的数据库的可交互的命令行界面。
+```bash
+depot> bin/rails dbconsole
+SQLite version 3.8.2
+Enter ".help" for instructions
+sqlite> .mode line
+sqlite> select * from orders;
+id = 1
+name = Dave Thomas
+address = 123 Main St
+email = customer@example.com
+pay_type = 0
+created_at = 2016-05-29 02:31:04.964785
+updated_at = 2016-05-29 02:31:04.964785
+sqlite> select * from line_items;
+id = 10
+product_id = 2
+cart_id =
+created_at = 2016-05-29 02:30:26.188914
+updated_at = 2016-05-29 02:31:04.966057
+quantity = 1
+price = 45
+order_id = 1
+sqlite> .quit
+```
+
+尽管你看到的界面细节上有些不一样，像版本号不一样，日期不一样（价格将展示你之前做的联系中设置的价格），你应该看到一个订单和你选中的一条或者多条 line_item。
+
+现在用户可以付款和购买商品了，消费者需要一种方式来查看订单，直接在数据库里查看是不可能被接受的。我们也没有足够的时间来建立一个成熟的后台管理。所以我们将利用现有的各种 **Atom feed readers**（类似RSS订阅），然后把我们的订单数据导出来作为一个 **Atom feed**，从而消费客能够迅速查看他们购买了什么。
+
