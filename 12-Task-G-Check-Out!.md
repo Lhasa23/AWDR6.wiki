@@ -350,3 +350,32 @@ two:
 注意如果你没有做课后练习，那你这次就需要修改 products 和 carts 中的所有引用。
 
 你还可以自行添加其他变动，但是现在的首要目标是让功能性测试通过。这样我们就需要来实现 model。
+
+## 迭代 G2：Atom Feeds
+
+通过使用一种标准的 feed 格式例如 Atom，你就能立刻利用起来大量预先准备好的客户端。因为 Rails 已经知晓了它们的 ID，日期以及链接。这就能帮助你从这些繁琐的细节中解放出来而去关注如何制作一个人类可读的总结。我们从为 products controller 添加一个新的 action 开始：
+
+```ruby
+# app/controllers/products_controller.rb
+# ......
+def who_bought
+  @product = Product.find(params[:id])
+  @latest_order = @product.orders.order(:updated_at).last
+  if stale?(@latest_order)
+    respond_to do |format|
+      format.atom
+    end
+  end
+end
+# ......
+```
+
+> 快问快答：为什么用 Atom？
+> 
+> 有一大堆不同的 feed 格式——而最常提到的无非是 RSS 1.0，RSS 2.0 和 Atom，它们分别于 2000，2002，2005 年提出。这三种格式标准一直被广泛使用。为了适应性考虑，大多数网站都支持多种格式标准兼容，但这并不必要反而会增加用户使用难度，所以通常情况下不推荐这么做。
+> 
+> Ruby 语言提供了一个底层库用来生成任何一种格式（甚至包括其他版本的 RSS）。最佳实践是，稳定使用这三种格式标准之一。
+> 
+> Rails 框架提倡约定大于配置，它选用了 Atom 作为约定的 feed 格式。它被 IETF 指定为互联网社区的一个互联网标准轨道协议。Rails 提供了一个高层级的 helper `atom_feed`，它会处理 Rails 约定中的大量细节例如 ID 和日期。
+
+另外
