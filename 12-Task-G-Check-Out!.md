@@ -1,20 +1,22 @@
 盘点一下，到目前为止，我们做了一个基本的产品管理系统；我们已经实现了产品目录，拥有一个看起来很时髦的购物车。基于此，现在我们需要买主真正购买购物车中的商品。让我们实现一个结账功能。
 
-我们不会在此过多纠缠。现在，所有需要我们做的事情是捕捉客户的联系方式和付款详情。有了这些，我们就可以在数据库中构建一个订单。在此过程中，我们将进一步研究模型、验证和表单处理。
+我们不会在此过多纠缠。现在，所有需要我们做的事情是获取客户的联系方式和付款详情。有了这些，我们就可以在数据库中构建一个订单。在此过程中，我们将进一步研究模型、验证和表单处理。
 
 ## 迭代 G1：捕获一个订单
 
-一个订单由多个 `line_ items` 以及交易细节。我们的购物车已经包含了 `line_items` 。所以，我们需要做的是基于67页和客户简短交流的应用数据图表最初设想，向 `line_items` 中增加一列 `order_id` 以及创建 `order` 表。
+一个订单由多个 `line_ items` 以及交易细节组成。我们的购物车已经包含了 `line_items` 。所以，我们需要做的是基于 67 页和客户简短交流的应用数据图表最初设想，向 `line_items` 中增加一列 `order_id` 以及创建 `order` 表。
 
 首先，我们创建 `order` model，并更新 `line_items` 表。
+
 ```bash
 depot> bin/rails generate scaffold Order name address:text email pay_type:integer
 depot> bin/rails generate migration add_order_to_line_item order:references
 ```
 
-注意，我们有两个字段没有指定数据类型，这是因为数据类型默认为 string 类型。还有另一种捷径，Rails 在常见场景中让事情变得简单，而不是在你声明数据类型的时候让事情变得笨重。
+注意，我们有两个字段没有指定数据类型，这是因为数据类型默认为 string 类型。这是另一种快捷方式，Rails 在常见场景中让事情变得简单，而不是在你声明数据类型的时候让事情变得笨重。
 
 注意，我们把 `pay_type` 定义成整型，这是一种高效的数据存储方式，它只能存储离散值；用这种方式存储数据要求记录值和支付方式的关系。Rails 通过在 model 类中定义枚举来实现。将以下代码添加到 **app/model/order.rb** 文件中：
+
 ```ruby
 # depot/app/models/order.rb
 class Order < ApplicationRecord
@@ -25,7 +27,9 @@ class Order < ApplicationRecord
   }
 end
 ```
+
 最后，我们需要更新第二个迁移，来设置 cart_id 可以是 null。通过更新现有的 `add_reference` 那一行，添加 `null: true`，然后新增一行 `change_column` 让 cart_id 字段可以为 null。
+
 ```ruby
 # rails6/depot_o/db/migrate/20190425000008_add_order_to_line_item.rb
 class AddOrderToLineItem < ActiveRecord::Migration[6.0]
@@ -35,7 +39,9 @@ class AddOrderToLineItem < ActiveRecord::Migration[6.0]
   end
 end
 ```
+
 既然我们创建好了迁移，我们执行一下：
+
 ```bash
 depot> bin/rails db:migrate
 == 20190425000007 CreateOrders: migrating ==============================
@@ -50,10 +56,11 @@ depot> bin/rails db:migrate
 == 20190425000008 AddOrderToLineItem: migrated (0.0246s) ===============
 ```
 
-Joe Ask: 信用卡在哪执行？
-在真实世界中，我们可能想让我们应用能够处理商业结账。我们甚至想集成处理信用卡。可是集成后端支付处理系统需要大量的耗费心思的文书工作，这会分散读者对 Rails 的注意力，所以我们现在暂不讨论这些细节。
+> Joe Ask: 信用卡在哪执行？
+>
+> 在真实世界中，我们可能想让我们应用能够处理商业结账。我们甚至想集成处理信用卡。可是集成后端支付处理系统需要大量的耗费心思的文书工作，这会分散读者对 Rails 的注意力，所以我们现在暂不讨论这些细节。
 
-因为数据库中 schema_migrations 表中没有最新的两个迁移记录。 `db:migrate` 任务执行两个迁移到数据库中。我们当然可以创建好一个迁移之后，就执行一次迁移任务。
+因为数据库中 `schema_migrations` 表中没有最新的两个迁移记录。 `db:migrate` 任务执行两个迁移到数据库中。我们当然可以创建好一个迁移之后，就执行一次迁移任务。
 
 ### 创建订单捕获表单
 
@@ -309,7 +316,7 @@ class Order < ApplicationRecord
 end
 ```
 
-一些人可能会疑惑为什么我们要费劲验证支付方式，它的值不就是给定的选择列表中包含的合法值么？这是因为，一个应用不能假定收到的值仍然包含在出示给定的值中。很有可能会出现一些恶毒的黑客绕过表单直接提交数据。如果他们设置一个未知的支付类型，那他们就能免费获取那些商品了。
+一些人可能会疑惑为什么我们要费劲验证支付方式，它的值不就是给定的选择列表中包含的合法值么？这是因为，一个应用不能假定收到的值仍然是某个初始给定的值。很有可能会出现一些恶毒的黑客绕过表单直接提交数据。如果他们设置一个未知的支付类型，那他们就能免费获取那些商品了。
 
 注意我们已经在页面顶端循环展示了 `@order.errors`。这些错误也会报告验证失败的信息。
 
@@ -352,13 +359,15 @@ two:
 你还可以自行添加其他变动，但是现在的首要目标是让功能性测试通过。这样我们就需要来实现 model。
 
 ### 捕获订单细节
-让我们在控制器中实现 `create()` action， 它做了一下处理：
+
+让我们在控制器中实现 `create()` action， 它做了以下处理：
 1. 捕获表单中的值，填充 order model object
 2. 向订单中添加购物车中 line_items
 3. 验证和保存订单，如果失败了，展示恰当的信息，提示用户修正问题
 4. 一旦订单保存成功了，删除购物车，重新展示 catalog 页面，展示一个提示信息，表明订单已经生成了。
 
 我们定义他们之间的关系，先定义 line item 对 order 的关系：
+
 ```ruby
 # app/models/line_item.rb
 class LineItem < ApplicationRecord
@@ -371,7 +380,9 @@ class LineItem < ApplicationRecord
    end
 end
 ```
-然后，定义order 对 line item 的关系，再次表明所有的 line item 属于 order，一旦 order 删除了，删除所有的相关的 line items。
+
+然后，定义 order 对 line item 的关系，再次表明所有的 line item 属于 order，一旦 order 删除了，删除所有的相关的 line items。
+
 ```ruby
 # app/models/order.rb
 class Order < ApplicationRecord
@@ -381,6 +392,7 @@ end
 ```
 
 最终 `create()` action 的代码实现类似这样：
+
 ```ruby
 # app/controllers/orders_controller.rb
 def create
@@ -404,17 +416,18 @@ end
 
 接下来，将 order 及其子项和 line_items 保存到数据库中。在次过程中，order 对象会执行数据验证（但我们会理解得到结果）。
 
-Joe Asks: 我们会创建重复的订单吗?
-
-Joe 对我们的控制器中两个 action: `new` 和 `create` 都创建了 Order 对象表示担忧。他很奇怪，为什么这不会导致数据库中出现重复订单。
-
-答案是： `new` 仅仅在内存中创建了 Order 对象，以便为代码模板提供一些可供使用的东西。一旦响应发送给浏览器了，这个对象就会被抛弃，最终被 ruby 的垃圾收集器回收。它永远不会保存到数据库中。
-
-`create` 也会创建 Order 对象，而且会被表单的数据填充，这个对象确实保存到了数据库中。因此，model 对象有两个角色：映射数据到数据库或者反过来，同时，它也作为保存业务数据的常规对象。它只在需要保存的时候才会影响（写进）数据库，通常是是调用 `save(）` 方法。
+> Joe Asks: 我们会创建重复的订单吗?
+>
+> Joe 对我们的控制器中两个 action: `new` 和 `create` 都创建了 Order 对象表示担忧。他很奇怪，为什么这不会导致数据库中出现重复订单。
+>
+> 答案是： `new` 仅仅在内存中创建了 Order 对象，以便为代码模板提供一些可供使用的东西。一旦响应发送给浏览器了，这个对象就会被抛弃，最终被 ruby 的垃圾收集器回收。它永远不会保存到数据库中。
+>
+> `create` 也会创建 Order 对象，而且会被表单的数据填充，这个对象确实保存到了数据库中。因此，model 对象有两个角色：映射数据到数据库或者反过来，同时，它也作为保存业务数据的常规对象。它只在需要保存的时候才会影响（写进）数据库，通常是调用 `save(）` 方法。
 
 保存成功了，我们要做两件事。首先，删除 session 中的购物车，为客户下一次订单做准备。然后，重新展示 catalog 页面，使用 `redirect_to` 方法展示一个成功的消息。相反，如果保存失败了，重新展示购物车和结账表单。
 
 在 `create` action 中，我们假设 order 对象已经有了 `add_line_items_from_cart()` 方法，我们现在来实现它：
+
 ```ruby
 # app/models/order.rb
 class Order < ApplicationRecord
@@ -510,13 +523,15 @@ end
 
 
 ## 我们刚刚做了什么
-在相当端的时间内，我们做了如下的工作：
+
+在相当短的时间内，我们做了如下的工作：
 - 我们创建了一个表单捕获订单细节，并把它关联到一个新的 order model
 - 我们增加了校验，并使用 helper 方法向用户展示错误提示
-- 我们提供了一个 feed (种子)，从而管理员能够监控进来的订单
+- 我们提供了一个 feed，从而管理员能够监控进来的订单
 
 ## 自习天地
+
 这有些你可以自己尝试的内容：
-- 找到 `who_bought` 请求的 HTML 和 JSON 格式的视图。尝试一下通过 ` @product.to_json(include: :orders)` 来渲染包含订单信息的的 JSON 视图。对于 XML，使用 `ActiveModel::Serializers::Xml`
+- 找到 `who_bought` 请求，然后将 HTML 或者 JSON 改成需要尝试的内容。尝试一下通过 ` @product.to_json(include: :orders)` 来渲染包含订单信息的的 JSON 视图。对于 XML，使用 `ActiveModel::Serializers::Xml`
 - 当 checkout 已经展示，假如你点击侧边栏中的 **Checkout** 按钮，将会发生什么？在这种情况下，你能找到一种方式禁用按钮吗？
 - 可能得付款方式现在是作为常量存储在了 `Order` 类中，你能改一下，把它存到数据库的表中吗？改了之后仍然需要对这个字段做校验吗？
