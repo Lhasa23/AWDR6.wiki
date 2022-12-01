@@ -538,15 +538,15 @@ end
 # app/views/products/who_bought.atom.builder
 atom_feed do |feed|
   feed.title "Who bought #{@product.title}"
-  
+
   feed.updated @latest_order.try(:updated_at)
-  
+
   @product.orders.each do |order|
     feed.entry(order) do |entry|
       entry.title "Order #{order.id}"
       entry.summary type: 'xhtml' do |xhtml|
         xhtml.p "Shipped to #{order.address}"
-        
+
         xhtml.table do
           xhtml.tr do
             xhtml.th 'Product'
@@ -590,6 +590,62 @@ class Product < ApplicationRecord
 end
 ```
 
+对于每一个订单，我们提供了 `title`、 `summary` 和 `author`。 `summary` 是完整的 XHTML， 我们通过它生成了表格，表格包含产品名称、订单数量以及总价。我们在表格的后面加上一个包含 `pay_type` 的段落。
+
+为了能让它生效，我们需要定义一个路由。对应的 action 响应 HTTP GET 请求，并且会对集合成员（准确的说，是单个的商品）进行操作，而不是整个集合（在本例中指的是全部产品）：
+
+```ruby
+# depot/config/routes.rb
+Rails.application.routes.draw do
+   resources :orders
+   resources :line_items
+   resources :carts
+   root 'store#index', as: 'store_index'
+   resources :products do
+    get :who_bought, on: :member
+  end
+  # For details on the DSL available within this file, see
+  # https://guides.rubyonrails.org/routing.html
+end
+```
+
+我们可以自己动手尝试一下：
+
+```bash
+depot> curl --silent http://localhost:3000/products/3/who_bought.atom
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xml:lang="en-US" xmlns="http://www.w3.org/2005/Atom">
+  <id>tag:localhost,2005:/products/3/who_bought</id>
+  <link type="text/html" href="http://localhost:3000" rel="alternate"/>
+  <link type="application/atom+xml" href="http://localhost:3000/info/who_bought/3.atom" rel="self"/>
+  <title>Who bought Programming Ruby 1.9</title>
+  <updated>2016-01-29T02:31:04Z</updated>
+  <entry>
+    <id>tag:localhost,2005:Order/1</id>
+    <published>2016-01-29T02:31:04Z</published>
+    <updated>2016-01-29T02:31:04Z</updated>
+    <link rel="alternate" type="text/html" href="http://localhost:3000/orders/1"/>
+    <title>Order 1</title>
+    <summary type="xhtml">
+      <div xmlns="http://www.w3.org/1999/xhtml">
+        <p>Shipped to 123 Main St</p>
+        <table>
+        ...
+        </table>
+        <p>Paid by check</p>
+      </div>
+    </summary>
+    <author>
+      <name>Dave Thomas</name>
+      <email>customer@pragprog.com</email>
+    </author>
+  </entry>
+</feed>
+```
+
+看起来是正常工作的。现在我们在自己喜欢的 feed reader 中订阅它。
+
+最好我们的客户也能喜欢它。我们已经实现了产品维护、基础的 catalog 页面以购物车，现在我们也有了一个简单的订单系统。显然我们得写某种完整的应用，但是这可能需要等待新的迭代（在本书我们将跳过它；它没有太多关于 Rails 的新东西）。
 
 ### 我们刚刚做了什么
 
