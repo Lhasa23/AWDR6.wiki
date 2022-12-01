@@ -528,7 +528,67 @@ end
 
 你可能对浏览器缓存的概念很熟悉；同样的理念也用在 feed 聚合器上。
 
-它工作的方式是返回值包含一些元数据，用于识别内容的最后一次修改以及一个名叫 ETag 的哈希值。如果后面的
+它工作的方式是返回值包含一些元数据，用于识别内容的最后一次修改以及一个名叫 ETag 的哈希值。如果后面的请求提供了返回数据，服务器就会响应一个空响应体以及一个数据未修改的标识。
+
+由于 Rails 的约定，我们不需要担心中间的机制。你只需要确定好内容的来源，Rails 就会做好剩下的工作。在这里，我们使用最后一条订单。在 `if` 代码中，我们正常的进行一个请求。
+
+然后加入 `format.atom`，我们就能让 Rails 去寻找一个名叫 *who_bought.atom.builder* 的模板。这个模板可以使用通用 XML 功能，Builder 会提供和使用 Atom feed 格式对应的 `atom_feed` helper 方法：
+
+```ruby
+# app/views/products/who_bought.atom.builder
+atom_feed do |feed|
+  feed.title "Who bought #{@product.title}"
+  
+  feed.updated @latest_order.try(:updated_at)
+  
+  @product.orders.each do |order|
+    feed.entry(order) do |entry|
+      entry.title "Order #{order.id}"
+      entry.summary type: 'xhtml' do |xhtml|
+        xhtml.p "Shipped to #{order.address}"
+        
+        xhtml.table do
+          xhtml.tr do
+            xhtml.th 'Product'
+            xhtml.th 'Quantity'
+            xhtml.th 'Total Price'
+          end
+          order.line_items.each do |item|
+            xhtml.tr do
+              xhtml.td item.product.title
+              xhtml.td item.quantity
+              xhtml.td number_to_currency item.total_price
+            end
+          end
+          xhtml.tr do
+            xhtml.th 'total', colspan: 2
+            xhtml.th number_to_currency \
+              order.line_items.map(&:total_price).sum
+          end
+        end
+        xhtml.p "Paid by #{order.pay_type}"
+      end
+      entry.author do |author|
+        author.name order.name
+        author.email order.email
+      end
+    end
+  end
+end
+```
+
+在整个 feed 的流程中，我们只需要提供两个信息：最后一次更新的商品名和日期。如果不存在订单，`updated_at` 的值就会为空，Rails 就会使用现在的时间。
+
+然后我们迭代每一个通过 `@product.orders` 关联到产品的订单。不过商品和订单并没有直接关系，它们通过 line items 间接关联。一个商品的订单就是这个商品对应的 line items 的订单。我们可以通过定义一个 `orders()` 函数来实现这一关系，但是 Rails 提供了一种方法来帮助我们实现，因为这个间接关系也是一种常用的模式。我们之前使用 `has_many()` 函数是为了定义商品关联多条 line items，不过这一函数也有一个可选的参数 `through`：这个参数会告知 Rails 这个是间接关系。在本例中，我们告知了 Rails 一个商品会通过存在的 line items 关联多条订单：
+
+```ruby
+# app/models/product.rb
+class Product < ApplicationRecord
+  has_many :line_items
+  has_many :orders, through: :line_items
+  #...
+end
+```
 
 
 ### 我们刚刚做了什么
