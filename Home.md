@@ -30,3 +30,14 @@
 
 - 例：当前使用的文件为 *app/controllers/store_controller.rb*
 - 例：这些文件都是以 *.rb* 结尾
+
+### 文章翻译中的灰块说明使用 > 包围
+
+例如：
+
+![image](https://user-images.githubusercontent.com/32833878/203885537-b43df073-cde6-457c-8a1d-b1dac20a3566.png)
+
+使用如下格式
+> **一些建议**
+>
+> 这是一段文中的灰块内容
