@@ -2,6 +2,18 @@
 
 我们可以一次性把五个表单项全部堆在页面上，但是这立刻会因为低用户体验而招致客户的强烈反对。那么我们是否可以通过选择的支付类型自动生成合适的表单项呢？动态改变 UI 的元素内容必然需要用到 JavaScript，但是这种需求要写的 JavaScript 会非常复杂。Rails 调用的 JavaScript 像是一个应用级 JavaScript，我们可以通过 Webpacker 来管理它们。Webpacker 可以处理大量复杂的初始设置，这样我们就可以主要关注如何努力提升客户——当然也包括用户——的体验。（回顾 *第一章，安装 Rails，on page 3*，那时用到的一些安装指令在本章依旧有用。）
 
+## 迭代 H1：表单动态添加字段
+我们需要一个动态表单、基于用户选择的 `pay_type` 来更改展示的字段。尽管我们可以通过 JQuery 胡拼乱凑，假如我们使用更新的 JavaScript 库，像 React，它会更加清晰。这也将形成一个固定的基础表格，后续我们简单的增加额外特性。
+
+使用 JavaScript 库或者框架通常是困难的，因为他们负担的配置远比我们在 Rails 中看到的多。为了帮助解决复杂性，Rails 引入了 Webpacker，它向 Webpack 提供了配置。Webpack 是一个管理我们所写 Javascript 代码的工具。注意它们的名字很相似，Webpacker 是一个 gem 包，它是 Rails 的一部分并且在 Rials APP 内部初始化 Webpack。
+
+管理 JavaScript 是异常复杂的。通过使用 Webpack， 我们能轻松的将我们的 JavaScript 代码放在若干不同的文件中，引入第三方的库（比如说 React），和使用 JavaScript 的不被浏览器支持的高级属性（例如：定义类的能力）。Webpack 把所有的 JavaScript 文件以及我们用到的第三方库编译到一个包中。因为这不仅仅只是我们试图中分布的少量 JavaScript，Rails 将其称之为类似应用的 Javascript。
+
+尽管在 Rails 中我们可以直接使用 Webpack，配置 Webpack 是是极度复杂的。它是高度定制化的、灵活的，意味着开发者必须做很多的决定才能运行起来。Webpacker 基本上是 Rails 团队决定的，并且将它打包成了一个 gem 包。Webpacker 做的几乎所有事情就是为 Webpack 和 React 提供能正常运行的配置，从而让我们专注于写 JavaScript 代码，而不是配置工具。但 Webpack 是我们每天都用的上的 JavaScript 管理工具。
+
+React 是一个快速生成动态用户界面的 JavaScript 视图库。我们会使用它来创建动态支付细节表单，Webpacker 确保配置启动尽可能的简单。这说明还有少量的启动工作需要做。
+
+首先，我们通过 Webpacker 来安装 React。之后，我们用 React 渲染版本的 dropdown 替换现有的支付类型 dropdown，改版本将会演示所有改动的地方是如何组合在一起的。有了它，我们将增强 React 驱动的支付类型选择器，以显示我们想要的动态表单元素。
 
 ### 为 Webpack 更新我们的开发环境
 
