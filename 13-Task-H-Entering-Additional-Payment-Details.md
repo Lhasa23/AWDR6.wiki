@@ -43,8 +43,6 @@ Webpacker 允许我们分别管理任意数量的 JavaScript 包。我们可以�
 
 上面已经验证了建立 Webpack 的可行性，不过我们还不知道如何继续后面的工作。*.jsx* 文件是什么东西？*app/javascript/packs/hello_react.jsx* 里奇怪的语法又是怎么回事？我们会用什么是 React 以及为什么使用它来回答这些问题。
 
-正如下面提到的，
-
 正如下面提到的，React 是 JavaScript 的一个框架。就像是我们之前使用的 *.erb* 文件，React 会动态渲染 HTML。但是与 ERB 不同的是，React 在浏览器中工作，并且执行速度很快。因为选择支付方式只会影响页面中的一小部分，使用 React 来渲染这一部分比起服务端渲染能更好的提高用户体验。
 
 React 不只是一个可以调用些方便功能的函数的库。它实际上是一个包括了 JavaScript 扩展的小型框架，可以简化我们的工作——只要我们学会了如何使用扩展功能。我们使用时，创建一个动态的支付详情表单就会变得简单易懂易管理，感谢 Webpacker。
@@ -54,6 +52,62 @@ React 的核心概念是组件。一个组件就是一个 view，基于一些状
 我们当然可以通过使用 React 的 JavaScript API 来完成上面工作。但是这样的代码会很复杂，难以阅读，难以维护。上面提到 React 是 JavaScript 的扩展，那么其扩展形式就是 JSX。JSX 允许你把 JavaScript 代码和 类-HTML 代码写在同一个文件中。第一眼看上去这种方式可能会有点奇怪，但是这对于实现组件来说十分方便。
 
 React 为 JSX 提供了一个编译器，然后 Webpack 可以在其打包进程中使用这个编译器。接下来让我们学习 JSX 真正的写法，以及它是如何把我们现有的支付类型下拉选替换成 React 组件还不改变其表现形式的。
+
+
+
+### 基于用户操作动态替换组件
+
+为了监测纯 JavaScript 中的事件，我们会给 `select` 元素添加 `onchange` 属性，把它的值设置给我们想要执行的 JavaScript 代码。在 React 中也是以同样的方式运行，只有一点不同那就是 `onChange` 属性名（注意区别在于大写的 C）：
+
+```jsx
+import React from 'react'
+
+class PayTypeSelector extends React.Component {
+  render() {
+    return (
+      <div className="field">
+        <label htmlFor="order_pay_type">Pay type</label>
+        <select onChange={this.onPayTypeSelected} name="order[pay_type]">
+          <option value="">Select a payment method</option>
+          <option value="Check">Check</option>
+          <option value="Credit card">Credit card</option>
+          <option value="Purchase order">Purchase order</option>
+        </select>
+      </div>
+    );
+  }
+}
+```
+
+要注意我们没有直接引用 `onChange` 的值而是使用一对花括号包裹起来。这是 JSX 的另一个特性也是实现动态渲染的必要部分。花括号允许我们插入 JavaScript，更像是 Ruby 中的 `#{...}` 或者像 ERB 中的 `<%= ... %>`。React 清楚重渲染 HTML 的时候在正确的地方引用值。
+
+我们现在可以定义一个 `onPayTypeSelected()` 函数：
+
+```jsx
+
+import React from 'react'
+
+class PayTypeSelector extends React.Component {
+  onPayTypeSelected(event) {
+    console.log(event.target.value);
+  }
+  render() {
+    return (
+      <div className="field">
+        <label htmlFor="order_pay_type">Pay type</label>
+        <select onChange={this.onPayTypeSelected} name="order[pay_type]">
+          <option value="">Select a payment method</option>
+          <option value="Check">Check</option>
+          <option value="Credit card">Credit card</option>
+          <option value="Purchase order">Purchase order</option>
+        </select>
+      </div>
+    );
+  }
+}
+```
+
+这个实现声明了我们如何访问用户选择。
 
 ### 集成 Webpack 和 React
 
@@ -65,7 +119,7 @@ React 为 JSX 提供了一个编译器，然后 Webpack 可以在其打包进程
 >
 > 你可以通过在 *config/application* 中将 `:credit_card_number` 加入 `config.filter_parameters` 配置项中，避免将信用卡号记录。
 >
-> `config.filter_parameters += [ :credit_card_number ]` 
+> `config.filter_parameters += [ :credit_card_number ]`
 webpack 是 Rails 的最佳实践之一。它的规范能够帮助我们避免一些不一致的开发行为，比如文件的放置位置，还有提供一些基础的机制，这样我们就能够将精力集中于开发的核心问题，而不需要太过关心边边角角的配置。即使你在学习本节前并不知晓 React，如今你也可以利用 React 构建一些相对复杂的功能。更重要的是，这些代码都待在合适的地方。
 
 我们已经有段时间没有完整地运行过应用的测试。因为我们现在主要开发的是 JavaScript 代码，所以如果不在浏览器中执行应用就无法对这些代码进行测试。在更早版本的 Rails 中，开发者要实现上述测试行为就必须亲自引入额外的库。但 Rails 6 框架早已为你做好了一切准备工作。
