@@ -123,3 +123,17 @@ class PayTypeSelector extends React.Component {
 webpack 是 Rails 的最佳实践之一。它的规范能够帮助我们避免一些不一致的开发行为，比如文件的放置位置，还有提供一些基础的机制，这样我们就能够将精力集中于开发的核心问题，而不需要太过关心边边角角的配置。即使你在学习本节前并不知晓 React，如今你也可以利用 React 构建一些相对复杂的功能。更重要的是，这些代码都待在合适的地方。
 
 我们已经有段时间没有完整地运行过应用的测试。因为我们现在主要开发的是 JavaScript 代码，所以如果不在浏览器中执行应用就无法对这些代码进行测试。在更早版本的 Rails 中，开发者要实现上述测试行为就必须亲自引入额外的库。但 Rails 6 框架早已为你做好了一切准备工作。
+
+### 我们刚刚做了什么
+
+- 我们将静态的 `form_select` 替换为动态的表单组件，它能够根据用户的选择变化。
+- 通过 Webpacker 提供和集成所有必须的 JavaScript 依赖，使浏览器能够及时实现动态变化。
+- 我们使用 Capybara 和 ChromeDriver 进行系统集成测试。
+
+### 自习天地
+
+下列是一些你可以自己尝试的任务：
+
+- check 并不是唯一的支付类型，对应的 routing number 也不是唯一需要新增或删除的动态字段。所以需要扩展系统测试，使其包含其他支付类型和对应的新增字段。
+- 添加测试检测 Add to Cart 和 Empty Cart 按钮是否正确显示和隐藏购物车。
+- 为 [Iteration F3: Highlighting Changes](https://github.com/Lhasa23/AWDR6/wiki/11-Task-F-Add-a-Dash-of-Ajax#%E8%BF%AD%E4%BB%A3-f3%E5%8F%98%E5%8C%96%E9%AB%98%E4%BA%AE) 的高亮功能添加测试。
