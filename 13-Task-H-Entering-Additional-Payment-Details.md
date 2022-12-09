@@ -15,6 +15,37 @@ React 是一个快速生成动态用户界面的 JavaScript 视图库。我们�
 
 首先，我们通过 Webpacker 来安装 React。之后，我们用 React 渲染版本的 dropdown 替换现有的支付类型 dropdown，改版本将会演示所有改动的地方是如何组合在一起的。有了它，我们将增强 React 驱动的支付类型选择器，以显示我们想要的动态表单元素。
 
+### 安装 React
+
+Webpacker 能够帮助我们安装、配置一些常用的 JavaScript 框架，比如 Angular、Vue 及 React。由于 React 总体而言更加简单易学，同时也更加适合解决我们当前的问题，所以我们选择了 React。通过 `webpacker:install:react` 命令可以利用 Webpacker 初始化 React。
+
+```shell
+bin/rails webpacker:install:react
+Copying react loader to ...config/webpack/loaders
+create config/webpack/loaders/react.js
+Copying .babelrc to app root directory
+create .babelrc
+Copying react example entry file to ...app/javascript/packs
+create app/javascript/packs/hello_react.jsx
+Installing all react dependencies
+run ./bin/yarn add react react-dom babel-preset-react from "."
+yarn add v0.20.3
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+warning "react-dom@15.4.2" has unmet peer dependency "react@^15.4.2".
+[4/4] Building fresh packages...
+success Saved lockfile.
+success Saved 26 new dependencies.
+«lots of output»
+Done in 7.17s.
+Webpacker now supports react.js
+```
+
+如果你曾使用过 Webpack 安装类似 React 的 JavaScript 框架，你就会感谢 Webpacker 为我们处理了其中大量的工作。如果你不曾有过类似的经验，那么请相信我，Webpacker 帮助我们节省了大量的时间，以及避免许多不必要的麻烦。
+
+同时 Webpacker 也会在 *app/javascript/packs/hello_react.jsx* 中创建一个 React 示例组件。现在暂时无须担心它到底有何作用。稍后，我们将通过该示例组件验证 React 是否正常安装和启用。示例组件将在我们的页面试问显示字符串 "Hello React!"，不过默认情况下并该组件并没有激活。接下来，我们要想办法将示例组件加入视图，并平滑地将 Webpacker 集成至开发环境中。
+
 ### 为 Webpack 更新我们的开发环境
 
 Webpacker 包含一个 helper 函数 `javascript_pack_tag()`，它接收的一个参数是 *app/javascript/packs* 目录下的一个文件名，最终效果是使这个文件的 JavaScript 加载到页面内。
