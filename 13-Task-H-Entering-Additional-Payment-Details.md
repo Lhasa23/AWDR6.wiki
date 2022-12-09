@@ -42,9 +42,9 @@ Done in 7.17s.
 Webpacker now supports react.js
 ```
 
-如果你曾使用过 Webpack 安装类似 React 的 JavaScript 框架，你就会感谢 Webpacker 为我们处理了其中大量的工作。如果你不曾有过类似的经验，那么请相信我，Webpacker 帮助我们节省了大量的时间，以及避免许多不必要的麻烦。
+如果你曾使用过 Webpack 安装类似 React 的 JavaScript 框架，你就会感谢 Webpacker 为我们处理了其中大量的工作。如果你不曾有过类似的经验，那么请相信我，Webpacker 帮助我们节省了大量的时间，以及避免了许多不必要的麻烦。
 
-同时 Webpacker 也会在 *app/javascript/packs/hello_react.jsx* 中创建一个 React 示例组件。现在暂时无须担心它到底有何作用。稍后，我们将通过该示例组件验证 React 是否正常安装和启用。示例组件将在我们的页面试问显示字符串 "Hello React!"，不过默认情况下并该组件并没有激活。接下来，我们要想办法将示例组件加入视图，并平滑地将 Webpacker 集成至开发环境中。
+同时 Webpacker 也会在 *app/javascript/packs/hello_react.jsx* 中创建一个 React 示例组件。现在暂时无须担心它到底有何作用。稍后，我们将通过该示例组件验证 React 是否正常安装和启用。示例组件将在我们的页面底部显示字符串 "Hello React!"，不过默认情况下该组件并没有激活。接下来，我们要想办法将示例组件加入视图，并平滑地将 Webpacker 集成至开发环境中。
 
 ### 为 Webpack 更新我们的开发环境
 
