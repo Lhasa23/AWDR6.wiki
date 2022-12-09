@@ -60,6 +60,7 @@ React 为 JSX 提供了一个编译器，然后 Webpack 可以在其打包进程
 为了监测纯 JavaScript 中的事件，我们会给 `select` 元素添加 `onchange` 属性，把它的值设置给我们想要执行的 JavaScript 代码。在 React 中也是以同样的方式运行，只有一点不同那就是 `onChange` 属性名（注意区别在于大写的 C）：
 
 ```jsx
+// app/javascript/PayTypeSelector/index.jsx
 import React from 'react'
 
 class PayTypeSelector extends React.Component {
@@ -84,7 +85,7 @@ class PayTypeSelector extends React.Component {
 我们现在可以定义一个 `onPayTypeSelected()` 函数：
 
 ```jsx
-
+// app/javascript/PayTypeSelector/index.jsx
 import React from 'react'
 
 class PayTypeSelector extends React.Component {
@@ -107,7 +108,30 @@ class PayTypeSelector extends React.Component {
 }
 ```
 
-这个实现声明了我们如何访问用户选择。
+这个实现声明了我们如何访问用户选择。`event` 参数传递了一个 React 合成事件，其内部有一个 `target` 属性是原生的 `DOMEventTarget`，`target` 内还有一个 `value` 属性其值是用户选择的支付类型。
+
+如果你刷新浏览器页面，打开 JavaScript 控制台，然后选择一个不同的支付类型，你应该可以看到控制台打印了一些信息。下图展示了每次选择一项不同的支付类型会发生什么。
+
+![](images/13/2.png)
+
+那么这个新函数中我们做了什么？回想一下，一个 React 组件无非就是一个 view 和一堆状态；当状态变化了，view 就会调用组件的 `render()` 函数进行重新渲染。我们想要 view 在用户改变了支付类型时重新渲染，那么我们就需要获取当前选择的支付类型作为组件状态。
+
+我们可以通过基类 `React.Component` 提供的 `setState()` 函数来实现：
+
+```jsx
+// app/javascript/PayTypeSelector/index.jsx
+onPayTypeSelected(event) {
+  this.setState({ selectedPayType: event.target.value });
+}
+```
+
+令人惊讶的是这样还不能工作，因为 `this` 是 `undefined`。理解 JavaScript 中的 `this` 和 Ruby 中的 `self` 类似，因为它通常是作为当前实例对类的引用，就像 Ruby 中那样。但是“通常”并不意味着“总是”。
+
+究其原因，是 JavaScript 的类和函数都是函数。当你在 JavaScript 中调用一个函数，很可能这个函数内部的 `this` 值发生了变化。当你调用一个类的实例对象中的方法时，这个方法就是一个函数，而它的 `this` 值是当前实例对象...但当方法的调用者变成一个事件监听时情况又会变得不同。
+
+
+
+
 
 ### 集成 Webpack 和 React
 
