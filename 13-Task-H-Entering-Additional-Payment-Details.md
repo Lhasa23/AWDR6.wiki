@@ -85,6 +85,130 @@ React 的核心概念是组件。一个组件就是一个 view，基于一些状
 React 为 JSX 提供了一个编译器，然后 Webpack 可以在其打包进程中使用这个编译器。接下来让我们学习 JSX 真正的写法，以及它是如何把我们现有的支付类型下拉选替换成 React 组件还不改变其表现形式的。
 
 
+### 创建 React-Powered Dropdown
+
+了解如何使用 React 和 Webpack，我们将使用 React 渲染的 dropdown 组件替换已有的 Rails 渲染的支付类型 dropdown 组件。它需要分三步来实现：
+- 创建一个新的名叫的 pay_type 的 pack，它是我们实现的根（文件）
+- 创建 **PayTypeSelector**，它会被我们用来替换已有的支付类型 dropdown
+- 通过 `javascript_pack_tag()` 和一小段标记（React 可以 hook 的代码）将组件引入到 checkout 视图中并渲染组件
+
+这并不会改变我们的应用行为，但它会允许我们了解改动的部分以及理解它们的工作原理。
+
+#### 创建新 pack
+
+正如我们提到的，packs 在 *app/javascript/packs* 目录下，所以我们将创建一个新的 pack *app/javascript/packs/pay_type.jsx*。文件里面的代码并不是一个 React 组件，只有几行代码--引入我们写的 React 组件。
+
+最直接的实现方式，就是定位到元素的 DOM 节点，然后使用 `React.render()` 将组件渲染到对应的 DOM 元素上。我们先看看代码，然后逐行解析每一行做了什么：
+
+```jsx
+// app/javascript/packs/pay_type.jsx
+import React from 'react' // ❶
+import ReactDOM from 'react-dom' // ❷
+import PayTypeSelector from 'PayTypeSelector' // ❸
+document.addEventListener('turbolinks:load', function() { // ❹
+  var element = document.getElementById("pay-type-component"); // ❺
+  ReactDOM.render(<PayTypeSelector />, element);  // ❻
+});
+```
+
+如果没有很多的 JavaScript 编码经验，或者不了解最新的 JavaScript 语言高级特性，这个文件中的许多代码会看起来陌生。让我们来逐行分解。
+
+❶ 这是我们如何访问 React。`import` 像 Ruby 中的 `require()` 一样：它允许我们访问其他文件中的代码。尽管它是 JavaScript 语言的正式标准之一，但浏览器不支持它。编译代码的时候，Webpack 为我们提供了一种实现。当处理到这一行时，它会尝试在配置的诸多路径之一去查找名叫 react.js 的文件（我们后续将了解更多）。
+
+❷ 它引入了 ReactDOM 对象，它有我们需要用到 `render()` 方法，用来渲染我们引入的组件。
+
+❸ 在这，我们引入 **PayTypeSelector**，它是我们接下来要做的组件。当我们实际上构建这个组件，我们会解释 Webpack 是如何知道在哪去找到这些代码的。现在这行代码最重要的事就是名字 **PayTypeSelector**--稍后我们会在文件中用到它。
+
+❹ 它使用了 `document` 提供的标准函数 `addEventListener()`， 来确保代码在DOM加载完成之后执行。请注意，我们没有使用更标准的 `DOMContentLoaded` 事件。
+
+由于 Turbolink 的工作机制，当页面重新加载时，`DOMContentLoaded` 事件不是每次都触发。Trubolink 为我们组织管理了页面加载事件，并相应的触发了 `turboink:load` 事件。如果你要用 `DOMContentLoaded` 事件，使用后退按钮，导航离开（跳转）页面，页面不会正确的初始化 React，并且会报错。使用 `turboink:load` 事件会确保 React 每次都能初始化、页面被渲染。
+
+❺ 这行代码是普通的 JavaScript 代码，它使用 ID **pay-type-component**来定位元素。后续我们将将在 rails view 中创建这个元素。
+
+❻ 本行代码是文件中最奇怪的代码。它甚至看起来不像 Javascript 代码！`ReactDOM.render()` 的作用是：使用 React 组件 **PayTypeSelector** 替换元素。在 JSX 文件中，实现这一点的方法是通过这个奇怪的类似 HTML 的值--`<PayTypeSelector/>`。当我们构建 `PayTypeSelector` 时，我们将看到一个更复杂的 JSX 示例；Webpack 编译 JSX 文件时，所做的部分工作是将这个奇怪的语法解释和生成能在浏览器中运行的 JavaScript 代码。我们能使用 `PayTypeSelector` 是因为我们在使用之前 `import` 了。
+
+尽管只有六行代码，但它们包含了很多信息。它看起来有点奇怪，但也合理，当你多使用 React 之后，你会习惯的。接下来我们将定义 **PayTypeSelector**。
+
+####  创建 **PayTypeSelector** 组件
+
+我们已经说过了 `import` 的作用， 现在我们要了解它的工作原理。当 Webpack 把文件编译成浏览器执行的 bundle 时，它配置了绝对路径，用来定位我们引入的文件。第一路径是 node_modules。它是我们通过 Yarn 下载安装的第三方 JavaScript 库的位置，包括 React。
+
+如果你查看 node_modules，它里面有非常多的目录，react 和 react-dom 也在其中。我们的代码不在 node_modules 目录下，而在 **app/javascript** 目录下。Webpacker 配置了 Webpack 查找这些被引入的文件。
+
+Webpack 不仅仅是查找文件（像查找 **app/javascript/PayTypeSelector.jsx**）。Rails 和 Webpack 二者都想让我们把代码组织（写在）在不同的文件中，当我们需要导入 `'PayTypeSelector` （`import`）时，Webpack就会把 **app/javascript/PayTypeSelector.jsx** 加载进来。
+
+这可能有些奇怪，但是和引用第三方 JavaScript 库是一致的，并且它也允许我们这样在需要引入 `PayTypeSelector` 的文件中这样引入。当我们构建支付详情组件，我们也会这这样引入组件。
+
+到现在为止，我们创建了文件 `app/javascript/PayTypeSelector/index.jsx`。文件包含了一个组件--渲染我们在 Rails view 中的下拉组件的额外 HTML 元素。
+
+
+React 组件不需要做太多的工作。它必须是一个继承 `React.Component` 的类（`class`）， 类中必须要有一个 `render()` 方法，方法返回组件视图标签。
+
+当然，运行在浏览器的常规 JavaScript 代码是没有类或方法。但是最新版本的 JavaScript 规范是支持创建类和方法的，和我们在 ruby 中的处理是一样的，Webpack 能将代码转换成能在浏览器中运行的代码。
+语法将在你创建的 **app/javascript/PayTypeSelector/index.jsx** 文件进行演示：
+
+```jsx
+// app/javascript/PayTypeSelector/index.jsx
+import React from 'react'
+
+class PayTypeSelector extends React.Component {
+  render() {
+    return ( <div className="field"> <label htmlFor="order_pay_type">Pay type</label> <select id="order_pay_type" name="order[pay_type]"> <option value="">Select a payment method</option> <option value="Check">Check</option> <option value="Credit card">Credit card</option> <option value="Purchase order">Purchase order</option>
+      </select>
+      </div>
+    );
+  }
+}
+export default PayTypeSelector
+```
+
+在 `render()` 方法中，我们看见了很多 JSX 支持的类标签语法的使用。它看起来像 HTML，其实不是。通常认为它是 JSX，它和 HTML 之间存在一些细微的差别。
+
+首先，它必须是格式化后的 XML，意思是每一个标签必须有一个闭合标签（例如：`<strong>foo</strong>`）或者是自闭和的标签（例如：`<input />`）。HTML 不要求这些，尤其是 `input` 元素。
+
+其次，JSX 不能用 JavaScript 的属性关键字。你注意到，我们使用的 `className` 和 `htmlFor`。在普通的 HTML 中，我们使用 `class` 和 `for`，但这些都是 JavaScript 的保留字。标签和 HTML 不同之处详见 React 文档。
+
+注意，和 Rails 表单 helper 一样，我们慎重地为 select 选择了 name 的值。它允许我们的 controller 找到相应的值，尽管他们来自 React 渲染的组件，而不是 Rails 渲染的值。
+
+文件的最后一行包含了一些新内容：`export`。这是 `import` 的另一面。在 Ruby 中，通过调用 `require()` 引入文件；任何类创建之后，都被插入到了全局的命名空间中。在 JavaScript 中你必须明确声明你要冲文件中到处的内容。
+
+尽管你能从一个文件中导出多个不同的类或者函数，在我们的例子中，我们只需要导出一个--PayTypeSelector。导出的语法是 `export default class`。
+
+现在我们已经实现了我们的组件，并且在 pack 中创建了衔接代码来挂载组件，我们需要更新 Rails view 来使用它。
+
+#### 在 Rails view 中使用 `PayTypeSelector` 组件
+
+在 **app/views/orders/new.html.erb* 文件中，我们添加了 ` javascript_pack_tag("hello_react")` 来验证我们的开发环境 Webpacker 已经正确安装和配置 React，能正常工作了。让我们替换它，将刚刚创建的 pay_type 引入进来。
+
+```html
+<!-- app/views/orders/new.html.erb -->
+<section class="depot_form">
+  <h1>Please Enter Your Details</h1>
+  <%= render 'form', order: @order %>
+</section>
+<%= javascript_pack_tag("pay_type") %>
+```
+
+最后需要做的事是，移除 Rails 渲染的支付类型 dropdown；增加 ID 为 pay-type-component 标签片段，以便 pack 文件的代码通知 React 在此处渲染。
+
+```html
+<!-- app/views/orders/_form.html.erb -->
+  <div class="field">
+    <%= form.label :email %>
+    <%= form.email_field :email, size: 40 %>
+  </div>
+  <div id='pay-type-component'></div> ➤
+  <div class="actions">
+    <%= form.submit 'Place Order' %>
+  </div>
+<% end %>
+```
+
+元素的类型不重要，因为 React 会替换它，但 div 标签在语义上是合适的。
+
+随着我们新支付组件替换完成，刷新结账页面，你应该看见新的支付类型 dropdown。你应该可以选择一个支付类型，支付之后，在数据库中能看见正确的数据。
+
+我们现在准备好了，构建我们对客户讲的动态表单。React 组件根据组件内部状态来渲染视图，这意味着，我们需要捕获选中的类型作为组件状态，并基于它渲染不同的表单字段。
 
 ### 基于用户操作动态替换组件
 
