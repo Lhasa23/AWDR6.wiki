@@ -303,6 +303,140 @@ webpack 是 Rails 的最佳实践之一。它的规范能够帮助我们避免�
 
 我们已经有段时间没有完整地运行过应用的测试。因为我们现在主要开发的是 JavaScript 代码，所以如果不在浏览器中执行应用就无法对这些代码进行测试。在更早版本的 Rails 中，开发者要实现上述测试行为就必须亲自引入额外的库。但 Rails 6 框架早已为你做好了一切准备工作。
 
+## 迭代 H2：测试 JavaScript 函数
+
+现在我们已经编写了一些应用级的 JavaScript 函数，所以我们需要相应的测试保证 JavaScript 函数按预期运作。
+
+测试 JavaScript 函数需要多个步骤，首先要访问商铺首页，然后选择商品，并把商品添加至购物车中，最后进行付款，并填写付款相关信息和选择相应的支付类型。从测试角度出发，测试过程中需要同时使用 Rails 服务器和浏览器。
+
+为了达到上述测试环境，Rails 需要启用一个常用版本的 Google Chrome 浏览器，也叫做 ChromeDriver。ChromeDriver 中包含一些可编程的接口，使自动化成为可能，同时也使 Capybara 的结合成为可能，其中 Capybara 是一个驱动自动化的工具。
+
+这种对于软件集成版本进行的测试称为 *系统测试（system test）*。根据该名字，我们能够清楚知道该测试需要利用浏览器、web 服务器、应用本身以及数据库进行端到端的场景测试。
+
+在前面章节创建脚手架时，Rails 就已经自动创建了进行基础检测的系统测试。现在我们需要运行这些测试并保证它们都运行通过。如果你此时正在使用的是一台虚拟机，在运行测试前还需要进行一个修改。编辑 *test/application_system_test_case.rb* 文件，将其中的 `:chrome` 修改为 `:headless_chrome`，使系统测试时浏览器无需显示在屏幕上，具体代码如下。
+
+```ruby
+# test/application_system_test_case.rb
+
+require "test_helper"
+
+class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  driven_by :selenium, using: :headless_chrome, screen_size: [1400, 1400]
+end
+```
+
+接着使用 `bin/rails test:system` 命令运行已经编写好的系统测试，运行结果输出如下。
+
+```
+$ bin/rails test:system
+Run options: --seed 24492
+# Running:
+Capybara starting Puma...
+* Version 4.3.0 , codename: Mysterious Traveller
+* Min threads: 0, max threads: 4
+* Listening on tcp://127.0.0.1:55293
+....[Screenshot]: depot_q/tmp/screenshots/failures_test_updating_a_Product.png
+F
+Failure:
+ProductsTest#test_updating_a_Product [depot_q/test/system/products_test.rb:37]:
+expected to find text "Product was successfully updated"
+in
+"HOME\nQUESTIONS\nNEWS\nCONTACT\nEditing Product\n1 error prohibited this pro...
+rails test test/system/products_test.rb:27
+.
+Finished in 11.702929s, 0.5127 runs/s, 0.5127 assertions/s.
+6 runs, 6 assertions, 1 failures, 0 errors, 0 skips
+```
+
+看起来有失败的测试。主要是由于 Rails 生成的系统测试在我们添加 model 的验证后没有修改，导致系统测试中将书籍名称修改为已经存在的书籍名称出现错误。而 `bin/rails test` 并不会运行系统测试，所以之前我们无从得知系统测试出现的问题。接下来我们只要将书籍名称修改为未被使用过的即可，具体修改如下。
+
+```ruby
+# test/system/products_test.rb
+
+test "updating a Product" do
+  visit products_url
+  click_on "Edit", match: :first
+
+  fill_in "Description", with: @product.description
+  fill_in "Image url", with: @product.image_url
+  fill_in "Price", with: @product.price
+  fill_in "Title", with: "Karel The Robot in a Nutshell"
+  click_on "Update Product"
+
+  assert_text "Product was successfully updated"
+  click_on "Back"
+end
+```
+
+现在如果再运行系统测试所有测试都应该通过。
+
+```
+> bin/rails test:system
+Run options: --seed 22342
+# Running:
+Capybara starting Puma...
+* Version 4.3.0 , codename: Mysterious Traveller
+* Min threads: 0, max threads: 4
+* Listening on tcp://127.0.0.1:53853
+Capybara starting Puma...
+* Version 4.3.0 , codename: Mysterious Traveller
+* Min threads: 0, max threads: 4
+* Listening on tcp://127.0.0.1:53863
+.......
+Finished in 9.359573s, 0.7479 runs/s, 0.8547 assertions/s.
+7 runs, 8 assertions, 0 failures, 0 errors, 0 skips
+```
+
+这个调试过程有效地向我们展示了系统测试的详情。它们都是从用户通过浏览器操作系统的视角出发编写，同时测试断言也是从浏览器的角度出发。这种测试方式使我们能够更加真实地模拟用户操作。
+
+下面让我们接着编写系统测试，以此验证 JavaScript 函数的正确性。首先在测试中要描述操作行为，然后再检查操作后产生的影响，这些我们都要在 *test/system/orders_test.rb* 中编写，其中的部分测试代码在创建脚手架时已经自动生成。
+
+```ruby
+# test/system/orders_test.rb
+
+require "application_system_test_case"
+
+class OrdersTest < ApplicationSystemTestCase
+  setup do
+    @order = orders(:one)
+  end
+
+  test "visiting the index" do
+    visit orders_url
+    assert_selector "h1", text: "Orders"
+  end
+
+  test "destroying a Order" do
+    visit orders_url
+    page.accept_confirm do
+      click_on "Destroy", match: :first
+    end
+
+    assert_text "Order was successfully destroyed"
+  end
+
+  test "check routing number" do
+    visit store_index_url
+    
+    click_on 'Add to Cart', match: :first
+    
+    click_on 'Checkout'
+    
+    fill_in 'order_name', with: 'Dave Thomas'
+    fill_in 'order_address', with: '123 Main Street'
+    fill_in 'order_email', with: 'dave@example.com'
+    
+    assert_no_selector "#order_routing_number"
+    
+    select 'Check', from: 'Pay type'
+    
+    assert_selector "#order_routing_number"
+  end
+end
+```
+
+正如我们所看到的，测试中使用几句代码描述了整个操作步骤。首先通过 `visit()` 访问页面，然后定位到文本为 "Add to Cart" 的 `:first` 按钮，并通过 `click_on()` 按下它。接着再通过 `click_on()` 按钮按下 "Checkout" 按钮。接着通过 `fill_in()` 填写名称、地址和邮件地址信息。
+
 ### 我们刚刚做了什么
 
 - 我们将静态的 `form_select` 替换为动态的表单组件，它能够根据用户的选择变化。
