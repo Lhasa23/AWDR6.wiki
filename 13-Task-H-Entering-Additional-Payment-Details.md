@@ -284,8 +284,59 @@ onPayTypeSelected(event) {
 
 究其原因，是 JavaScript 的类和函数都是函数。当你在 JavaScript 中调用一个函数，很可能这个函数内部的 `this` 值发生了变化。当你调用一个类的实例对象中的方法时，这个方法就是一个函数，而它的 `this` 值是当前实例对象...但当方法的调用者变成一个事件监听时情况又会变得不同。
 
+要想深入理解 `this` 的机制已经超出了本书的范围，但是简单解释一下就是，我们在事件树上传递了一个函数，事件触发时的 `this` 对象就包含这个函数——我们非常愿意只是这么使用 `this`——而这个函数并不会被 JavaScript 保存（JavaScript 中的 `this` 是一个非常复杂的概念）。
 
+为了确保 `this` 被保存为确定的上下文环境，我们可以通过 `bind()` 在调用函数的时候手动传入一个 `this`，而这个 `this` 被设置为当前环境类的一个实例。`bind()` 会返回一个新函数，该函数的 `this` 永远是我们期望的那个。
 
+`this.onPayTypeSelected = this.onPayTypeSelected.bind(this)`
+
+唯一的诀窍是确保执行代码触发事件前的时刻，`this` 的值是正确的。JavaScript 的类都有一个构造函数，就像 Ruby 的类一样，而构造函数是执行代码的正确地方。我们还没有声明一个构造函数；而事实证明，React 组件的构造函数接受一个参数 `props` 同时要把它传递给父类。我们也应该初始化状态。这意味着我们的构造函数可能如下所示：
+
+```jsx
+// app/javascript/PayTypeSelector/index.jsx
+class PayTypeSelector extends React.Component {
+  constructor(props) {
+    super(props);
+    this.onPayTypeSelected = this.onPayTypeSelected.bind(this);
+    this.state = { selectedPayType: null };
+  }
+```
+
+在 `render()` 中，我们可以通过访问 `this.state.selectedPayType` 检验状态值，该值会是选择框带来的一个字符串值。
+
+我们现在想要基于 `this.state.selectedPayType` 的值渲染一个自定义组件。我们不能只是简单的在 JSX 里写控制逻辑，但是我们可以通过声明变量的方式插入动态组件，注意组件变量要首字母也大写。这是 JSX 中另一个有用的功能。我们的代码就如下所示：
+
+```jsx
+let PayTypeCustomComponent = «to be determined»
+return (
+  <div>
+    <div className="field">
+      <label htmlFor="order_pay_type">Pay type</label>
+      <select id="pay_type" onChange={this.onPayTypeSelected} name="order[pay_type]">
+        <option value="">Select a payment method</option>
+        <option value="Check">Check</option>
+        <option value="Credit card">Credit card</option>
+        <option value="Purchase order">Purchase order</option>
+      </select>
+    </div>
+    <PayTypeCustomComponent />
+  </div>
+);
+```
+
+这意味着我们需要为每一种支付类型定义组件，包括一个没有选择支付类型时的空组件。我们会把这些组件 `import` 进入 `PayTypeSelector` 然后，基于状态值，将它们的值分配给局部变量 `PayTypeCustomComponent`。首先，让我们先引入这些一会会去创建的引入文件：
+
+```jsx
+// app/javascript/PayTypeSelector/index.jsx
+import React from 'react'
+
+import NoPayType from './NoPayType';
+import CreditCardPayType from './CreditCardPayType';
+import CheckPayType from './CheckPayType';
+import PurchaseOrderPayType from './PurchaseOrderPayType';
+```
+
+需要注意的是，我们引入的每一个文件都用了 `./` 符号。它告诉了 Webpack 来定位相同目录下的文件。因为这些文件的路径写在 *app/javascript/PayTypeSelector/index.jsx*，于是 Webpack 会去寻找 *app/javascript/PayTypeSelector* 目录。希望你能掌握围绕 Rails 在 *index.jsx* 中使用文件夹的原则逻辑。这意味着 *app/javascript/PayTypeSelector* 中含有所需的所有组件的文件。
 
 
 ### 集成 Webpack 和 React
