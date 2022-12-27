@@ -285,8 +285,145 @@ onPayTypeSelected(event) {
 究其原因，是 JavaScript 的类和函数都是函数。当你在 JavaScript 中调用一个函数，很可能这个函数内部的 `this` 值发生了变化。当你调用一个类的实例对象中的方法时，这个方法就是一个函数，而它的 `this` 值是当前实例对象...但当方法的调用者变成一个事件监听时情况又会变得不同。
 
 
+接下来，我们根据 `this.state.selectedPayType` 的值，来优化 `render()` 方法的处理逻辑，正确地渲染组件：
 
+```jsx
+// app/javascript/PayTypeSelector/index.jsx
+render() {
+  let PayTypeCustomComponent = NoPayType;
+  if (this.state.selectedPayType == "Credit card") {
+    PayTypeCustomComponent = CreditCardPayType;
+  } else if (this.state.selectedPayType == "Check") {
+    PayTypeCustomComponent = CheckPayType;
+  } else if (this.state.selectedPayType == "Purchase order") {
+    PayTypeCustomComponent = PurchaseOrderPayType;
+  }
+  return (
+    <div>
+      <div className="field">
+        <label htmlFor="order_pay_type">Pay type</label>
+        <select id="order_pay_type" onChange={this.onPayTypeSelected} name="order[pay_type]">
+          <option value="">Select a payment method</option>
+          <option value="Check">Check</option>
+          <option value="Credit card">Credit card</option>
+          <option value="Purchase order">Purchase order</option>
+        </select>
+      </div>
+      <PayTypeCustomComponent />
+    </div>
+  );
+}
+```
 
+请注意元素标签的变化--增加了 `<PayTypeCustomComponent />`，我们已经将整个内容放进了一个 `div` 标签了。React 必须有单个的顶级元素（只有一个根节点），并且由于 CSS 的工作原理，表单的每一行必须在 class 为 field 的 div 标签内。现在来看看我们的组件。第一行是最简单的，`NoPayType`：
+
+```jsx
+// app/javascript/PayTypeSelector/NoPayType.jsx
+import React from 'react'
+class NoPayType extends React.Component {
+  render() {
+    return (<div></div>);
+  }
+}
+export default NoPayType
+```
+
+尽管它什么都没做，它提供了清晰的格式来放置我们稍后想要的 UI（举个例子，提示用户选择一个支付类型），接下来是 `CheckPayType`：
+
+```jsx
+// app/javascript/PayTypeSelector/CheckPayType.jsx
+import React from 'react'
+class CheckPayType extends React.Component {
+  render() {
+    return (
+      <div>
+        <div className="field">
+          <label htmlFor="order_routing_number">Routing #</label>
+          <input type="password" name="order[routing_number]" id="order_routing_number" />
+        </div>
+        <div className="field">
+          <label htmlFor="order_account_number">Account #</label>
+          <input type="text" name="order[account_number]" id="order_account_number" />
+        </div>
+      </div>
+    );
+  }
+}
+export default CheckPayType
+```
+
+请注意，`input` 是自闭合，这在 HTML 中不是必须的，但在 JSX 中是必须的。`CreditCardPayType` 也是类似的：
+
+```jsx
+// app/javascript/PayTypeSelector/CreditCardPayType.jsx
+import React from 'react'
+class CreditCardPayType extends React.Component {
+  render() {
+    return (
+      <div>
+        <div className="field">
+          <label htmlFor="order_credit_card_number">CC #</label>
+          <input type="password" name="order[credit_card_number]" id="order_credit_card_number" />
+        </div>
+        <div className="field">
+          <label htmlFor="order_expiration_date">Expiry</label>
+          <input type="text" name="order[expiration_date]" id="order_expiration_date" size="9" placeholder="e.g. 03/19" />
+        </div>
+      </div>
+    );
+  }
+}
+export default CreditCardPayType
+```
+
+最后是 `PurchaseOrderPayType`：
+
+```jsx
+// app/javascript/PayTypeSelector/PurchaseOrderPayType.jsx
+import React from 'react'
+class PurchaseOrderPayType extends React.Component {
+  render() {
+    return (
+      <div>
+        <div className="field">
+          <label htmlFor="order_po_number">PO #</label>
+          <input type="password" name="order[po_number]" id="order_po_number" />
+        </div>
+      </div>
+    );
+  }
+}
+export default PurchaseOrderPayType
+```
+
+请注意，我们明智地选择了字段的 name 的值来匹配 Rails 的约定。当我们的 React 组件使用像 `order[credit_card_number]` 这样的名称，我们就可以用 `params[:order][:credit_card_number]` 来获取字段的值，稍后我们会看到。
+
+假如你刷新页面，并且选择了不同支付类型，你将看到表单动态切换成该支付类型相对应的字段！看接下来的截图。
+
+![](images/13/3.png)
+
+![](images/13/4.png)
+
+![](images/13/5.png)
+
+为了方便在控制器中获取参数值，我们把这些新参数添加到 `order_params()` 中，让我们把它变得更清晰一点--创建一个名叫 `pay_type_params()` 的方法，返回和支付类型相对应的参数：
+
+```ruby
+# app/controllers/orders_controller.rb
+def pay_type_params
+  if order_params[:pay_type] == "Credit card"
+    params.require(:order).permit(:credit_card_number, :expiration_date)
+  elsif order_params[:pay_type] == "Check"
+    params.require(:order).permit(:routing_number, :account_number)
+  elsif order_params[:pay_type] == "Purchase order"
+    params.require(:order).permit(:po_number)
+  else
+    {}
+  end
+end
+```
+
+我们可以使用这些参数提交支付详情到客户后台支付处理系统--我们会在迭代 **Iteration I2: Connecting to a Slow Payment Processor with Active Job** 进行处理。
 
 ### 集成 Webpack 和 React
 
