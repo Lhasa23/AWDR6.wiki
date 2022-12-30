@@ -633,6 +633,36 @@ end
 
 正如我们所看到的，测试中使用几句代码描述了整个操作步骤。首先通过 `visit()` 访问页面，然后定位到文本为 "Add to Cart" 的 `:first` 按钮，并通过 `click_on()` 按下它。接着再通过 `click_on()` 按钮按下 "Checkout" 按钮。接着通过 `fill_in()` 填写名称、地址和邮件地址信息。
 
+在这个测试中，我们验证了一个猜想，那就是路由数量字段还不在页面上。我们通过 `assert_no_selector()` 来验证，并且传递了一个 `"#order_routing_number"` 参数，它是一个 CSS 选择器意思是“任何 `id` 是 `"order_routing_number"` 的元素”。做完这些，我们 `select()` 了值为 `"Check"` 的 `"Pay type"` 选择框。然后断言了路由数量字段的表单展示在页面上，我们使用 `assert_selector()` 来断言。
+
+Capybara 使用轻量代码的、紧凑的、可阅读的 API 来实现上述功能。对于一些附加信息和更多的方法，我们推荐你去了解一下 Capybara 提供的领域特定语言（DSL）。
+
+现在让我们运行刚刚写完的测试：
+
+```bash
+$ bin/rails test:system
+Run options: --seed 26203
+
+# Running:
+
+Capybara starting Puma...
+* Version 3.12.1 , codename: Llamas in Pajamas
+* Min threads: 0, max threads: 4
+* Listening on tcp://127.0.0.1:43449
+Capybara starting Puma...
+* Version 3.12.1 , codename: Llamas in Pajamas
+* Min threads: 0, max threads: 4
+* Listening on tcp://127.0.0.1:43749
+.......
+
+Finished in 13.963120s, 0.5013 runs/s, 0.5729 assertions/s.
+7 runs, 8 assertions, 0 failures, 0 errors, 0 skips
+```
+
+当我们运行时，你可能注意到了这些数字。首先启动一个 web 服务，然后启动浏览器来运行你写的测试行为。一旦测试运行完成，web 服务和浏览器都会停止运行，然后把测试结果报告给你。这一切都取决于你下了什么行为指令和写了什么测试，然后表达为一个清晰简洁的系统测试。
+
+要注意的是系统测试会比 model 或 controller 花费更多的时间，这就是为什么我们通常不直接运行 `bin/rails test`。
+
 ### 我们刚刚做了什么
 
 - 我们将静态的 `form_select` 替换为动态的表单组件，它能够根据用户的选择变化。
