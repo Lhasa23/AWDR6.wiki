@@ -633,7 +633,7 @@ end
 
 正如我们所看到的，测试中使用几句代码描述了整个操作步骤。首先通过 `visit()` 访问页面，然后定位到文本为 "Add to Cart" 的 `:first` 按钮，并通过 `click_on()` 按下它。接着再通过 `click_on()` 按钮按下 "Checkout" 按钮。接着通过 `fill_in()` 填写名称、地址和邮件地址信息。
 
-在这个测试中，我们验证了一个猜想，那就是路由数量字段还不在页面上。我们通过 `assert_no_selector()` 来验证，并且传递了一个 `"#order_routing_number"` 参数，它是一个 CSS 选择器意思是“任何 `id` 是 `"order_routing_number"` 的元素”。做完这些，我们 `select()` 了值为 `"Check"` 的 `"Pay type"` 选择框。然后断言了路由数量字段的表单展示在页面上，我们使用 `assert_selector()` 来断言。
+在这个测试中，我们验证了一个猜想，那就是路由数量字段还不在页面上。我们通过 `assert_no_selector()` 来验证，并且传递了一个 `"#order_routing_number"` 参数，它是一个 CSS 选择器意思是“任何 `id` 是 `order_routing_number` 的元素”。做完这些，我们 `select()` 了值为 `"Check"` 的 `"Pay type"` 选择框。然后断言了路由数量字段的表单展示在页面上，我们使用 `assert_selector()` 来断言。
 
 Capybara 使用轻量代码的、紧凑的、可阅读的 API 来实现上述功能。对于一些附加信息和更多的方法，我们推荐你去了解一下 Capybara 提供的领域特定语言（DSL）。
 
